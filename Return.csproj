@@ -16,7 +16,7 @@
 		<PackageId>TahaMucasiroglu.Return</PackageId>
 
 		<!-- İlk sürüm versiyonu -->
-		<Version>1.0.1</Version>
+		<Version>1.0.11</Version>
 
 		<!-- Bu satırı ekleyerek XML dokümantasyon dosyasının üretilmesini sağlıyoruz -->
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -25,8 +25,7 @@
 
 		<!-- Paket metadata -->
 		<Authors>Taha Mucasiroglu</Authors>
-		<PackageTags>IReturn;Return;ErrorHandling;CommonLib;Taha;TahaMucasiroglu;Solid</PackageTags>
-		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageTags>IReturn;Return;ErrorHandling;CommonLib;Taha;TahaMucasiroglu;Solid;taha;mucasiroglu;</PackageTags>
 
 		<Description>
 			<![CDATA[
@@ -73,12 +72,35 @@ and simplifying debugging.
 ]]>
 		</Description>
 
+		<PackageLicenseFile>LICENSE</PackageLicenseFile>
 
+		<PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
+
+		<NuGetAuditMode>direct</NuGetAuditMode>
+
+		<Title>General Return Library</Title>
+
+		<RepositoryUrl>https://github.com/tahamucasiroglu/Return</RepositoryUrl>
+
+		<RepositoryType>git</RepositoryType>
+
+		<PackageReleaseNotes>similar fix</PackageReleaseNotes>
+
+
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+	  <Optimize>False</Optimize>
 	</PropertyGroup>
 	<ItemGroup>
 		<None Include="README.md" Pack="true" PackagePath="\" />
 	  <Compile Remove="Others\**" />
 	  <EmbeddedResource Remove="Others\**" />
 	  <None Remove="Others\**" />
+	</ItemGroup>
+	<ItemGroup>
+	  <None Update="LICENSE">
+	    <Pack>True</Pack>
+	    <PackagePath>\</PackagePath>
+	  </None>
 	</ItemGroup>
 </Project>
