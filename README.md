@@ -6,12 +6,13 @@
 
 # TR
 
-[![NuGet Version](https://img.shields.io/nuget/v/TahaMucasiroglu.Return.svg)](https://www.nuget.org/packages/TahaMucasiroglu.Return)
-[![License](https://img.shields.io/github/license/<KullaniciAdi>/TahaMucasiroglu.Return.svg)](LICENSE)
+
+[![NuGet Version](https://img.shields.io/nuget/v/TahaMucasiroglu.Return.svg)](https://www.nuget.org/packages/TahaMucasiroglu.Return)  
+[![License](https://img.shields.io/github/license/TahaMucasiroglu/Return.svg)](LICENSE)
 
 ---
 
-## 🌟 Proje Tanıtımı / Project Overview
+## 🌟 Proje Tanıtımı 
 
 **TahaMucasiroglu.Return**, C# dünyasında metot ve servis çağrılarınızın dönüş değerlerini standartlaştırmak için tasarlanmış küçük ve hafif bir kütüphanedir.  
 IReturn ve `IReturn<T>` arayüzleri ile **hata** (error) ve **başarı** (success) durumlarını tek bir nesnede tutmanızı sağlar.  
@@ -33,9 +34,9 @@ Ana hedefler:
 
 ---
 
-## 🍽 Kurulum / Installation
+## 🍽 Kurulum
 
-### 1. NuGet’den Yükleme / Install from NuGet
+### 1. NuGet’den Yükleme
 
 En basit yol, .NET CLI kullanarak:
 
@@ -43,7 +44,7 @@ En basit yol, .NET CLI kullanarak:
 dotnet add package TahaMucasiroglu.Return
 ```
 
-## 🚀 Kullanım Örneği / Usage Example
+## 🚀 Kullanım Örneği
 
 Kurulumdan sonra, paketi projenize ekleyip aşağıdaki gibi kısa kullanımlar yapabilirsiniz. Yorum satırlarında önce Türkçe, ardından İngilizce açıklama bulacaksınız.
 
@@ -96,47 +97,47 @@ class Program
 
 ---
 
-## 🔮 Gelecek Planı / Roadmap
+## 🔮 Gelecek Planı 
 
 Aşağıda, sonraki sürümlerde eklemeyi planladığımız başlıca özellikler listelenmiştir. Her madde hem Türkçe hem İngilizce açıklama içerir.
 
 - **Logger Desteği / Logger Support**  
-  - [TR] Uygulama içinde Microsoft.Extensions.Logging veya Serilog gibi bir yapı kullanılarak  
+  - Uygulama içinde Microsoft.Extensions.Logging veya Serilog gibi bir yapı kullanılarak  
     loglama altyapısı eklemek. Ayrıca, API tarafında `Program.cs` veya `Startup.cs` üzerinden  
     kolayca yapılandırılabilir hale getirmek.  
 
 - **JSON Tabanlı Hata/Yanıt Yapısı / JSON-Based Error/Response Handling**  
-  - [TR] API projelerinde, exception oluştuğunda ham stack trace yerine JSON formatında  
+  - API projelerinde, exception oluştuğunda ham stack trace yerine JSON formatında  
     güvenli ve özelleştirilebilir hata nesneleri dönebilmek. Örneğin,  
     `{ "status": false, "message": "...", "errorCode": 123, "details": { ... } }`.  
 
 - **Multi-Targeting Desteği (net6.0 / net7.0 / net8.0) / Multi-Targeting Support**  
-  - [TR] Paketimizi yalnızca .NET 8 ile sınırlamamak için .NET 6 ve .NET 7 projelerini de destekleyecek  
+  - Paketimizi yalnızca .NET 8 ile sınırlamamak için .NET 6 ve .NET 7 projelerini de destekleyecek  
     şekilde `<TargetFrameworks>net6.0;net7.0;net8.0</TargetFrameworks>` kullanmak.  
 
 - **Gelişmiş Exception Handling Helpers / Advanced Exception Handling Helpers**  
-  - [TR] JSON yanıtı içinde hata kodu, izlenebilir ID (trace ID) ve isteği yapan kullanıcının  
+  - JSON yanıtı içinde hata kodu, izlenebilir ID (trace ID) ve isteği yapan kullanıcının  
     bağlam bilgileri gibi ek metadataları otomatik ekleyen yardımcı metotlar oluşturmak.  
 
 - **Swagger/OpenAPI Entegrasyonu / Swagger/OpenAPI Integration**  
-  - [TR] ASP.NET Core API projelerinde, `IReturn<T>` tipi kullanıldığında otomatik olarak  
+  - ASP.NET Core API projelerinde, `IReturn<T>` tipi kullanıldığında otomatik olarak  
     Swagger dökümantasyonunda doğru şema ve örnekler (examples) göstermeyi sağlamak.  
 
 - **Özel Hata Kodları ve Localization / Custom Error Codes & Localization**  
-  - [TR] Hata tiplerini, hem Türkçe hem İngilizce hata mesajları ve uluslararası hata  
+  - Hata tiplerini, hem Türkçe hem İngilizce hata mesajları ve uluslararası hata  
     kodları (örneğin `1001`, `2002` vb.) ile bir enum veya sabitler koleksiyonu olarak sunmak.  
 
 - **Unit Test ve Kod Kapsamı (Code Coverage) / Unit Testing & Code Coverage**  
-  - [TR] Paket içindeki temel sınıflar için xUnit veya NUnit kullanarak birim testler hazırlamak,  
+  - Paket içindeki temel sınıflar için xUnit veya NUnit kullanarak birim testler hazırlamak,  
     ayrıca kod kapsamı (code coverage) raporu üretmek.  
 
 - **Dokümantasyon ve Örnek Projeler / Documentation & Sample Projects**  
-  - [TR] GitHub üzerinde, hem basit Console App hem de ASP.NET Core API örneği içeren birden  
+  - GitHub üzerinde, hem basit Console App hem de ASP.NET Core API örneği içeren birden  
     fazla örnek proje paylaşmak. Ayrıca, paket işlevlerini anlatan kapsamlı dokümantasyon sayfası  
     (wiki veya GitHub Pages) oluşturmak.  
 
 - **CLI Araçları / CLI Tools**  
-  - [TR] `dotnet` CLI altında `dotnet return init` veya `dotnet return gen` gibi komutlarla,  
+  - `dotnet` CLI altında `dotnet return init` veya `dotnet return gen` gibi komutlarla,  
     projenize yönelik hazır `IReturn` şablonları veya konfigürasyon dosyaları oluşturmayı kolaylaştırmak.  
 
 Bu özellikler üzerinde çalışarak, paketimizin kullanım kolaylığını, esnekliğini ve genişletilebilirliğini artırmayı hedefliyorum.  
@@ -145,7 +146,7 @@ Bu özellikler üzerinde çalışarak, paketimizin kullanım kolaylığını, es
 # EN
 
 [![NuGet Version](https://img.shields.io/nuget/v/TahaMucasiroglu.Return.svg)](https://www.nuget.org/packages/TahaMucasiroglu.Return)  
-[![License](https://img.shields.io/github/license/TahaMucasiroglu/TahaMucasiroglu.Return.svg)](LICENSE)
+[![License](https://img.shields.io/github/license/TahaMucasiroglu/Return.svg)](LICENSE)
 
 ---
 
@@ -221,7 +222,7 @@ class Program
 
 ---
 
-## 🔮 Gelecek Planı / Roadmap
+## 🔮 Roadmap
 
 Aşağıda, sonraki sürümlerde eklemeyi planladığımız başlıca özellikler listelenmiştir. Her madde hem Türkçe hem İngilizce açıklama içerir.
 
