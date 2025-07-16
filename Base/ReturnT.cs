@@ -1,9 +1,6 @@
 ﻿using Return.Abstract;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Text.Json.Serialization;
 
 namespace Return.Base
 {
@@ -55,6 +52,8 @@ namespace Return.Base
         /// <para></para>
         /// [EN] The returned data.
         /// </summary>
+        [JsonPropertyName("data")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public T? Data { get; init; }
 
         /// <summary>
