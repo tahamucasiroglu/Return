@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<Nullable>enable</Nullable>
 		<AssemblyName>Return</AssemblyName>
@@ -6,8 +6,8 @@
 		<!--uyarıları hata göstererek düzgün ilerleme sağlar-->
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
-		<!-- Hedef framework: .NET 8 -->
-		<TargetFramework>net8.0</TargetFramework>
+		<!-- Multi-target: .NET 6, 7, 8, 9, 10 -->
+		<TargetFrameworks>net6.0;net7.0;net8.0;net9.0;net10.0</TargetFrameworks>
 
 		<!-- Paket oluşturmayı otomatikleştirir -->
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
@@ -36,18 +36,18 @@ ve merkezi bir hata/yönetim stratejisi oluşturmanızı amaçlar. Geleneksel me
 imzalarından dönen ham veriler veya null kontrolleri yerine, her bir işlem çağrısının
 sonucu olarak en azından bir IReturn nesnesi döndürülür. Bu sayede:
 
-- Kodunuzda “Status” kontrolü, hata mesajı ve istisna bilgisi tek bir objede toplanır.
-- IReturn<T> sayesinde, veri taşıyan operasyonda hem “Status” hem de “Data” değerlerini birlikte kontrol edebilirsiniz.
-- NullDataSuccess ve NullDataError gibi ön tanımlı tipler ile filtre sonuçlarında “hata yok ama veri null”
-  veya “hata ile veri null” senaryolarını kolayca yönetebilirsiniz.
+- Kodunuzda "Status" kontrolü, hata mesajı ve istisna bilgisi tek bir objede toplanır.
+- IReturn<T> sayesinde, veri taşıyan operasyonda hem "Status" hem de "Data" değerlerini birlikte kontrol edebilirsiniz.
+- NullDataSuccess ve NullDataError gibi ön tanımlı tipler ile filtre sonuçlarında "hata yok ama veri null"
+  veya "hata ile veri null" senaryolarını kolayca yönetebilirsiniz.
 - Tüm başarı ve hata senaryoları, SuccessReturn ve ErrorReturn sınıfları kullanılarak standartlaştırılmıştır.
 - Genişleyebilir yapısı sayesinde ilerleyen sürümlerde logging, JSON yapılandırma ve
   daha ileri seviye hata yönetimi kolayca eklenebilir.
 - SOLID ve Clean Code prensiplerine uygun, immutable record tipleriyle yazıldığı için
   thread-safe ve bakımı kolay bir altyapı sunar.
 
-Bu paket yalnızca .NET 8 ve üzeri sürümlerle uyumludur. NuGet üzerinden kolayca referans alınarak
-kullanılabilir. Uygulamanızda ihtiyaç duyduğunuz tüm “başarı/başarısızlık” dönüşlerini tek bir
+Bu paket .NET 6, 7, 8, 9 ve 10 sürümleriyle uyumludur. NuGet üzerinden kolayca referans alınarak
+kullanılabilir. Uygulamanızda ihtiyaç duyduğunuz tüm "başarı/başarısızlık" dönüşlerini tek bir
 standart içinde toplar, geliştirici deneyimini iyileştirirken hata ayıklamayı da basitleştirir.
 
 [EN]
@@ -56,25 +56,25 @@ interfaces, aiming to reduce code repetition and establish a centralized result 
 across your application layers. Instead of returning raw data or performing null checks directly,
 every method invocation returns at least an IReturn object. With this approach:
 
-- The “Status” check, error message, and exception details are encapsulated in a single object.
-- IReturn<T> allows you to handle both “Status” and “Data” values together in data-carrying operations.
+- The "Status" check, error message, and exception details are encapsulated in a single object.
+- IReturn<T> allows you to handle both "Status" and "Data" values together in data-carrying operations.
 - Predefined types such as NullDataSuccess and NullDataError make it effortless to handle
-  “no error but data is null” or “error with null data” scenarios in filtering operations.
+  "no error but data is null" or "error with null data" scenarios in filtering operations.
 - All success and error scenarios are standardized via the SuccessReturn and ErrorReturn classes.
 - Its extensible design enables easy addition of logging, JSON configuration, and
   advanced error management in future versions.
 - Written using immutable record types following SOLID and Clean Code principles, it offers a
   thread-safe and maintainable infrastructure.
 
-This package is compatible only with .NET 8 and later versions. It can be referenced via NuGet to provide
-a unified standard for all “success/failure” returns in your application, enhancing developer experience
+This package is compatible with .NET 6, 7, 8, 9, and 10. It can be referenced via NuGet to provide
+a unified standard for all "success/failure" returns in your application, enhancing developer experience
 and simplifying debugging.
 ]]>
 		</Description>
 
-		<PackageLicenseFile>LICENSE</PackageLicenseFile>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 
-		<PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
+		<PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
 
 		<NuGetAuditMode>direct</NuGetAuditMode>
 
@@ -86,21 +86,23 @@ and simplifying debugging.
 
 		<PackageReleaseNotes>similar fix</PackageReleaseNotes>
 
-
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-	  <Optimize>False</Optimize>
+		<Optimize>False</Optimize>
 	</PropertyGroup>
 	<ItemGroup>
 		<None Include="README.md" Pack="true" PackagePath="\" />
-	  <Compile Remove="Others\**" />
-	  <EmbeddedResource Remove="Others\**" />
-	  <None Remove="Others\**" />
+		<Compile Remove="Others\**" />
+		<EmbeddedResource Remove="Others\**" />
+		<None Remove="Others\**" />
+		<Compile Remove="Return.Benchmark\**" />
+		<EmbeddedResource Remove="Return.Benchmark\**" />
+		<None Remove="Return.Benchmark\**" />
 	</ItemGroup>
 	<ItemGroup>
-	  <None Update="LICENSE">
-	    <Pack>True</Pack>
-	    <PackagePath>\</PackagePath>
-	  </None>
+		<None Update="LICENSE">
+			<Pack>True</Pack>
+			<PackagePath>\</PackagePath>
+		</None>
 	</ItemGroup>
 </Project>
