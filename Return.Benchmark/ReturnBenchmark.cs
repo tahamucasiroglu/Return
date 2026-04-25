@@ -7,6 +7,8 @@ using BenchmarkDotNet.Jobs;
 using Return.Abstract;
 using Return.Caching;
 using Return.Concrete;
+using Return.Extensions;
+using Return.Factory;
 using Return.Models;
 using Return.Structs;
 
@@ -14,10 +16,12 @@ namespace ReturnBenchmarks;
 
 /// <summary>
 /// [TR] Return kütüphanesi performans benchmark'ları.
-/// Class vs Struct karşılaştırması, cache, property erişimi, lazy exception testleri.
+/// Class vs Struct karşılaştırması, cache, property erişimi, lazy exception,
+/// Factory, Extension Methods, Implicit Conversion testleri.
 /// <para></para>
 /// [EN] Performance benchmarks for the Return library.
-/// Class vs Struct comparison, cache, property access, lazy exception tests.
+/// Class vs Struct comparison, cache, property access, lazy exception,
+/// Factory, Extension Methods, Implicit Conversion tests.
 /// </summary>
 [Config(typeof(BenchmarkConfig))]
 [MemoryDiagnoser]
@@ -194,6 +198,84 @@ public class ReturnBenchmark
 	[Benchmark(Description = "CLASS → IReturn")]
 	[BenchmarkCategory("Casting")]
 	public IReturn Class_To_IReturn() => new SuccessReturn<string>(_sampleData);
+
+	// ============================================================
+	// 9. FACTORY — Result.Ok() vs new SuccessReturn()
+	// ============================================================
+
+	[Benchmark(Description = "FACTORY: Result.Ok()")]
+	[BenchmarkCategory("Factory")]
+	public IReturn Factory_Ok() => Result.Ok();
+
+	[Benchmark(Description = "FACTORY: Result.Ok(data)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn<string> Factory_OkT() => Result.Ok(_sampleData);
+
+	[Benchmark(Description = "FACTORY: Result.Ok(data, msg)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn<string> Factory_OkT_Msg() => Result.Ok(_sampleData, "message");
+
+	[Benchmark(Description = "FACTORY: Result.Fail(msg)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn Factory_Fail() => Result.Fail("error");
+
+	[Benchmark(Description = "FACTORY: Result.Fail<T>(msg)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn<string> Factory_FailT() => Result.Fail<string>("error");
+
+	[Benchmark(Description = "NEW: new SuccessReturn() (comparison)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn New_SuccessReturn_Compare() => new SuccessReturn();
+
+	[Benchmark(Description = "NEW: new SuccessReturn<T>(data) (comparison)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn<string> New_SuccessReturnT_Compare() => new SuccessReturn<string>(_sampleData);
+
+	// ============================================================
+	// 10. IMPLICIT CONVERSION
+	// ============================================================
+
+	[Benchmark(Description = "IMPLICIT: T → SuccessReturn<T>")]
+	[BenchmarkCategory("Implicit")]
+	public SuccessReturn<string> Implicit_Class() => _sampleData;
+
+	[Benchmark(Description = "IMPLICIT: T → SuccessReturnStruct<T>")]
+	[BenchmarkCategory("Implicit")]
+	public SuccessReturnStruct<string> Implicit_Struct() => _sampleData;
+
+	[Benchmark(Description = "EXPLICIT: new SuccessReturn<T>(data)")]
+	[BenchmarkCategory("Implicit")]
+	public SuccessReturn<string> Explicit_Class() => new SuccessReturn<string>(_sampleData);
+
+	// ============================================================
+	// 11. EXTENSION METHODS
+	// ============================================================
+
+	[Benchmark(Description = "EXT: IsSuccess()")]
+	[BenchmarkCategory("Extensions")]
+	public bool Ext_IsSuccess() => _cachedSuccess.IsSuccess();
+
+	[Benchmark(Description = "EXT: IsError()")]
+	[BenchmarkCategory("Extensions")]
+	public bool Ext_IsError() => _cachedSuccess.IsError();
+
+	[Benchmark(Description = "EXT: GetDataOrDefault()")]
+	[BenchmarkCategory("Extensions")]
+	public string? Ext_GetDataOrDefault() => _cachedSuccess.GetDataOrDefault("fallback");
+
+	[Benchmark(Description = "EXT: Match(success, error)")]
+	[BenchmarkCategory("Extensions")]
+	public string Ext_Match() => _cachedSuccess.Match(
+		data => data ?? "null",
+		err => err.Message ?? "error");
+
+	[Benchmark(Description = "EXT: OnSuccess(action)")]
+	[BenchmarkCategory("Extensions")]
+	public IReturn<string> Ext_OnSuccess() => _cachedSuccess.OnSuccess(d => { var _ = d; });
+
+	[Benchmark(Description = "EXT: OnError(action)")]
+	[BenchmarkCategory("Extensions")]
+	public IReturn<string> Ext_OnError() => _cachedError.OnError(e => { var _ = e.Message; });
 }
 
 /// <summary>

@@ -86,4 +86,16 @@ public record SuccessReturn<T> : Return<T>
 	public SuccessReturn()
 		: base(true, default, null, null)
 	{ }
+
+	/// <summary>
+	/// [TR] T tipinden SuccessReturn&lt;T&gt; tipine örtük dönüşüm sağlar.
+	/// <para></para>
+	/// [EN] Provides implicit conversion from T to SuccessReturn&lt;T&gt;.
+	/// </summary>
+	/// <param name="data">
+	/// [TR] Dönüştürülecek veri.
+	/// <para></para>
+	/// [EN] The data to convert.
+	/// </param>
+	public static implicit operator SuccessReturn<T>(T? data) => new(data);
 }

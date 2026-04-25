@@ -41,4 +41,16 @@ public readonly record struct SuccessReturnStruct<T>(
 	/// [EN] Returns true if Status is true and Data is not null.
 	/// </summary>
 	public bool CheckStatusAndData => Status && IsDataNotNull;
+
+	/// <summary>
+	/// [TR] T tipinden SuccessReturnStruct&lt;T&gt; tipine örtük dönüşüm sağlar.
+	/// <para></para>
+	/// [EN] Provides implicit conversion from T to SuccessReturnStruct&lt;T&gt;.
+	/// </summary>
+	/// <param name="data">
+	/// [TR] Dönüştürülecek veri.
+	/// <para></para>
+	/// [EN] The data to convert.
+	/// </param>
+	public static implicit operator SuccessReturnStruct<T>(T? data) => new(data);
 }
