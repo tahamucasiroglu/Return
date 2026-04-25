@@ -6,8 +6,10 @@ namespace Return.Models;
 
 /// <summary>
 /// [TR] Veri dönmesi gerekirken veri gelmedi. Hata statüsünde NullData senaryosu.
+/// Exception sadece geçirildiğinde saklanır, otomatik oluşturulmaz (lazy approach).
 /// <para></para>
 /// [EN] Scenario where data was expected but none was returned. Represents a null-data error state.
+/// Exception is stored only when explicitly provided, not auto-created (lazy approach).
 /// </summary>
 /// <typeparam name="T">
 /// [TR] İlgili Data tipi.
@@ -18,8 +20,10 @@ public sealed record NullDataError<T> : ErrorReturn<T>
 {
 	/// <summary>
 	/// [TR] Mesaj ve/veya exception bilgisi belirterek NullDataError oluşturur.
+	/// Exception verilmezse null olarak saklanır (lazy approach — gereksiz heap allocation önlenir).
 	/// <para></para>
 	/// [EN] Constructs a NullDataError with an optional message and/or exception.
+	/// If no exception is provided, it is stored as null (lazy approach — avoids unnecessary heap allocation).
 	/// </summary>
 	/// <param name="message">
 	/// [TR] Hata mesajı. Varsayılan boş dizedir.
@@ -27,14 +31,14 @@ public sealed record NullDataError<T> : ErrorReturn<T>
 	/// [EN] Error message. Defaults to an empty string.
 	/// </param>
 	/// <param name="exception">
-	/// [TR] İlgili Exception örneği. Null geçirilebilir. Varsayılan olarak ArgumentNullException oluşturulur.
+	/// [TR] İlgili Exception örneği. Null geçirilebilir.
 	/// <para></para>
-	/// [EN] The related Exception instance. Can be null. Defaults to an ArgumentNullException if not provided.
+	/// [EN] The related Exception instance. Can be null.
 	/// </param>
 	public NullDataError(
 		string message = "",
 		Exception? exception = null)
-		: base(default, message, exception ?? new ArgumentNullException(message))
+		: base(default, message, exception)
 	{ }
 
 	/// <summary>
@@ -48,6 +52,6 @@ public sealed record NullDataError<T> : ErrorReturn<T>
 	/// [EN] The IReturn instance containing error information.
 	/// </param>
 	public NullDataError(IReturn ret)
-		: base(ret.Message, ret.Exception ?? new ArgumentNullException(ret.Message ?? "NullDataError"))
+		: base(ret.Message, ret.Exception)
 	{ }
 }

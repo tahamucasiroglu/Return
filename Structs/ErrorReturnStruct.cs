@@ -1,0 +1,16 @@
+using System;
+using Return.Abstract;
+
+namespace Return.Structs;
+
+/// <summary>
+/// [TR] Hatalı durumları temsil eden readonly record struct. Heap allocation yok.
+/// Status her zaman false. Reference type yerine value type kullanarak GC baskısını azaltır.
+/// <para></para>
+/// [EN] Readonly record struct representing error states. Zero heap allocation.
+/// Status is always false. Reduces GC pressure by using value type instead of reference type.
+/// </summary>
+public readonly record struct ErrorReturnStruct(
+	string? Message = null,
+	Exception? Exception = null,
+	bool Status = false) : IReturn;

@@ -8,15 +8,16 @@ using Return.Abstract;
 using Return.Caching;
 using Return.Concrete;
 using Return.Models;
+using Return.Structs;
 
 namespace ReturnBenchmarks;
 
 /// <summary>
 /// [TR] Return kütüphanesi performans benchmark'ları.
-/// Her senaryo ayrı ölçülür: nesne oluşturma, property erişimi, cache karşılaştırması.
+/// Class vs Struct karşılaştırması, cache, property erişimi, lazy exception testleri.
 /// <para></para>
 /// [EN] Performance benchmarks for the Return library.
-/// Each scenario is measured separately: object creation, property access, cache comparison.
+/// Class vs Struct comparison, cache, property access, lazy exception tests.
 /// </summary>
 [Config(typeof(BenchmarkConfig))]
 [MemoryDiagnoser]
@@ -37,192 +38,168 @@ public class ReturnBenchmark
 	}
 
 	// ============================================================
-	// 1. NESNE OLUŞTURMA / OBJECT CREATION
+	// 1. CLASS vs STRUCT — NESNE OLUŞTURMA
 	// ============================================================
 
-	[Benchmark(Description = "SuccessReturn (parametresiz)")]
-	[BenchmarkCategory("Creation")]
-	public SuccessReturn SuccessReturn_Empty() => new();
+	[Benchmark(Description = "CLASS: SuccessReturn()")]
+	[BenchmarkCategory("ClassVsStruct")]
+	public SuccessReturn Class_SuccessReturn_Empty() => new();
 
-	[Benchmark(Description = "SuccessReturn (mesaj)")]
-	[BenchmarkCategory("Creation")]
-	public SuccessReturn SuccessReturn_WithMessage() => new("İşlem başarılı");
+	[Benchmark(Description = "STRUCT: SuccessReturnStruct()")]
+	[BenchmarkCategory("ClassVsStruct")]
+	public SuccessReturnStruct Struct_SuccessReturn_Empty() => new();
 
-	[Benchmark(Description = "SuccessReturn (exception)")]
-	[BenchmarkCategory("Creation")]
-	public SuccessReturn SuccessReturn_WithException() => new(_sampleException);
+	[Benchmark(Description = "CLASS: SuccessReturn<T>(data)")]
+	[BenchmarkCategory("ClassVsStruct")]
+	public SuccessReturn<string> Class_SuccessReturnT_Data() => new(_sampleData);
 
-	[Benchmark(Description = "ErrorReturn (parametresiz)")]
-	[BenchmarkCategory("Creation")]
-	public ErrorReturn ErrorReturn_Empty() => new();
+	[Benchmark(Description = "STRUCT: SuccessReturnStruct<T>(data)")]
+	[BenchmarkCategory("ClassVsStruct")]
+	public SuccessReturnStruct<string> Struct_SuccessReturnT_Data() => new(_sampleData);
 
-	[Benchmark(Description = "ErrorReturn (mesaj)")]
-	[BenchmarkCategory("Creation")]
-	public ErrorReturn ErrorReturn_WithMessage() => new("Bir hata oluştu");
+	[Benchmark(Description = "CLASS: ErrorReturn()")]
+	[BenchmarkCategory("ClassVsStruct")]
+	public ErrorReturn Class_ErrorReturn_Empty() => new();
 
-	[Benchmark(Description = "ErrorReturn (mesaj + exception)")]
-	[BenchmarkCategory("Creation")]
-	public ErrorReturn ErrorReturn_WithMessageAndException() => new("Hata", _sampleException);
+	[Benchmark(Description = "STRUCT: ErrorReturnStruct()")]
+	[BenchmarkCategory("ClassVsStruct")]
+	public ErrorReturnStruct Struct_ErrorReturn_Empty() => new();
 
-	[Benchmark(Description = "SuccessReturn<T> (data)")]
-	[BenchmarkCategory("Creation")]
-	public SuccessReturn<string> SuccessReturnT_WithData() => new(_sampleData);
+	[Benchmark(Description = "CLASS: ErrorReturn<T>(mesaj)")]
+	[BenchmarkCategory("ClassVsStruct")]
+	public ErrorReturn<string> Class_ErrorReturnT_Msg() => new("Hata");
 
-	[Benchmark(Description = "SuccessReturn<T> (data + mesaj)")]
-	[BenchmarkCategory("Creation")]
-	public SuccessReturn<string> SuccessReturnT_WithDataAndMessage() => new(_sampleData, "İşlem başarılı");
-
-	[Benchmark(Description = "SuccessReturn<T> (data + mesaj + exception)")]
-	[BenchmarkCategory("Creation")]
-	public SuccessReturn<string> SuccessReturnT_Full() => new(_sampleData, "İşlem başarılı", _sampleException);
-
-	[Benchmark(Description = "ErrorReturn<T> (mesaj)")]
-	[BenchmarkCategory("Creation")]
-	public ErrorReturn<string> ErrorReturnT_WithMessage() => new("Hata oluştu");
-
-	[Benchmark(Description = "ErrorReturn<T> (data + mesaj)")]
-	[BenchmarkCategory("Creation")]
-	public ErrorReturn<string> ErrorReturnT_WithDataAndMessage() => new(_sampleData, "Hata oluştu");
-
-	[Benchmark(Description = "NullDataError<T> oluşturma")]
-	[BenchmarkCategory("Creation")]
-	public NullDataError<string> NullDataError_Creation() => new("Veri bulunamadı");
-
-	[Benchmark(Description = "NullDataSuccess<T> oluşturma")]
-	[BenchmarkCategory("Creation")]
-	public NullDataSuccess<string> NullDataSuccess_Creation() => new("Veri yok");
+	[Benchmark(Description = "STRUCT: ErrorReturnStruct<T>(mesaj)")]
+	[BenchmarkCategory("ClassVsStruct")]
+	public ErrorReturnStruct<string> Struct_ErrorReturnT_Msg() => new(Message: "Hata");
 
 	// ============================================================
-	// 2. CACHE vs NEW / CACHED vs NEW INSTANCE
+	// 2. CACHE vs NEW vs STRUCT
 	// ============================================================
 
-	[Benchmark(Description = "ReturnCache.Success (cached)")]
+	[Benchmark(Description = "CACHE: ReturnCache.Success")]
 	[BenchmarkCategory("Cache")]
 	public SuccessReturn Cache_Success() => ReturnCache.Success;
 
-	[Benchmark(Description = "new SuccessReturn() (yeni)")]
+	[Benchmark(Description = "CLASS: new SuccessReturn()")]
 	[BenchmarkCategory("Cache")]
-	public SuccessReturn New_Success() => new();
+	public SuccessReturn New_Success_Class() => new();
 
-	[Benchmark(Description = "ReturnCache.Error (cached)")]
+	[Benchmark(Description = "STRUCT: new SuccessReturnStruct()")]
 	[BenchmarkCategory("Cache")]
-	public ErrorReturn Cache_Error() => ReturnCache.Error;
-
-	[Benchmark(Description = "new ErrorReturn() (yeni)")]
-	[BenchmarkCategory("Cache")]
-	public ErrorReturn New_Error() => new();
+	public SuccessReturnStruct New_Success_Struct() => new();
 
 	// ============================================================
-	// 3. PROPERTY ERİŞİMİ / PROPERTY ACCESS
+	// 3. NULLDATA — LAZY EXCEPTION ÖNCESİ VS SONRASI
 	// ============================================================
 
-	[Benchmark(Description = "Status property okuma")]
-	[BenchmarkCategory("Property")]
-	public bool Read_Status() => _cachedSuccess.Status;
+	[Benchmark(Description = "NullDataError<T> (lazy - no exception)")]
+	[BenchmarkCategory("NullData")]
+	public NullDataError<string> NullDataError_Lazy() => new("Veri bulunamadı");
 
-	[Benchmark(Description = "Data property okuma")]
-	[BenchmarkCategory("Property")]
-	public string? Read_Data() => _cachedSuccess.Data;
+	[Benchmark(Description = "NullDataSuccess<T> (lazy - no exception)")]
+	[BenchmarkCategory("NullData")]
+	public NullDataSuccess<string> NullDataSuccess_Lazy() => new("Veri yok");
 
-	[Benchmark(Description = "IsDataNull property")]
-	[BenchmarkCategory("Property")]
-	public bool Read_IsDataNull() => _cachedSuccess.IsDataNull;
-
-	[Benchmark(Description = "IsDataNotNull property")]
-	[BenchmarkCategory("Property")]
-	public bool Read_IsDataNotNull() => _cachedSuccess.IsDataNotNull;
-
-	[Benchmark(Description = "CheckStatusAndData property")]
-	[BenchmarkCategory("Property")]
-	public bool Read_CheckStatusAndData() => _cachedSuccess.CheckStatusAndData;
-
-	[Benchmark(Description = "Message property okuma (error)")]
-	[BenchmarkCategory("Property")]
-	public string? Read_ErrorMessage() => _cachedError.Message;
+	[Benchmark(Description = "NullDataError<T> (explicit exception)")]
+	[BenchmarkCategory("NullData")]
+	public NullDataError<string> NullDataError_WithException() => new("Veri bulunamadı", _sampleException);
 
 	// ============================================================
-	// 4. RECORD EQUALITY / RECORD EŞİTLİK KARŞILAŞTIRMA
+	// 4. STRUCT PROPERTY ERİŞİMİ
 	// ============================================================
 
-	[Benchmark(Description = "Record Equals (aynı değer)")]
+	[Benchmark(Description = "STRUCT: Status property")]
+	[BenchmarkCategory("StructProperty")]
+	public bool Struct_Read_Status() => new SuccessReturnStruct<string>(_sampleData).Status;
+
+	[Benchmark(Description = "STRUCT: IsDataNull")]
+	[BenchmarkCategory("StructProperty")]
+	public bool Struct_Read_IsDataNull() => new SuccessReturnStruct<string>(_sampleData).IsDataNull;
+
+	[Benchmark(Description = "STRUCT: IsDataNotNull")]
+	[BenchmarkCategory("StructProperty")]
+	public bool Struct_Read_IsDataNotNull() => new SuccessReturnStruct<string>(_sampleData).IsDataNotNull;
+
+	[Benchmark(Description = "STRUCT: CheckStatusAndData")]
+	[BenchmarkCategory("StructProperty")]
+	public bool Struct_Read_CheckStatusAndData() => new SuccessReturnStruct<string>(_sampleData).CheckStatusAndData;
+
+	// ============================================================
+	// 5. CLASS PROPERTY ERİŞİMİ (karşılaştırma için)
+	// ============================================================
+
+	[Benchmark(Description = "CLASS: Status property")]
+	[BenchmarkCategory("ClassProperty")]
+	public bool Class_Read_Status() => _cachedSuccess.Status;
+
+	[Benchmark(Description = "CLASS: IsDataNull")]
+	[BenchmarkCategory("ClassProperty")]
+	public bool Class_Read_IsDataNull() => _cachedSuccess.IsDataNull;
+
+	[Benchmark(Description = "CLASS: CheckStatusAndData")]
+	[BenchmarkCategory("ClassProperty")]
+	public bool Class_Read_CheckStatusAndData() => _cachedSuccess.CheckStatusAndData;
+
+	// ============================================================
+	// 6. EQUALITY — CLASS vs STRUCT
+	// ============================================================
+
+	[Benchmark(Description = "CLASS: Record Equals")]
 	[BenchmarkCategory("Equality")]
-	public bool Record_Equals_Same()
+	public bool Class_Equals()
 	{
 		var a = new SuccessReturn<string>(_sampleData);
 		var b = new SuccessReturn<string>(_sampleData);
 		return a.Equals(b);
 	}
 
-	[Benchmark(Description = "Record Equals (farklı değer)")]
+	[Benchmark(Description = "STRUCT: Record Equals")]
 	[BenchmarkCategory("Equality")]
-	public bool Record_Equals_Different()
+	public bool Struct_Equals()
 	{
-		var a = new SuccessReturn<string>(_sampleData);
-		var b = new SuccessReturn<string>("Farklı veri");
+		var a = new SuccessReturnStruct<string>(_sampleData);
+		var b = new SuccessReturnStruct<string>(_sampleData);
 		return a.Equals(b);
 	}
 
-	[Benchmark(Description = "Record GetHashCode")]
+	[Benchmark(Description = "CLASS: GetHashCode")]
 	[BenchmarkCategory("Equality")]
-	public int Record_GetHashCode() => _cachedSuccess.GetHashCode();
+	public int Class_GetHashCode() => _cachedSuccess.GetHashCode();
+
+	[Benchmark(Description = "STRUCT: GetHashCode")]
+	[BenchmarkCategory("Equality")]
+	public int Struct_GetHashCode() => new SuccessReturnStruct<string>(_sampleData).GetHashCode();
 
 	// ============================================================
-	// 5. TOSTRING / METİN TEMSİLİ
+	// 7. TOSTRING — CLASS vs STRUCT
 	// ============================================================
 
-	[Benchmark(Description = "Record ToString (success)")]
+	[Benchmark(Description = "CLASS: ToString")]
 	[BenchmarkCategory("ToString")]
-	public string Record_ToString_Success() => _cachedSuccess.ToString()!;
+	public string Class_ToString() => _cachedSuccess.ToString()!;
 
-	[Benchmark(Description = "Record ToString (error)")]
+	[Benchmark(Description = "STRUCT: ToString")]
 	[BenchmarkCategory("ToString")]
-	public string Record_ToString_Error() => _cachedError.ToString()!;
+	public string Struct_ToString() => new SuccessReturnStruct<string>(_sampleData).ToString()!;
 
 	// ============================================================
-	// 6. INTERFACE CASTING / ARAYÜZ DÖNÜŞÜMÜ
+	// 8. INTERFACE CASTING — BOXING MALİYETİ
 	// ============================================================
 
-	[Benchmark(Description = "IReturn'a cast (boxing)")]
+	[Benchmark(Description = "STRUCT → IReturn (boxing)")]
 	[BenchmarkCategory("Casting")]
-	public IReturn Cast_To_IReturn() => new SuccessReturn<string>(_sampleData);
+	public IReturn Struct_Boxing_To_IReturn() => new SuccessReturnStruct<string>(_sampleData);
 
-	[Benchmark(Description = "IReturn<T>'ye cast")]
+	[Benchmark(Description = "CLASS → IReturn")]
 	[BenchmarkCategory("Casting")]
-	public IReturn<string> Cast_To_IReturnT() => new SuccessReturn<string>(_sampleData);
-
-	// ============================================================
-	// 7. NULL DATA KONTROLÜ / NULL DATA CHECKS
-	// ============================================================
-
-	[Benchmark(Description = "Null data ile IsDataNull")]
-	[BenchmarkCategory("NullCheck")]
-	public bool NullData_IsDataNull()
-	{
-		var result = new SuccessReturn<string>((string?)null);
-		return result.IsDataNull;
-	}
-
-	[Benchmark(Description = "Null data ile IsDataNotNull")]
-	[BenchmarkCategory("NullCheck")]
-	public bool NullData_IsDataNotNull()
-	{
-		var result = new SuccessReturn<string>((string?)null);
-		return result.IsDataNotNull;
-	}
-
-	[Benchmark(Description = "Null data ile CheckStatusAndData")]
-	[BenchmarkCategory("NullCheck")]
-	public bool NullData_CheckStatusAndData()
-	{
-		var result = new SuccessReturn<string>((string?)null);
-		return result.CheckStatusAndData;
-	}
+	public IReturn Class_To_IReturn() => new SuccessReturn<string>(_sampleData);
 }
 
 /// <summary>
-/// [TR] Benchmark yapılandırması. Sonuçlar Markdown ve CSV formatında kaydedilir.
+/// [TR] Benchmark yapılandırması. Sonuçlar Markdown, CSV ve HTML formatında kaydedilir.
 /// <para></para>
-/// [EN] Benchmark configuration. Results are saved in Markdown and CSV formats.
+/// [EN] Benchmark configuration. Results are saved in Markdown, CSV, and HTML formats.
 /// </summary>
 public class BenchmarkConfig : ManualConfig
 {

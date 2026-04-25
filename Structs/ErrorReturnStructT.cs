@@ -1,0 +1,44 @@
+using System;
+using Return.Abstract;
+
+namespace Return.Structs;
+
+/// <summary>
+/// [TR] Hata içeren, Data taşıyan readonly record struct. Heap allocation yok.
+/// Status her zaman false. Property tabanlı null kontrolü AggressiveInlining ile optimize edilmiştir.
+/// <para></para>
+/// [EN] Readonly record struct carrying data with an error. Zero heap allocation.
+/// Status is always false. Property-based null checks optimized with AggressiveInlining.
+/// </summary>
+/// <typeparam name="T">
+/// [TR] Data tipi.
+/// <para></para>
+/// [EN] The type of the data.
+/// </typeparam>
+public readonly record struct ErrorReturnStruct<T>(
+	T? Data = default,
+	string? Message = null,
+	Exception? Exception = null,
+	bool Status = false) : IReturn<T>
+{
+	/// <summary>
+	/// [TR] Data null ise true döner.
+	/// <para></para>
+	/// [EN] Returns true if Data is null.
+	/// </summary>
+	public bool IsDataNull => Data is null;
+
+	/// <summary>
+	/// [TR] Data null değilse true döner.
+	/// <para></para>
+	/// [EN] Returns true if Data is not null.
+	/// </summary>
+	public bool IsDataNotNull => Data is not null;
+
+	/// <summary>
+	/// [TR] Status true ve Data null değilse true döner.
+	/// <para></para>
+	/// [EN] Returns true if Status is true and Data is not null.
+	/// </summary>
+	public bool CheckStatusAndData => Status && IsDataNotNull;
+}
