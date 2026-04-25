@@ -22,6 +22,13 @@ public readonly record struct ErrorReturnStruct<T>(
 	bool Status = false) : IReturn<T>
 {
 	/// <summary>
+	/// [TR] Sonucun önem seviyesi. Her zaman Error.
+	/// <para></para>
+	/// [EN] Severity of the result. Always Error.
+	/// </summary>
+	public Severity Severity => Severity.Error;
+
+	/// <summary>
 	/// [TR] Data null ise true döner.
 	/// <para></para>
 	/// [EN] Returns true if Data is null.

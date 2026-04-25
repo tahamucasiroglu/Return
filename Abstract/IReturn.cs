@@ -3,9 +3,9 @@ using System;
 namespace Return.Abstract;
 
 /// <summary>
-/// [TR] Temel status/message/exception bilgisini tutan interface.
+/// [TR] Temel status/message/exception/severity bilgisini tutan interface.
 /// <para></para>
-/// [EN] Interface that holds basic status, message, and exception information.
+/// [EN] Interface that holds basic status, message, exception, and severity information.
 /// </summary>
 public interface IReturn
 {
@@ -15,6 +15,13 @@ public interface IReturn
 	/// [EN] Indicates whether the operation was successful.
 	/// </summary>
 	bool Status { get; init; }
+
+	/// <summary>
+	/// [TR] Sonucun önem seviyesini belirtir.
+	/// <para></para>
+	/// [EN] Indicates the severity level of the result.
+	/// </summary>
+	Severity Severity { get; }
 
 	/// <summary>
 	/// [TR] Başarısızsa hata mesajı; başarılıysa null olabilir.

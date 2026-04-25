@@ -4,8 +4,16 @@ using Return.Abstract;
 namespace Return.Base;
 
 /// <summary>
-/// [TR] IReturn temel uygulaması. Status/Message/Exception içerir. Primary constructor ile tanımlanmıştır.
+/// [TR] IReturn temel uygulaması. Status/Message/Exception/Severity içerir.
 /// <para></para>
-/// [EN] Base implementation of IReturn. Contains Status, Message, and Exception. Defined with primary constructor.
+/// [EN] Base implementation of IReturn. Contains Status, Message, Exception, and Severity.
 /// </summary>
-public record Return(bool Status, string? Message, Exception? Exception) : IReturn;
+public record Return(bool Status, string? Message, Exception? Exception) : IReturn
+{
+	/// <summary>
+	/// [TR] Sonucun önem seviyesi. Varsayılan olarak Status değerine göre belirlenir.
+	/// <para></para>
+	/// [EN] Severity of the result. Defaults based on the Status value.
+	/// </summary>
+	public virtual Severity Severity => Status ? Severity.Success : Severity.Error;
+}

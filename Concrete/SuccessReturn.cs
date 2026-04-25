@@ -1,5 +1,7 @@
 using System;
+using Return.Abstract;
 using Return.Base;
+using Return.Hooks;
 
 namespace Return.Concrete;
 
@@ -11,51 +13,38 @@ namespace Return.Concrete;
 public sealed record SuccessReturn : Base.Return
 {
 	/// <summary>
+	/// [TR] Sonucun önem seviyesi. Her zaman Success.
+	/// <para></para>
+	/// [EN] Severity of the result. Always Success.
+	/// </summary>
+	public override Severity Severity => Severity.Success;
+
+	/// <summary>
 	/// [TR] Hem mesaj hem de exception içeren bir SuccessReturn oluşturur.
 	/// <para></para>
 	/// [EN] Creates a SuccessReturn containing both a message and an exception.
 	/// </summary>
-	/// <param name="message">
-	/// [TR] Bilgi veya başarı mesajı. Null geçirilebilir.
-	/// <para></para>
-	/// [EN] Informational or success message. Can be null.
-	/// </param>
-	/// <param name="exception">
-	/// [TR] İlgili Exception örneği. Null geçirilebilir.
-	/// <para></para>
-	/// [EN] The related Exception instance. Can be null.
-	/// </param>
 	public SuccessReturn(string? message, Exception? exception)
 		: base(true, message, exception)
-	{ }
+	{ ReturnHooks.NotifyCreated(this); }
 
 	/// <summary>
 	/// [TR] Sadece exception içeren bir SuccessReturn oluşturur (mesaj null).
 	/// <para></para>
 	/// [EN] Creates a SuccessReturn containing only an exception (message is null).
 	/// </summary>
-	/// <param name="exception">
-	/// [TR] İlgili Exception örneği. Null geçirilebilir.
-	/// <para></para>
-	/// [EN] The related Exception instance. Can be null.
-	/// </param>
 	public SuccessReturn(Exception? exception)
 		: base(true, null, exception)
-	{ }
+	{ ReturnHooks.NotifyCreated(this); }
 
 	/// <summary>
 	/// [TR] Sadece mesaj içeren bir SuccessReturn oluşturur (exception null).
 	/// <para></para>
 	/// [EN] Creates a SuccessReturn containing only a message (exception is null).
 	/// </summary>
-	/// <param name="message">
-	/// [TR] Bilgi veya başarı mesajı. Null geçirilebilir.
-	/// <para></para>
-	/// [EN] Informational or success message. Can be null.
-	/// </param>
 	public SuccessReturn(string? message)
 		: base(true, message, null)
-	{ }
+	{ ReturnHooks.NotifyCreated(this); }
 
 	/// <summary>
 	/// [TR] Mesaj veya exception bilgisi olmadan, yalnızca status = true olarak bir SuccessReturn oluşturur.
@@ -64,5 +53,5 @@ public sealed record SuccessReturn : Base.Return
 	/// </summary>
 	public SuccessReturn()
 		: base(true, null, null)
-	{ }
+	{ ReturnHooks.NotifyCreated(this); }
 }

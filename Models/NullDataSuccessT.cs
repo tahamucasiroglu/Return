@@ -1,5 +1,7 @@
 using System;
+using Return.Abstract;
 using Return.Concrete;
+using Return.Hooks;
 
 namespace Return.Models;
 
@@ -20,25 +22,20 @@ namespace Return.Models;
 public sealed record NullDataSuccess<T> : SuccessReturn<T>
 {
 	/// <summary>
+	/// [TR] Sonucun önem seviyesi. Her zaman Warning (veri null ama hata değil).
+	/// <para></para>
+	/// [EN] Severity of the result. Always Warning (data is null but not an error).
+	/// </summary>
+	public override Severity Severity => Severity.Warning;
+
+	/// <summary>
 	/// [TR] Mesaj ve/veya exception bilgisi belirterek NullDataSuccess oluşturur.
-	/// Exception verilmezse null olarak saklanır (lazy approach — gereksiz heap allocation önlenir).
 	/// <para></para>
 	/// [EN] Constructs a NullDataSuccess with an optional message and/or exception.
-	/// If no exception is provided, it is stored as null (lazy approach — avoids unnecessary heap allocation).
 	/// </summary>
-	/// <param name="message">
-	/// [TR] Bilgi mesajı. Varsayılan boş dizedir.
-	/// <para></para>
-	/// [EN] Informational message. Defaults to an empty string.
-	/// </param>
-	/// <param name="exception">
-	/// [TR] İlgili Exception örneği. Null geçirilebilir.
-	/// <para></para>
-	/// [EN] The related Exception instance. Can be null.
-	/// </param>
 	public NullDataSuccess(
 		string message = "",
 		Exception? exception = null)
 		: base(default, message, exception)
-	{ }
+	{ ReturnHooks.NotifyCreated(this); }
 }

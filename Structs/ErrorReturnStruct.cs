@@ -13,4 +13,12 @@ namespace Return.Structs;
 public readonly record struct ErrorReturnStruct(
 	string? Message = null,
 	Exception? Exception = null,
-	bool Status = false) : IReturn;
+	bool Status = false) : IReturn
+{
+	/// <summary>
+	/// [TR] Sonucun önem seviyesi. Her zaman Error.
+	/// <para></para>
+	/// [EN] Severity of the result. Always Error.
+	/// </summary>
+	public Severity Severity => Severity.Error;
+}

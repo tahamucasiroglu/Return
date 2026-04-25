@@ -22,6 +22,13 @@ public readonly record struct SuccessReturnStruct<T>(
 	bool Status = true) : IReturn<T>
 {
 	/// <summary>
+	/// [TR] Sonucun önem seviyesi. Her zaman Success.
+	/// <para></para>
+	/// [EN] Severity of the result. Always Success.
+	/// </summary>
+	public Severity Severity => Severity.Success;
+
+	/// <summary>
 	/// [TR] Data null ise true döner.
 	/// <para></para>
 	/// [EN] Returns true if Data is null.
@@ -47,10 +54,5 @@ public readonly record struct SuccessReturnStruct<T>(
 	/// <para></para>
 	/// [EN] Provides implicit conversion from T to SuccessReturnStruct&lt;T&gt;.
 	/// </summary>
-	/// <param name="data">
-	/// [TR] Dönüştürülecek veri.
-	/// <para></para>
-	/// [EN] The data to convert.
-	/// </param>
 	public static implicit operator SuccessReturnStruct<T>(T? data) => new(data);
 }

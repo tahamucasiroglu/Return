@@ -1,0 +1,24 @@
+using System;
+using Return.Abstract;
+
+namespace Return.Structs;
+
+/// <summary>
+/// [TR] Kritik hata durumlarını temsil eden readonly record struct. Heap allocation yok.
+/// Status her zaman false. Sistemsel düzeyde ciddi başarısızlıklar için kullanılır.
+/// <para></para>
+/// [EN] Readonly record struct representing critical error states. Zero heap allocation.
+/// Status is always false. Used for severe system-level failures.
+/// </summary>
+public readonly record struct CriticalReturnStruct(
+	string? Message = null,
+	Exception? Exception = null,
+	bool Status = false) : IReturn
+{
+	/// <summary>
+	/// [TR] Sonucun önem seviyesi. Her zaman Critical.
+	/// <para></para>
+	/// [EN] Severity of the result. Always Critical.
+	/// </summary>
+	public Severity Severity => Severity.Critical;
+}

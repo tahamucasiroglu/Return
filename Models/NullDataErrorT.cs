@@ -1,6 +1,7 @@
 using System;
 using Return.Abstract;
 using Return.Concrete;
+using Return.Hooks;
 
 namespace Return.Models;
 
@@ -19,39 +20,29 @@ namespace Return.Models;
 public sealed record NullDataError<T> : ErrorReturn<T>
 {
 	/// <summary>
+	/// [TR] Sonucun önem seviyesi. Her zaman Error.
+	/// <para></para>
+	/// [EN] Severity of the result. Always Error.
+	/// </summary>
+	public override Severity Severity => Severity.Error;
+
+	/// <summary>
 	/// [TR] Mesaj ve/veya exception bilgisi belirterek NullDataError oluşturur.
-	/// Exception verilmezse null olarak saklanır (lazy approach — gereksiz heap allocation önlenir).
 	/// <para></para>
 	/// [EN] Constructs a NullDataError with an optional message and/or exception.
-	/// If no exception is provided, it is stored as null (lazy approach — avoids unnecessary heap allocation).
 	/// </summary>
-	/// <param name="message">
-	/// [TR] Hata mesajı. Varsayılan boş dizedir.
-	/// <para></para>
-	/// [EN] Error message. Defaults to an empty string.
-	/// </param>
-	/// <param name="exception">
-	/// [TR] İlgili Exception örneği. Null geçirilebilir.
-	/// <para></para>
-	/// [EN] The related Exception instance. Can be null.
-	/// </param>
 	public NullDataError(
 		string message = "",
 		Exception? exception = null)
 		: base(default, message, exception)
-	{ }
+	{ ReturnHooks.NotifyCreated(this); }
 
 	/// <summary>
 	/// [TR] Mevcut bir IReturn nesnesinden mesaj ve exception bilgisi alarak NullDataError oluşturur.
 	/// <para></para>
 	/// [EN] Constructs a NullDataError using message and exception information from an existing IReturn instance.
 	/// </summary>
-	/// <param name="ret">
-	/// [TR] Hata bilgilerini içeren IReturn nesnesi.
-	/// <para></para>
-	/// [EN] The IReturn instance containing error information.
-	/// </param>
 	public NullDataError(IReturn ret)
 		: base(ret.Message, ret.Exception)
-	{ }
+	{ ReturnHooks.NotifyCreated(this); }
 }
