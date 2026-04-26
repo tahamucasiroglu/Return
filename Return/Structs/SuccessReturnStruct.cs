@@ -1,5 +1,6 @@
 using System;
 using Return.Abstract;
+using Return.Context;
 
 namespace Return.Structs;
 
@@ -47,6 +48,13 @@ public readonly record struct SuccessReturnStruct : IReturn
 	public int? ErrorCode { get; init; }
 
 	/// <summary>
+	/// [TR] Ek baglam bilgisi. Null ise kullanilmamistir.
+	/// <para></para>
+	/// [EN] Additional context. Null means not used.
+	/// </summary>
+	public ReturnContext? Context { get; init; }
+
+	/// <summary>
 	/// [TR] Varsayılan değerlerle bir SuccessReturnStruct oluşturur.
 	/// <para></para>
 	/// [EN] Creates a SuccessReturnStruct with default values.
@@ -57,6 +65,7 @@ public readonly record struct SuccessReturnStruct : IReturn
 		Message = null;
 		Exception = null;
 		ErrorCode = null;
+		Context = null;
 	}
 
 	/// <summary>
@@ -70,5 +79,6 @@ public readonly record struct SuccessReturnStruct : IReturn
 		Message = message;
 		Exception = exception;
 		ErrorCode = null;
+		Context = null;
 	}
 }

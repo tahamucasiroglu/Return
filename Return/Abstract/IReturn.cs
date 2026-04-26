@@ -1,4 +1,5 @@
 using System;
+using Return.Context;
 
 namespace Return.Abstract;
 
@@ -43,4 +44,11 @@ public interface IReturn
 	/// [EN] Error code. Null means no code specified. Use ReturnErrorCode enum or your own int code.
 	/// </summary>
 	int? ErrorCode { get; init; }
+
+	/// <summary>
+	/// [TR] Ek baglam bilgisi. TraceId, Timestamp, Metadata. Null ise kullanilmamistir.
+	/// <para></para>
+	/// [EN] Additional context. TraceId, Timestamp, Metadata. Null means not used.
+	/// </summary>
+	ReturnContext? Context { get; init; }
 }

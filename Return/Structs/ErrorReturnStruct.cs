@@ -1,5 +1,6 @@
 using System;
 using Return.Abstract;
+using Return.Context;
 
 namespace Return.Structs;
 
@@ -14,7 +15,8 @@ public readonly record struct ErrorReturnStruct(
 	string? Message = null,
 	Exception? Exception = null,
 	bool Status = false,
-	int? ErrorCode = null) : IReturn
+	int? ErrorCode = null,
+	ReturnContext? Context = null) : IReturn
 {
 	/// <summary>
 	/// [TR] Sonucun önem seviyesi. Her zaman Error.

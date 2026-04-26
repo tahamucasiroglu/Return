@@ -17,23 +17,23 @@ public sealed record WarningReturn : Base.Return
 	public override Severity Severity => Severity.Warning;
 
 	public WarningReturn(string? message, Exception? exception)
-		: base(true, message, exception, null)
+		: base(true, message, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public WarningReturn(Exception? exception)
-		: base(true, null, exception, null)
+		: base(true, null, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public WarningReturn(string? message)
-		: base(true, message, null, null)
+		: base(true, message, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public WarningReturn()
-		: base(true, null, null, null)
+		: base(true, null, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public WarningReturn(int? errorCode, string? message, Exception? exception)
-		: base(true, ErrorMessageResolver.Resolve(message, errorCode), exception, errorCode)
+		: base(true, ErrorMessageResolver.Resolve(message, errorCode), exception, errorCode, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public WarningReturn(ReturnErrorCode errorCode, string? message = null, Exception? exception = null)

@@ -1,19 +1,16 @@
+#pragma warning disable CS1591
 using System;
 using Return.Abstract;
+using Return.Context;
 
 namespace Return.Base;
 
 /// <summary>
-/// [TR] IReturn temel uygulaması. Status/Message/Exception/ErrorCode/Severity içerir.
+/// [TR] IReturn temel uygulaması.
 /// <para></para>
-/// [EN] Base implementation of IReturn. Contains Status, Message, Exception, ErrorCode, and Severity.
+/// [EN] Base implementation of IReturn.
 /// </summary>
-public record Return(bool Status, string? Message, Exception? Exception, int? ErrorCode) : IReturn
+public record Return(bool Status, string? Message, Exception? Exception, int? ErrorCode, ReturnContext? Context) : IReturn
 {
-	/// <summary>
-	/// [TR] Sonucun önem seviyesi. Varsayılan olarak Status değerine göre belirlenir.
-	/// <para></para>
-	/// [EN] Severity of the result. Defaults based on the Status value.
-	/// </summary>
 	public virtual Severity Severity => Status ? Severity.Success : Severity.Error;
 }

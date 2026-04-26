@@ -17,30 +17,30 @@ public record CriticalReturn<T> : Return<T>
 	public override Severity Severity => Severity.Critical;
 
 	public CriticalReturn(T? data, string? message, Exception? exception)
-		: base(false, data, message, exception, null)
+		: base(false, data, message, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public CriticalReturn(string? message, Exception? exception)
-		: base(false, default, message, exception, null)
+		: base(false, default, message, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public CriticalReturn(T? data, Exception? exception)
-		: base(false, data, null, exception, null)
+		: base(false, data, null, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public CriticalReturn(T? data, string? message)
-		: base(false, data, message, null, null)
+		: base(false, data, message, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public CriticalReturn(T? data)
-		: base(false, data, null, null, null)
+		: base(false, data, null, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public CriticalReturn()
-		: base(false, default, null, null, null)
+		: base(false, default, null, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public CriticalReturn(ReturnErrorCode errorCode, string? message = null, Exception? exception = null)
-		: base(false, default, ErrorMessageResolver.Resolve(message, (int)errorCode), exception, (int)errorCode)
+		: base(false, default, ErrorMessageResolver.Resolve(message, (int)errorCode), exception, (int)errorCode, null)
 	{ ReturnHooks.NotifyCreated(this); }
 }

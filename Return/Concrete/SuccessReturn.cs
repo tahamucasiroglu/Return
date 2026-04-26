@@ -16,23 +16,23 @@ public sealed record SuccessReturn : Base.Return
 	public override Severity Severity => Severity.Success;
 
 	public SuccessReturn(string? message, Exception? exception)
-		: base(true, message, exception, null)
+		: base(true, message, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public SuccessReturn(Exception? exception)
-		: base(true, null, exception, null)
+		: base(true, null, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public SuccessReturn(string? message)
-		: base(true, message, null, null)
+		: base(true, message, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public SuccessReturn()
-		: base(true, null, null, null)
+		: base(true, null, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public SuccessReturn(int? errorCode, string? message, Exception? exception)
-		: base(true, message, exception, errorCode)
+		: base(true, message, exception, errorCode, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public SuccessReturn(ReturnErrorCode errorCode, string? message = null, Exception? exception = null)

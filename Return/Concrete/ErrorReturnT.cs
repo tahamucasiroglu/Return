@@ -17,34 +17,34 @@ public record ErrorReturn<T> : Return<T>
 	public override Severity Severity => Severity.Error;
 
 	public ErrorReturn(T? data, string? message, Exception? exception)
-		: base(false, data, message, exception, null)
+		: base(false, data, message, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public ErrorReturn(string? message, Exception? exception)
-		: base(false, default, message, exception, null)
+		: base(false, default, message, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public ErrorReturn(T? data, Exception? exception)
-		: base(false, data, null, exception, null)
+		: base(false, data, null, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public ErrorReturn(T? data, string? message)
-		: base(false, data, message, null, null)
+		: base(false, data, message, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public ErrorReturn(T? data)
-		: base(false, data, null, null, null)
+		: base(false, data, null, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public ErrorReturn(Exception? exception)
-		: base(false, default, null, exception, null)
+		: base(false, default, null, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public ErrorReturn()
-		: base(false, default, null, null, null)
+		: base(false, default, null, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public ErrorReturn(ReturnErrorCode errorCode, string? message = null, Exception? exception = null)
-		: base(false, default, ErrorMessageResolver.Resolve(message, (int)errorCode), exception, (int)errorCode)
+		: base(false, default, ErrorMessageResolver.Resolve(message, (int)errorCode), exception, (int)errorCode, null)
 	{ ReturnHooks.NotifyCreated(this); }
 }

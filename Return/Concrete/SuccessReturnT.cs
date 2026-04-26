@@ -16,35 +16,35 @@ public record SuccessReturn<T> : Return<T>
 	public override Severity Severity => Severity.Success;
 
 	public SuccessReturn(T? data, string? message, Exception? exception)
-		: base(true, data, message, exception, null)
+		: base(true, data, message, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public SuccessReturn(string? message, Exception? exception)
-		: base(true, default, message, exception, null)
+		: base(true, default, message, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public SuccessReturn(T? data, Exception? exception)
-		: base(true, data, null, exception, null)
+		: base(true, data, null, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public SuccessReturn(T? data, string? message)
-		: base(true, data, message, null, null)
+		: base(true, data, message, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public SuccessReturn(T? data)
-		: base(true, data, null, null, null)
+		: base(true, data, null, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public SuccessReturn(Exception? exception)
-		: base(true, default, null, exception, null)
+		: base(true, default, null, exception, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public SuccessReturn()
-		: base(true, default, null, null, null)
+		: base(true, default, null, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	public SuccessReturn(T? data, ReturnErrorCode errorCode, string? message = null, Exception? exception = null)
-		: base(true, data, message, exception, (int)errorCode)
+		: base(true, data, message, exception, (int)errorCode, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	/// <summary>
