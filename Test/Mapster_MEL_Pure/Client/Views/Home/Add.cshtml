@@ -1,0 +1,24 @@
+@model Client.Models.AddBlogViewModel
+
+@if (Model.Error != null)
+{
+    <div class="error">@Model.Error</div>
+}
+@if (Model.Success != null)
+{
+    <div class="success">@Model.Success</div>
+}
+
+<form method="post">
+    <label>Title</label>
+    <input name="Title" value="@Model.Title" required />
+
+    <label>Author</label>
+    <input name="Author" value="@Model.Author" required />
+
+    <label>Content</label>
+    <textarea name="Content" required>@Model.Content</textarea>
+
+    <br /><br />
+    <button type="submit" class="btn btn-primary">Create Blog</button>
+</form>

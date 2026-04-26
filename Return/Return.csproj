@@ -15,7 +15,7 @@
 		<PackageId>TahaMucasiroglu.Return</PackageId>
 
 		<!-- İlk sürüm versiyonu -->
-		<Version>1.0.11</Version>
+		<Version>2.0.0</Version>
 
 		<!-- XML dokümantasyon dosyası -->
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>

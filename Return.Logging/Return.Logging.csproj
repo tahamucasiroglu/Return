@@ -14,7 +14,7 @@
 		<PackageId>TahaMucasiroglu.Return.Logging</PackageId>
 
 		<!-- Sürüm -->
-		<Version>1.0.0</Version>
+		<Version>2.0.0</Version>
 
 		<!-- XML dokümantasyon -->
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>

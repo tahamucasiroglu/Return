@@ -7,7 +7,7 @@
 		<TargetFrameworks>net6.0;net7.0;net8.0;net9.0;net10.0</TargetFrameworks>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<PackageId>TahaMucasiroglu.Return.Pure</PackageId>
-		<Version>1.0.0</Version>
+		<Version>2.0.0</Version>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<DocumentationFile>bin\$(Configuration)\$(TargetFramework)\$(AssemblyName).xml</DocumentationFile>
 		<Authors>Taha Mucasiroglu</Authors>

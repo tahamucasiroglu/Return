@@ -56,6 +56,20 @@ public static class ReturnLocalization
 	}
 
 	/// <summary>
+	/// [TR] EN/TR mesaj çifti olarak birden fazla hata kodu kaydeder.
+	/// <para></para>
+	/// [EN] Registers multiple error codes with EN/TR message pairs.
+	/// </summary>
+	public static void Register(IDictionary<int, (string en, string tr)> messages)
+	{
+		foreach (var kvp in messages)
+		{
+			_overrides[(kvp.Key, "en")] = kvp.Value.en;
+			_overrides[(kvp.Key, "tr")] = kvp.Value.tr;
+		}
+	}
+
+	/// <summary>
 	/// [TR] Tüm kullanıcı mesajlarını temizler.
 	/// <para></para>
 	/// [EN] Clears all user-registered messages.

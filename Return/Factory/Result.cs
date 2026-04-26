@@ -2,7 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Return.Abstract;
+using Return.Builder;
 using Return.Concrete;
 
 namespace Return.Factory;
@@ -202,4 +204,66 @@ public static class Result
 		}
 		return false;
 	}
+
+	// ============================================================
+	// FAIL — ERROR with int errorCode (mesaj localization'dan)
+	// ============================================================
+
+	public static IReturn Fail(int errorCode)
+		=> new ErrorReturn(errorCode, null, null);
+
+	public static IReturn<T> Fail<T>(int errorCode)
+		=> new ErrorReturn<T>((ReturnErrorCode)errorCode);
+
+	// ============================================================
+	// TRY — Exception'ı otomatik IReturn'a sar
+	// ============================================================
+
+	public static IReturn Try(Func<IReturn> action)
+		=> Try(action, null);
+
+	public static IReturn Try(Func<IReturn> action, Func<Exception, IReturn>? onError)
+	{
+		try { return action(); }
+		catch (Exception ex) { return onError?.Invoke(ex) ?? new ErrorReturn(ex.Message, ex); }
+	}
+
+	public static IReturn<T> Try<T>(Func<IReturn<T>> action)
+		=> Try(action, null);
+
+	public static IReturn<T> Try<T>(Func<IReturn<T>> action, Func<Exception, IReturn<T>>? onError)
+	{
+		try { return action(); }
+		catch (Exception ex) { return onError?.Invoke(ex) ?? new ErrorReturn<T>(default(T), ex.Message, ex); }
+	}
+
+	public static Task<IReturn> TryAsync(Func<Task<IReturn>> action)
+		=> TryAsync(action, (Func<Exception, IReturn>?)null);
+
+	public static Task<IReturn> TryAsync(Func<Task<IReturn>> action, Func<Exception, IReturn>? onError)
+		=> TryAsync(action, onError != null ? ex => Task.FromResult(onError(ex)) : (Func<Exception, Task<IReturn>>?)null);
+
+	public static async Task<IReturn> TryAsync(Func<Task<IReturn>> action, Func<Exception, Task<IReturn>>? onError)
+	{
+		try { return await action().ConfigureAwait(false); }
+		catch (Exception ex) { return onError != null ? await onError(ex).ConfigureAwait(false) : new ErrorReturn(ex.Message, ex); }
+	}
+
+	public static Task<IReturn<T>> TryAsync<T>(Func<Task<IReturn<T>>> action)
+		=> TryAsync(action, (Func<Exception, IReturn<T>>?)null);
+
+	public static Task<IReturn<T>> TryAsync<T>(Func<Task<IReturn<T>>> action, Func<Exception, IReturn<T>>? onError)
+		=> TryAsync(action, onError != null ? ex => Task.FromResult(onError(ex)) : (Func<Exception, Task<IReturn<T>>>?)null);
+
+	public static async Task<IReturn<T>> TryAsync<T>(Func<Task<IReturn<T>>> action, Func<Exception, Task<IReturn<T>>>? onError)
+	{
+		try { return await action().ConfigureAwait(false); }
+		catch (Exception ex) { return onError != null ? await onError(ex).ConfigureAwait(false) : new ErrorReturn<T>(default(T), ex.Message, ex); }
+	}
+
+	// ============================================================
+	// CREATE — Fluent Builder başlangıcı
+	// ============================================================
+
+	public static Builder.ReturnBuilder Create() => new();
 }

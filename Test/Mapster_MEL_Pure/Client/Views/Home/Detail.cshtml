@@ -1,0 +1,10 @@
+@model Client.Models.BlogViewModel
+
+<div class="card">
+    <div>
+        <h2>@Model.Title</h2>
+        <small>by @Model.Author — @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
+        <p class="blog-content">@Model.Content</p>
+    </div>
+</div>
+<p><a href="/" class="btn btn-secondary">Back to list</a></p>

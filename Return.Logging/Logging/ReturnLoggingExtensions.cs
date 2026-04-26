@@ -25,6 +25,7 @@ public static class ReturnLoggingExtensions
 		configure?.Invoke(options);
 
 		services.AddSingleton(options);
+			services.AddSingleton<ILogger>(sp => sp.GetRequiredService<ILoggerFactory>().CreateLogger("Return"));
 		services.AddSingleton<IReturnLogger, ReturnLogger>();
 		services.AddHostedService<ReturnLoggingService>();
 
