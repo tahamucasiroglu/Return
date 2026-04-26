@@ -90,30 +90,9 @@ and simplifying debugging.
 		<Optimize>False</Optimize>
 	</PropertyGroup>
 	<ItemGroup>
-		<None Include="README.md" Pack="true" PackagePath="\" />
-		<Compile Remove="Others\**" />
-		<EmbeddedResource Remove="Others\**" />
-		<None Remove="Others\**" />
-		<Compile Remove="Return.Benchmark\**" />
-		<EmbeddedResource Remove="Return.Benchmark\**" />
-		<None Remove="Return.Benchmark\**" />
-		<Compile Remove="Return.Logging\**" />
-		<EmbeddedResource Remove="Return.Logging\**" />
-		<None Remove="Return.Logging\**" />
-		<Compile Remove="Return.Tests\**" />
-		<EmbeddedResource Remove="Return.Tests\**" />
-		<None Remove="Return.Tests\**" />
-			<Compile Remove="Return.Pure\**" />
-			<EmbeddedResource Remove="Return.Pure\**" />
-			<None Remove="Return.Pure\**" />
-			<Compile Remove="Return.Pure.Tests\**" />
-			<EmbeddedResource Remove="Return.Pure.Tests\**" />
-			<None Remove="Return.Pure.Tests\**" />
+		<None Include="..\README.md" Pack="true" PackagePath="\" />
 	</ItemGroup>
 	<ItemGroup>
-		<None Update="LICENSE">
-			<Pack>True</Pack>
-			<PackagePath>\</PackagePath>
-		</None>
+		<None Include="..\LICENSE" Pack="True" PackagePath="\" />
 	</ItemGroup>
 </Project>

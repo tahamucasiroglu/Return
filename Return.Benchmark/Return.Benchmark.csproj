@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Return.csproj" />
+    <ProjectReference Include="..\Return\Return.csproj" />
     <ProjectReference Include="..\Return.Pure\Return.Pure.csproj" />
   </ItemGroup>
 

@@ -50,6 +50,6 @@ severity-based filtering, and customizable log templates.
 		<PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="8.0.1" />
 	</ItemGroup>
 	<ItemGroup>
-		<ProjectReference Include="..\Return.csproj" />
+		<ProjectReference Include="..\Return\Return.csproj" />
 	</ItemGroup>
 </Project>
