@@ -103,6 +103,12 @@ and simplifying debugging.
 		<Compile Remove="Return.Tests\**" />
 		<EmbeddedResource Remove="Return.Tests\**" />
 		<None Remove="Return.Tests\**" />
+			<Compile Remove="Return.Pure\**" />
+			<EmbeddedResource Remove="Return.Pure\**" />
+			<None Remove="Return.Pure\**" />
+			<Compile Remove="Return.Pure.Tests\**" />
+			<EmbeddedResource Remove="Return.Pure.Tests\**" />
+			<None Remove="Return.Pure.Tests\**" />
 	</ItemGroup>
 	<ItemGroup>
 		<None Update="LICENSE">

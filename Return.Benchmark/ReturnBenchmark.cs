@@ -11,17 +11,19 @@ using Return.Extensions;
 using Return.Factory;
 using Return.Models;
 using Return.Structs;
+using Return.Hooks;
+using PureConcrete = Return.Pure.Concrete;
+using PureCaching = Return.Pure.Caching;
+using PureFactory = Return.Pure.Factory;
 
 namespace ReturnBenchmarks;
 
 /// <summary>
 /// [TR] Return kütüphanesi performans benchmark'ları.
-/// Class vs Struct karşılaştırması, cache, property erişimi, lazy exception,
-/// Factory, Extension Methods, Implicit Conversion testleri.
+/// Class vs Struct, Warning/Critical, Severity, Hooks, Async Extensions dahil.
 /// <para></para>
 /// [EN] Performance benchmarks for the Return library.
-/// Class vs Struct comparison, cache, property access, lazy exception,
-/// Factory, Extension Methods, Implicit Conversion tests.
+/// Class vs Struct, Warning/Critical, Severity, Hooks, Async Extensions included.
 /// </summary>
 [Config(typeof(BenchmarkConfig))]
 [MemoryDiagnoser]
@@ -36,8 +38,9 @@ public class ReturnBenchmark
 	[GlobalSetup]
 	public void GlobalSetup()
 	{
+		ReturnHooks.OnCreated = null; // hooks disabled by default
 		_cachedSuccess = new SuccessReturn<string>(_sampleData);
-		_cachedError = new ErrorReturn<string>("Error message");
+		_cachedError = new ErrorReturn<string>(default, "Error message", null);
 		_sampleException = new InvalidOperationException("Test exception");
 	}
 
@@ -69,16 +72,72 @@ public class ReturnBenchmark
 	[BenchmarkCategory("ClassVsStruct")]
 	public ErrorReturnStruct Struct_ErrorReturn_Empty() => new();
 
-	[Benchmark(Description = "CLASS: ErrorReturn<T>(mesaj)")]
+	[Benchmark(Description = "CLASS: ErrorReturn<T>(msg)")]
 	[BenchmarkCategory("ClassVsStruct")]
-	public ErrorReturn<string> Class_ErrorReturnT_Msg() => new("Hata");
+	public ErrorReturn<string> Class_ErrorReturnT_Msg() => new(default, "Hata", null);
 
-	[Benchmark(Description = "STRUCT: ErrorReturnStruct<T>(mesaj)")]
+	[Benchmark(Description = "STRUCT: ErrorReturnStruct<T>(msg)")]
 	[BenchmarkCategory("ClassVsStruct")]
 	public ErrorReturnStruct<string> Struct_ErrorReturnT_Msg() => new(Message: "Hata");
 
 	// ============================================================
-	// 2. CACHE vs NEW vs STRUCT
+	// 2. WARNING & CRITICAL — YENI TIPLER
+	// ============================================================
+
+	[Benchmark(Description = "CLASS: WarningReturn()")]
+	[BenchmarkCategory("WarningCritical")]
+	public WarningReturn Class_WarningReturn_Empty() => new();
+
+	[Benchmark(Description = "STRUCT: WarningReturnStruct()")]
+	[BenchmarkCategory("WarningCritical")]
+	public WarningReturnStruct Struct_WarningReturn_Empty() => new();
+
+	[Benchmark(Description = "CLASS: WarningReturn<T>(data,msg)")]
+	[BenchmarkCategory("WarningCritical")]
+	public WarningReturn<int> Class_WarningReturnT_Data() => new(42, "threshold");
+
+	[Benchmark(Description = "STRUCT: WarningReturnStruct<T>(data)")]
+	[BenchmarkCategory("WarningCritical")]
+	public WarningReturnStruct<int> Struct_WarningReturnT_Data() => new(42);
+
+	[Benchmark(Description = "CLASS: CriticalReturn(msg)")]
+	[BenchmarkCategory("WarningCritical")]
+	public CriticalReturn Class_CriticalReturn_Msg() => new("crash");
+
+	[Benchmark(Description = "STRUCT: CriticalReturnStruct()")]
+	[BenchmarkCategory("WarningCritical")]
+	public CriticalReturnStruct Struct_CriticalReturn_Empty() => new();
+
+	[Benchmark(Description = "CLASS: CriticalReturn<T>(msg)")]
+	[BenchmarkCategory("WarningCritical")]
+	public CriticalReturn<string> Class_CriticalReturnT_Msg() => new(default, "system down", null);
+
+	[Benchmark(Description = "STRUCT: CriticalReturnStruct<T>(data)")]
+	[BenchmarkCategory("WarningCritical")]
+	public CriticalReturnStruct<int> Struct_CriticalReturnT_Data() => new(0);
+
+	// ============================================================
+	// 3. SEVERITY PROPERTY ERİŞİMİ
+	// ============================================================
+
+	[Benchmark(Description = "CLASS: Severity (Success)")]
+	[BenchmarkCategory("Severity")]
+	public Severity Class_Severity_Success() => _cachedSuccess.Severity;
+
+	[Benchmark(Description = "CLASS: Severity (Error)")]
+	[BenchmarkCategory("Severity")]
+	public Severity Class_Severity_Error() => _cachedError.Severity;
+
+	[Benchmark(Description = "STRUCT: Severity (Success)")]
+	[BenchmarkCategory("Severity")]
+	public Severity Struct_Severity_Success() => new SuccessReturnStruct<string>(_sampleData).Severity;
+
+	[Benchmark(Description = "STRUCT: Severity (Error)")]
+	[BenchmarkCategory("Severity")]
+	public Severity Struct_Severity_Error() => new ErrorReturnStruct<string>(Message: "err").Severity;
+
+	// ============================================================
+	// 4. CACHE vs NEW vs STRUCT
 	// ============================================================
 
 	[Benchmark(Description = "CACHE: ReturnCache.Success")]
@@ -94,59 +153,104 @@ public class ReturnBenchmark
 	public SuccessReturnStruct New_Success_Struct() => new();
 
 	// ============================================================
-	// 3. NULLDATA — LAZY EXCEPTION ÖNCESİ VS SONRASI
+	// 5. HOOKS — ON CREATED OVERHEAD
 	// ============================================================
 
-	[Benchmark(Description = "NullDataError<T> (lazy - no exception)")]
-	[BenchmarkCategory("NullData")]
-	public NullDataError<string> NullDataError_Lazy() => new("Veri bulunamadı");
+	[Benchmark(Description = "HOOKS: SuccessReturn (no hook)")]
+	[BenchmarkCategory("Hooks")]
+	public SuccessReturn Hooks_NoHook() => new();
 
-	[Benchmark(Description = "NullDataSuccess<T> (lazy - no exception)")]
-	[BenchmarkCategory("NullData")]
-	public NullDataSuccess<string> NullDataSuccess_Lazy() => new("Veri yok");
+	[Benchmark(Description = "HOOKS: SuccessReturn (empty hook)")]
+	[BenchmarkCategory("Hooks")]
+	public SuccessReturn Hooks_EmptyHook()
+	{
+		ReturnHooks.OnCreated = _ => { };
+		try { return new SuccessReturn(); }
+		finally { ReturnHooks.OnCreated = null; }
+	}
 
-	[Benchmark(Description = "NullDataError<T> (explicit exception)")]
-	[BenchmarkCategory("NullData")]
-	public NullDataError<string> NullDataError_WithException() => new("Veri bulunamadı", _sampleException);
-
-	// ============================================================
-	// 4. STRUCT PROPERTY ERİŞİMİ
-	// ============================================================
-
-	[Benchmark(Description = "STRUCT: Status property")]
-	[BenchmarkCategory("StructProperty")]
-	public bool Struct_Read_Status() => new SuccessReturnStruct<string>(_sampleData).Status;
-
-	[Benchmark(Description = "STRUCT: IsDataNull")]
-	[BenchmarkCategory("StructProperty")]
-	public bool Struct_Read_IsDataNull() => new SuccessReturnStruct<string>(_sampleData).IsDataNull;
-
-	[Benchmark(Description = "STRUCT: IsDataNotNull")]
-	[BenchmarkCategory("StructProperty")]
-	public bool Struct_Read_IsDataNotNull() => new SuccessReturnStruct<string>(_sampleData).IsDataNotNull;
-
-	[Benchmark(Description = "STRUCT: CheckStatusAndData")]
-	[BenchmarkCategory("StructProperty")]
-	public bool Struct_Read_CheckStatusAndData() => new SuccessReturnStruct<string>(_sampleData).CheckStatusAndData;
+	[Benchmark(Description = "HOOKS: SuccessReturn (capture hook)")]
+	[BenchmarkCategory("Hooks")]
+	public SuccessReturn Hooks_CaptureHook()
+	{
+		IReturn? captured = null;
+		ReturnHooks.OnCreated = r => captured = r;
+		try { return new SuccessReturn(); }
+		finally { ReturnHooks.OnCreated = null; }
+	}
 
 	// ============================================================
-	// 5. CLASS PROPERTY ERİŞİMİ (karşılaştırma için)
+	// 6. FACTORY — Result.Ok/Fail/Warn/Critical
 	// ============================================================
 
-	[Benchmark(Description = "CLASS: Status property")]
-	[BenchmarkCategory("ClassProperty")]
-	public bool Class_Read_Status() => _cachedSuccess.Status;
+	[Benchmark(Description = "FACTORY: Result.Ok()")]
+	[BenchmarkCategory("Factory")]
+	public IReturn Factory_Ok() => Result.Ok();
 
-	[Benchmark(Description = "CLASS: IsDataNull")]
-	[BenchmarkCategory("ClassProperty")]
-	public bool Class_Read_IsDataNull() => _cachedSuccess.IsDataNull;
+	[Benchmark(Description = "FACTORY: Result.Ok(data)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn<string> Factory_OkT() => Result.Ok<string>(_sampleData);
 
-	[Benchmark(Description = "CLASS: CheckStatusAndData")]
-	[BenchmarkCategory("ClassProperty")]
-	public bool Class_Read_CheckStatusAndData() => _cachedSuccess.CheckStatusAndData;
+	[Benchmark(Description = "FACTORY: Result.Fail(msg)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn Factory_Fail() => Result.Fail("error");
+
+	[Benchmark(Description = "FACTORY: Result.Fail<T>(msg)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn<string> Factory_FailT() => Result.Fail<string>("error");
+
+	[Benchmark(Description = "FACTORY: Result.Warn(msg)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn Factory_Warn() => Result.Warn("warning");
+
+	[Benchmark(Description = "FACTORY: Result.Critical(msg)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn Factory_Critical() => Result.Critical("critical");
+
+	[Benchmark(Description = "NEW: new SuccessReturn() (compare)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn New_SuccessReturn_Compare() => new SuccessReturn();
+
+	[Benchmark(Description = "NEW: new WarningReturn() (compare)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn New_WarningReturn_Compare() => new WarningReturn();
+
+	[Benchmark(Description = "NEW: new CriticalReturn() (compare)")]
+	[BenchmarkCategory("Factory")]
+	public IReturn New_CriticalReturn_Compare() => new CriticalReturn();
 
 	// ============================================================
-	// 6. EQUALITY — CLASS vs STRUCT
+	// 7. EXTENSION METHODS
+	// ============================================================
+
+	[Benchmark(Description = "EXT: IsSuccess()")]
+	[BenchmarkCategory("Extensions")]
+	public bool Ext_IsSuccess() => _cachedSuccess.IsSuccess();
+
+	[Benchmark(Description = "EXT: IsError()")]
+	[BenchmarkCategory("Extensions")]
+	public bool Ext_IsError() => _cachedSuccess.IsError();
+
+	[Benchmark(Description = "EXT: GetDataOrDefault()")]
+	[BenchmarkCategory("Extensions")]
+	public string? Ext_GetDataOrDefault() => _cachedSuccess.GetDataOrDefault("fallback");
+
+	[Benchmark(Description = "EXT: Match(success, error)")]
+	[BenchmarkCategory("Extensions")]
+	public string Ext_Match() => _cachedSuccess.Match(
+		data => data ?? "null",
+		err => err.Message ?? "error");
+
+	[Benchmark(Description = "EXT: OnSuccess(action)")]
+	[BenchmarkCategory("Extensions")]
+	public IReturn<string> Ext_OnSuccess() => _cachedSuccess.OnSuccess(d => { var _ = d; });
+
+	[Benchmark(Description = "EXT: OnError(action)")]
+	[BenchmarkCategory("Extensions")]
+	public IReturn<string> Ext_OnError() => _cachedError.OnError(e => { var _ = e.Message; });
+
+	// ============================================================
+	// 8. EQUALITY — CLASS vs STRUCT
 	// ============================================================
 
 	[Benchmark(Description = "CLASS: Record Equals")]
@@ -176,19 +280,7 @@ public class ReturnBenchmark
 	public int Struct_GetHashCode() => new SuccessReturnStruct<string>(_sampleData).GetHashCode();
 
 	// ============================================================
-	// 7. TOSTRING — CLASS vs STRUCT
-	// ============================================================
-
-	[Benchmark(Description = "CLASS: ToString")]
-	[BenchmarkCategory("ToString")]
-	public string Class_ToString() => _cachedSuccess.ToString()!;
-
-	[Benchmark(Description = "STRUCT: ToString")]
-	[BenchmarkCategory("ToString")]
-	public string Struct_ToString() => new SuccessReturnStruct<string>(_sampleData).ToString()!;
-
-	// ============================================================
-	// 8. INTERFACE CASTING — BOXING MALİYETİ
+	// 9. INTERFACE CASTING — BOXING MALIYETI
 	// ============================================================
 
 	[Benchmark(Description = "STRUCT → IReturn (boxing)")]
@@ -198,38 +290,6 @@ public class ReturnBenchmark
 	[Benchmark(Description = "CLASS → IReturn")]
 	[BenchmarkCategory("Casting")]
 	public IReturn Class_To_IReturn() => new SuccessReturn<string>(_sampleData);
-
-	// ============================================================
-	// 9. FACTORY — Result.Ok() vs new SuccessReturn()
-	// ============================================================
-
-	[Benchmark(Description = "FACTORY: Result.Ok()")]
-	[BenchmarkCategory("Factory")]
-	public IReturn Factory_Ok() => Result.Ok();
-
-	[Benchmark(Description = "FACTORY: Result.Ok(data)")]
-	[BenchmarkCategory("Factory")]
-	public IReturn<string> Factory_OkT() => Result.Ok(_sampleData);
-
-	[Benchmark(Description = "FACTORY: Result.Ok(data, msg)")]
-	[BenchmarkCategory("Factory")]
-	public IReturn<string> Factory_OkT_Msg() => Result.Ok(_sampleData, "message");
-
-	[Benchmark(Description = "FACTORY: Result.Fail(msg)")]
-	[BenchmarkCategory("Factory")]
-	public IReturn Factory_Fail() => Result.Fail("error");
-
-	[Benchmark(Description = "FACTORY: Result.Fail<T>(msg)")]
-	[BenchmarkCategory("Factory")]
-	public IReturn<string> Factory_FailT() => Result.Fail<string>("error");
-
-	[Benchmark(Description = "NEW: new SuccessReturn() (comparison)")]
-	[BenchmarkCategory("Factory")]
-	public IReturn New_SuccessReturn_Compare() => new SuccessReturn();
-
-	[Benchmark(Description = "NEW: new SuccessReturn<T>(data) (comparison)")]
-	[BenchmarkCategory("Factory")]
-	public IReturn<string> New_SuccessReturnT_Compare() => new SuccessReturn<string>(_sampleData);
 
 	// ============================================================
 	// 10. IMPLICIT CONVERSION
@@ -248,40 +308,25 @@ public class ReturnBenchmark
 	public SuccessReturn<string> Explicit_Class() => new SuccessReturn<string>(_sampleData);
 
 	// ============================================================
-	// 11. EXTENSION METHODS
+	// 11. NULLDATA — LAZY EXCEPTION
 	// ============================================================
 
-	[Benchmark(Description = "EXT: IsSuccess()")]
-	[BenchmarkCategory("Extensions")]
-	public bool Ext_IsSuccess() => _cachedSuccess.IsSuccess();
+	[Benchmark(Description = "NullDataError<T> (no exception)")]
+	[BenchmarkCategory("NullData")]
+	public NullDataError<string> NullDataError_Lazy() => new("Veri bulunamadı");
 
-	[Benchmark(Description = "EXT: IsError()")]
-	[BenchmarkCategory("Extensions")]
-	public bool Ext_IsError() => _cachedSuccess.IsError();
+	[Benchmark(Description = "NullDataSuccess<T> (no exception)")]
+	[BenchmarkCategory("NullData")]
+	public NullDataSuccess<string> NullDataSuccess_Lazy() => new("Veri yok");
 
-	[Benchmark(Description = "EXT: GetDataOrDefault()")]
-	[BenchmarkCategory("Extensions")]
-	public string? Ext_GetDataOrDefault() => _cachedSuccess.GetDataOrDefault("fallback");
-
-	[Benchmark(Description = "EXT: Match(success, error)")]
-	[BenchmarkCategory("Extensions")]
-	public string Ext_Match() => _cachedSuccess.Match(
-		data => data ?? "null",
-		err => err.Message ?? "error");
-
-	[Benchmark(Description = "EXT: OnSuccess(action)")]
-	[BenchmarkCategory("Extensions")]
-	public IReturn<string> Ext_OnSuccess() => _cachedSuccess.OnSuccess(d => { var _ = d; });
-
-	[Benchmark(Description = "EXT: OnError(action)")]
-	[BenchmarkCategory("Extensions")]
-	public IReturn<string> Ext_OnError() => _cachedError.OnError(e => { var _ = e.Message; });
-}
+	[Benchmark(Description = "NullDataError<T> (with exception)")]
+	[BenchmarkCategory("NullData")]
+	public NullDataError<string> NullDataError_WithException() => new("Veri bulunamadı", _sampleException);
 
 /// <summary>
-/// [TR] Benchmark yapılandırması. Sonuçlar Markdown, CSV ve HTML formatında kaydedilir.
+/// [TR] Benchmark yapılandırması.
 /// <para></para>
-/// [EN] Benchmark configuration. Results are saved in Markdown, CSV, and HTML formats.
+/// [EN] Benchmark configuration.
 /// </summary>
 public class BenchmarkConfig : ManualConfig
 {
@@ -300,3 +345,40 @@ public class BenchmarkConfig : ManualConfig
 		WithOption(ConfigOptions.JoinSummary, true);
 	}
 }
+
+	// ============================================================
+	// 12. PURE vs FULL — CREATION OVERHEAD COMPARISON
+	// ============================================================
+
+	[Benchmark(Description = "PURE: new SuccessReturn()")]
+	[BenchmarkCategory("PureVsFull")]
+	public PureConcrete.SuccessReturn Pure_SuccessReturn_Empty() => new();
+
+	[Benchmark(Description = "FULL: new SuccessReturn()")]
+	[BenchmarkCategory("PureVsFull")]
+	public SuccessReturn Full_SuccessReturn_Empty() => new();
+
+	[Benchmark(Description = "PURE: new SuccessReturn<T>(data)")]
+	[BenchmarkCategory("PureVsFull")]
+	public PureConcrete.SuccessReturn<string> Pure_SuccessReturnT_Data() => new(_sampleData);
+
+	[Benchmark(Description = "FULL: new SuccessReturn<T>(data)")]
+	[BenchmarkCategory("PureVsFull")]
+	public SuccessReturn<string> Full_SuccessReturnT_Data() => new(_sampleData);
+
+	[Benchmark(Description = "PURE: new ErrorReturn()")]
+	[BenchmarkCategory("PureVsFull")]
+	public PureConcrete.ErrorReturn Pure_ErrorReturn_Empty() => new();
+
+	[Benchmark(Description = "FULL: new ErrorReturn()")]
+	[BenchmarkCategory("PureVsFull")]
+	public ErrorReturn Full_ErrorReturn_Empty() => new();
+
+	[Benchmark(Description = "PURE: Cache.Success")]
+	[BenchmarkCategory("PureVsFull")]
+	public PureConcrete.SuccessReturn Pure_Cache_Success() => PureCaching.ReturnCache.Success;
+
+	[Benchmark(Description = "FULL: Cache.Success")]
+	[BenchmarkCategory("PureVsFull")]
+	public SuccessReturn Full_Cache_Success() => ReturnCache.Success;
+	}

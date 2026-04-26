@@ -45,7 +45,7 @@ public readonly record struct SuccessReturnStruct : IReturn
 	/// <para></para>
 	/// [EN] Creates a SuccessReturnStruct with default values (Status = true).
 	/// </summary>
-	public SuccessReturnStruct() { }
+	public SuccessReturnStruct() { Message = null; Exception = null; }
 
 	/// <summary>
 	/// [TR] Mesaj ve exception ile bir SuccessReturnStruct oluşturur.

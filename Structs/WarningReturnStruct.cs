@@ -45,7 +45,7 @@ public readonly record struct WarningReturnStruct : IReturn
 	/// <para></para>
 	/// [EN] Creates a WarningReturnStruct with default values (Status = true).
 	/// </summary>
-	public WarningReturnStruct() { }
+	public WarningReturnStruct() { Message = null; Exception = null; }
 
 	/// <summary>
 	/// [TR] Mesaj ve exception ile bir WarningReturnStruct oluşturur.
