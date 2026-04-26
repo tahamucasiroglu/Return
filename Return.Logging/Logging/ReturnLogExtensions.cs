@@ -1,3 +1,4 @@
+#pragma warning disable CS1591
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Return.Abstract;

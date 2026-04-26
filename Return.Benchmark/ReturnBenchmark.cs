@@ -40,7 +40,7 @@ public class ReturnBenchmark
 	{
 		ReturnHooks.OnCreated = null; // hooks disabled by default
 		_cachedSuccess = new SuccessReturn<string>(_sampleData);
-		_cachedError = new ErrorReturn<string>(default, "Error message", null);
+		_cachedError = new ErrorReturn<string>(errorCode: default, "Error message", null);
 		_sampleException = new InvalidOperationException("Test exception");
 	}
 
@@ -74,7 +74,7 @@ public class ReturnBenchmark
 
 	[Benchmark(Description = "CLASS: ErrorReturn<T>(msg)")]
 	[BenchmarkCategory("ClassVsStruct")]
-	public ErrorReturn<string> Class_ErrorReturnT_Msg() => new(default, "Hata", null);
+	public ErrorReturn<string> Class_ErrorReturnT_Msg() => new(errorCode: default, "Hata", null);
 
 	[Benchmark(Description = "STRUCT: ErrorReturnStruct<T>(msg)")]
 	[BenchmarkCategory("ClassVsStruct")]
@@ -110,7 +110,7 @@ public class ReturnBenchmark
 
 	[Benchmark(Description = "CLASS: CriticalReturn<T>(msg)")]
 	[BenchmarkCategory("WarningCritical")]
-	public CriticalReturn<string> Class_CriticalReturnT_Msg() => new(default, "system down", null);
+	public CriticalReturn<string> Class_CriticalReturnT_Msg() => new(errorCode: default, "system down", null);
 
 	[Benchmark(Description = "STRUCT: CriticalReturnStruct<T>(data)")]
 	[BenchmarkCategory("WarningCritical")]

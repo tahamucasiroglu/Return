@@ -1,3 +1,4 @@
+#pragma warning disable CS1591
 using System.Text.RegularExpressions;
 using System.Threading.Channels;
 using Microsoft.Extensions.Logging;
@@ -22,7 +23,7 @@ public class ReturnLogger : IReturnLogger, IDisposable
 
 	private readonly record struct LogEntry(IReturn Result, string? CustomMessage, LogLevel? Level, LogLanguage? Language, string? Template);
 
-	public ReturnLogger(ILogger<ReturnLogger> logger, ReturnLoggingOptions options)
+	public ReturnLogger(ILogger logger, ReturnLoggingOptions options)
 	{
 		_logger = logger;
 		_options = options;

@@ -1,3 +1,4 @@
+#pragma warning disable CS1591
 using System;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
