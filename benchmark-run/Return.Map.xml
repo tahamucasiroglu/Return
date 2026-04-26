@@ -1,0 +1,199 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Return.Map</name>
+    </assembly>
+    <members>
+        <member name="T:Return.Map.Abstract.IReturnMapper">
+            <summary>
+            [TR] Mapper provider interface. AutoMapper, Mapster ve yerlesik mapper bu interface'i uygular.
+            <para></para>
+            [EN] Mapper provider interface. AutoMapper, Mapster and built-in mapper implement this.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Abstract.IReturnMapper.Map``2(``0)">
+            <summary>
+            [TR] Source nesnesini TDestination tipine donusturur.
+            <para></para>
+            [EN] Maps source object to TDestination type.
+            </summary>
+        </member>
+        <member name="T:Return.Map.Configuration.MapperConfiguration">
+            <summary>
+            [TR] Mapper yapilandirma sinifi. For metodu ile tip bazli kurallar tanimlar.
+            <para></para>
+            [EN] Mapper configuration class. Defines type-based rules via For method.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Configuration.MapperConfiguration.For``2(System.Action{Return.Map.Configuration.PropertyMapper{``0,``1}})">
+            <summary>
+            [TR] TSource - TDestination icin kural olusturucu ekler.
+            <para></para>
+            [EN] Adds rule builder for TSource to TDestination mapping.
+            </summary>
+        </member>
+        <member name="T:Return.Map.Configuration.PropertyMappingRule">
+            <summary>
+            [TR] Tek bir property eslestirme kuralini tutan record.
+            <para></para>
+            [EN] Record holding a single property mapping rule.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Configuration.PropertyMappingRule.#ctor(System.String,System.Type,System.Linq.Expressions.Expression,System.Object,System.Boolean)">
+            <summary>
+            [TR] Tek bir property eslestirme kuralini tutan record.
+            <para></para>
+            [EN] Record holding a single property mapping rule.
+            </summary>
+        </member>
+        <member name="T:Return.Map.Configuration.PropertyMapper`2">
+            <summary>
+            [TR] TSource - TDestination icin fluent kural olusturucu.
+            <para></para>
+            [EN] Fluent rule builder for TSource to TDestination mapping.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Configuration.PropertyMapper`2.Map``1(System.Linq.Expressions.Expression{System.Func{`1,``0}},System.Linq.Expressions.Expression{System.Func{`0,``0}})">
+            <summary>
+            [TR] Hedef property yi ozel bir ifadeyle eslestirir.
+            <para></para>
+            [EN] Maps destination property with a custom expression.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Configuration.PropertyMapper`2.Default``1(System.Linq.Expressions.Expression{System.Func{`1,``0}},``0)">
+            <summary>
+            [TR] Hedef property icin varsayilan deger atar.
+            <para></para>
+            [EN] Sets default value for destination property.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Configuration.PropertyMapper`2.Ignore``1(System.Linq.Expressions.Expression{System.Func{`1,``0}})">
+            <summary>
+            [TR] Hedef property yi mapping disinda birakir.
+            <para></para>
+            [EN] Ignores destination property during mapping.
+            </summary>
+        </member>
+        <member name="T:Return.Map.DependencyInjection.ReturnMappingServiceExtensions">
+            <summary>
+            [TR] DI konteynerine Return mapper servisini ekleyen genisleme metotlari.
+            <para></para>
+            [EN] Extension methods for registering Return mapper service into DI container.
+            </summary>
+        </member>
+        <member name="M:Return.Map.DependencyInjection.ReturnMappingServiceExtensions.AddReturnMapper``1(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            [TR] IReturnMapper servisini DI konteynerine singleton olarak ekler.
+            <para></para>
+            [EN] Registers IReturnMapper service as singleton in DI container.
+            </summary>
+        </member>
+        <member name="M:Return.Map.DependencyInjection.ReturnMappingServiceExtensions.AddReturnMapper(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Return.Map.Configuration.MapperConfiguration})">
+            <summary>
+            [TR] Yerlesik ReturnMapper servisini ozel yapilandirma ile DI konteynerine ekler.
+            <para></para>
+            [EN] Registers built-in ReturnMapper with custom configuration into DI container.
+            </summary>
+        </member>
+        <member name="M:Return.Map.DependencyInjection.ReturnMappingServiceExtensions.AddReturnMapper(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            [TR] Yerlesik ReturnMapper servisini varsayilan ayarlarla DI konteynerine ekler.
+            <para></para>
+            [EN] Registers built-in ReturnMapper with default settings into DI container.
+            </summary>
+        </member>
+        <member name="T:Return.Map.Extensions.ReturnMappingExtensions">
+            <summary>
+            [TR] IReturn uzerinde Map islemini saglayan genisleme metotlari.
+            <para></para>
+            [EN] Extension methods providing Map operation on IReturn.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Extensions.ReturnMappingExtensions.Configure(Return.Map.Abstract.IReturnMapper)">
+            <summary>
+            [TR] Global mapper provider ayarlar. DI kullanilmadiginda static olarak yapilandirilir.
+            <para></para>
+            [EN] Configures global mapper provider. Used for static configuration when DI is not available.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Extensions.ReturnMappingExtensions.Map``2(Return.Abstract.IReturn{``0})">
+            <summary>
+            [TR] Basarili sonucun datasini TDestination tipine donusturur.
+            Hatali sonuc veya null data durumunda mapping yapilmaz, hata korunur.
+            <para></para>
+            [EN] Maps successful result data to TDestination type.
+            On error or null data, mapping is skipped and the error is preserved.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Extensions.ReturnMappingExtensions.Map``2(Return.Abstract.IReturn{``0},Return.Map.Abstract.IReturnMapper)">
+            <summary>
+            [TR] Belirli bir mapper ile sonucun datasini TDestination tipine donusturur.
+            <para></para>
+            [EN] Maps result data to TDestination type using the specified mapper.
+            </summary>
+        </member>
+        <member name="T:Return.Map.Mapping.ExpressionMapperBuilder">
+            <summary>
+            [TR] Expression tree kullanarak mapper delegate derler.
+            <para></para>
+            [EN] Compiles mapper delegates using expression trees.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Mapping.ExpressionMapperBuilder.Build``2(Return.Map.Configuration.MapperConfiguration)">
+            <summary>
+            [TR] TSource - TDestination icin derlenmis mapper delegate olusturur.
+            <para></para>
+            [EN] Builds compiled mapper delegate for TSource to TDestination.
+            </summary>
+        </member>
+        <member name="T:Return.Map.Mapping.MapperCache">
+            <summary>
+            [TR] Derlenmis mapper delegate'lerini (Type,Type) anahtariyla cache'ler.
+            <para></para>
+            [EN] Caches compiled mapper delegates by (Type,Type) key.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Mapping.MapperCache.GetOrCompile``2(System.Func{System.Func{``0,``1}})">
+            <summary>
+            [TR] Cache'den getir veya expression derle.
+            <para></para>
+            [EN] Get from cache or compile expression.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Mapping.MapperCache.Clear">
+            <summary>
+            [TR] Cache'i temizler.
+            <para></para>
+            [EN] Clears the cache.
+            </summary>
+        </member>
+        <member name="T:Return.Map.Mapping.ReturnMapper">
+            <summary>
+            [TR] Yerlesik yuksek performansli mapper. Expression tree derleyip cache'ler.
+            <para></para>
+            [EN] Built-in high-performance mapper. Compiles and caches expression trees.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Mapping.ReturnMapper.#ctor">
+            <summary>
+            [TR] Varsayilan constructor. Sadece convention-based mapping.
+            <para></para>
+            [EN] Default constructor. Convention-based mapping only.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Mapping.ReturnMapper.#ctor(Return.Map.Configuration.MapperConfiguration)">
+            <summary>
+            [TR] Yapilandirmali constructor. Ozel kurallarla mapping.
+            <para></para>
+            [EN] Configured constructor. Mapping with custom rules.
+            </summary>
+        </member>
+        <member name="M:Return.Map.Mapping.ReturnMapper.Map``2(``0)">
+            <summary>
+            [TR] Kaynak nesnesini TDestination tipine donusturur.
+            <para></para>
+            [EN] Maps source object to TDestination type.
+            </summary>
+        </member>
+    </members>
+</doc>

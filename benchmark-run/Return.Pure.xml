@@ -1,0 +1,582 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Return.Pure</name>
+    </assembly>
+    <members>
+        <member name="T:Return.Pure.Abstract.IReturn">
+            <summary>
+            [TR] Temel status/message/exception bilgisini tutan minimal interface.
+            <para></para>
+            [EN] Minimal interface holding basic status, message, and exception information.
+            </summary>
+        </member>
+        <member name="P:Return.Pure.Abstract.IReturn.Status">
+            <summary>
+            [TR] İşlemin başarılı olup olmadığını belirtir.
+            <para></para>
+            [EN] Indicates whether the operation was successful.
+            </summary>
+        </member>
+        <member name="P:Return.Pure.Abstract.IReturn.Message">
+            <summary>
+            [TR] Başarısızsa hata mesajı; başarılıysa null olabilir.
+            <para></para>
+            [EN] Error message when the operation fails; can be null when successful.
+            </summary>
+        </member>
+        <member name="P:Return.Pure.Abstract.IReturn.Exception">
+            <summary>
+            [TR] Hata oluştuysa ilgili Exception; aksi halde null olabilir.
+            <para></para>
+            [EN] Exception instance if an error occurred; otherwise null.
+            </summary>
+        </member>
+        <member name="T:Return.Pure.Abstract.IReturn`1">
+            <summary>
+            [TR] Data taşıyan IReturn generic interface'i.
+            <para></para>
+            [EN] Generic IReturn interface that carries data.
+            </summary>
+            <typeparam name="T">
+            [TR] Dönen veri tipi.
+            <para></para>
+            [EN] The type of the returned data.
+            </typeparam>
+        </member>
+        <member name="P:Return.Pure.Abstract.IReturn`1.Data">
+            <summary>
+            [TR] Dönülen veri.
+            <para></para>
+            [EN] The returned data.
+            </summary>
+        </member>
+        <member name="P:Return.Pure.Abstract.IReturn`1.IsDataNull">
+            <summary>
+            [TR] Data null ise true döner.
+            <para></para>
+            [EN] Returns true if Data is null.
+            </summary>
+        </member>
+        <member name="P:Return.Pure.Abstract.IReturn`1.IsDataNotNull">
+            <summary>
+            [TR] Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Data is not null.
+            </summary>
+        </member>
+        <member name="P:Return.Pure.Abstract.IReturn`1.CheckStatusAndData">
+            <summary>
+            [TR] Status true ve Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Status is true and Data is not null.
+            </summary>
+        </member>
+        <member name="T:Return.Pure.Base.Return">
+            <summary>
+            [TR] IReturn temel uygulaması. Status/Message/Exception içerir.
+            <para></para>
+            [EN] Base implementation of IReturn. Contains Status, Message, Exception.
+            </summary>
+        </member>
+        <member name="M:Return.Pure.Base.Return.#ctor(System.Boolean,System.String,System.Exception)">
+            <summary>
+            [TR] IReturn temel uygulaması. Status/Message/Exception içerir.
+            <para></para>
+            [EN] Base implementation of IReturn. Contains Status, Message, Exception.
+            </summary>
+        </member>
+        <member name="T:Return.Pure.Base.Return`1">
+            <summary>
+            [TR] IReturn&lt;T&gt; uygulaması. T tipi Data içerir.
+            <para></para>
+            [EN] Implementation of IReturn&lt;T&gt;. Contains Data of type T.
+            </summary>
+            <typeparam name="T">
+            [TR] Dönen veri tipi.
+            <para></para>
+            [EN] The type of the returned data.
+            </typeparam>
+        </member>
+        <member name="M:Return.Pure.Base.Return`1.#ctor(System.Boolean,`0,System.String,System.Exception)">
+            <summary>
+            [TR] Yeni bir Return&lt;T&gt; nesnesi oluşturur.
+            <para></para>
+            [EN] Creates a new Return&lt;T&gt; instance.
+            </summary>
+        </member>
+        <member name="P:Return.Pure.Base.Return`1.Data">
+            <summary>
+            [TR] Dönülen veri.
+            <para></para>
+            [EN] The returned data.
+            </summary>
+        </member>
+        <member name="P:Return.Pure.Base.Return`1.IsDataNull">
+            <summary>
+            [TR] Data null ise true döner.
+            <para></para>
+            [EN] Returns true if Data is null.
+            </summary>
+        </member>
+        <member name="P:Return.Pure.Base.Return`1.IsDataNotNull">
+            <summary>
+            [TR] Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Data is not null.
+            </summary>
+        </member>
+        <member name="P:Return.Pure.Base.Return`1.CheckStatusAndData">
+            <summary>
+            [TR] Status true ve Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Status is true and Data is not null.
+            </summary>
+        </member>
+        <member name="T:Return.Pure.Caching.ReturnCache">
+            <summary>
+            [TR] Tekil cached SuccessReturn ve ErrorReturn instances.
+            <para></para>
+            [EN] Singleton cached SuccessReturn and ErrorReturn instances.
+            </summary>
+        </member>
+        <member name="F:Return.Pure.Caching.ReturnCache.Success">
+            <summary>
+            [TR] Cached başarılı sonuç.
+            <para></para>
+            [EN] Cached success result.
+            </summary>
+        </member>
+        <member name="F:Return.Pure.Caching.ReturnCache.Error">
+            <summary>
+            [TR] Cached hata sonucu.
+            <para></para>
+            [EN] Cached error result.
+            </summary>
+        </member>
+        <member name="T:Return.Pure.Concrete.ErrorReturn">
+            <summary>
+            [TR] Hatalı durumları temsil eden sealed record. Status her zaman false.
+            <para></para>
+            [EN] Sealed record representing error states. Status is always false.
+            </summary>
+        </member>
+        <member name="M:Return.Pure.Concrete.ErrorReturn.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Hata mesajı ve exception ile hatalı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates an error result with a message and exception.
+            </summary>
+            <param name="message">
+            [TR] Hata mesajı.
+            <para></para>
+            [EN] Error message.
+            </param>
+            <param name="exception">
+            [TR] İsteğe bağlı exception.
+            <para></para>
+            [EN] Optional exception.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.ErrorReturn.#ctor(System.String)">
+            <summary>
+            [TR] Sadece hata mesajı içeren bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates an error result with only a message.
+            </summary>
+            <param name="message">
+            [TR] Hata mesajı.
+            <para></para>
+            [EN] Error message.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.ErrorReturn.#ctor(System.Exception)">
+            <summary>
+            [TR] Sadece exception içeren hatalı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates an error result with only an exception.
+            </summary>
+            <param name="exception">
+            [TR] İsteğe bağlı exception.
+            <para></para>
+            [EN] Optional exception.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.ErrorReturn.#ctor">
+            <summary>
+            [TR] Varsayılan parametresiz hatalı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates a default parameterless error result.
+            </summary>
+        </member>
+        <member name="T:Return.Pure.Concrete.ErrorReturn`1">
+            <summary>
+            [TR] Hata içeren, Data taşıyan IReturn&lt;T&gt; uygulaması. Status her zaman false.
+            <para></para>
+            [EN] IReturn&lt;T&gt; implementation that carries data with an error. Status is always false.
+            </summary>
+            <typeparam name="T">
+            [TR] Dönen veri tipi.
+            <para></para>
+            [EN] The type of the returned data.
+            </typeparam>
+        </member>
+        <member name="M:Return.Pure.Concrete.ErrorReturn`1.#ctor(`0,System.String,System.Exception)">
+            <summary>
+            [TR] Data, hata mesajı ve exception ile hatalı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates an error result with data, message, and exception.
+            </summary>
+            <param name="data">
+            [TR] Dönen veri.
+            <para></para>
+            [EN] The returned data.
+            </param>
+            <param name="message">
+            [TR] Hata mesajı.
+            <para></para>
+            [EN] Error message.
+            </param>
+            <param name="exception">
+            [TR] İsteğe bağlı exception.
+            <para></para>
+            [EN] Optional exception.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.ErrorReturn`1.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Hata mesajı ve exception ile data içermeyen hatalı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates an error result without data, with message and exception.
+            </summary>
+            <param name="message">
+            [TR] Hata mesajı.
+            <para></para>
+            [EN] Error message.
+            </param>
+            <param name="exception">
+            [TR] İsteğe bağlı exception.
+            <para></para>
+            [EN] Optional exception.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.ErrorReturn`1.#ctor(`0,System.Exception)">
+            <summary>
+            [TR] Data ve exception ile hatalı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates an error result with data and exception.
+            </summary>
+            <param name="data">
+            [TR] Dönen veri.
+            <para></para>
+            [EN] The returned data.
+            </param>
+            <param name="exception">
+            [TR] İsteğe bağlı exception.
+            <para></para>
+            [EN] Optional exception.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.ErrorReturn`1.#ctor(`0,System.String)">
+            <summary>
+            [TR] Data ve hata mesajı ile hatalı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates an error result with data and message.
+            </summary>
+            <param name="data">
+            [TR] Dönen veri.
+            <para></para>
+            [EN] The returned data.
+            </param>
+            <param name="message">
+            [TR] Hata mesajı.
+            <para></para>
+            [EN] Error message.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.ErrorReturn`1.#ctor(`0)">
+            <summary>
+            [TR] Sadece data içeren hatalı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates an error result with only data.
+            </summary>
+            <param name="data">
+            [TR] Dönen veri.
+            <para></para>
+            [EN] The returned data.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.ErrorReturn`1.#ctor(System.Exception)">
+            <summary>
+            [TR] Sadece exception içeren hatalı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates an error result with only an exception.
+            </summary>
+            <param name="exception">
+            [TR] İsteğe bağlı exception.
+            <para></para>
+            [EN] Optional exception.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.ErrorReturn`1.#ctor">
+            <summary>
+            [TR] Varsayılan parametresiz hatalı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates a default parameterless error result.
+            </summary>
+        </member>
+        <member name="T:Return.Pure.Concrete.SuccessReturn">
+            <summary>
+            [TR] Başarılı durumları temsil eden sealed record. Status her zaman true.
+            <para></para>
+            [EN] Sealed record representing success states. Status is always true.
+            </summary>
+        </member>
+        <member name="M:Return.Pure.Concrete.SuccessReturn.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Mesaj ve exception ile başarılı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates a successful result with a message and exception.
+            </summary>
+            <param name="message">
+            [TR] Başarı mesajı.
+            <para></para>
+            [EN] Success message.
+            </param>
+            <param name="exception">
+            [TR] İsteğe bağlı exception.
+            <para></para>
+            [EN] Optional exception.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.SuccessReturn.#ctor(System.String)">
+            <summary>
+            [TR] Sadece mesaj içeren başarılı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates a successful result with only a message.
+            </summary>
+            <param name="message">
+            [TR] Başarı mesajı.
+            <para></para>
+            [EN] Success message.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.SuccessReturn.#ctor(System.Exception)">
+            <summary>
+            [TR] Sadece exception içeren başarılı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates a successful result with only an exception.
+            </summary>
+            <param name="exception">
+            [TR] İsteğe bağlı exception.
+            <para></para>
+            [EN] Optional exception.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.SuccessReturn.#ctor">
+            <summary>
+            [TR] Varsayılan parametresiz başarılı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates a default parameterless successful result.
+            </summary>
+        </member>
+        <member name="T:Return.Pure.Concrete.SuccessReturn`1">
+            <summary>
+            [TR] Başarılı durumları taşıyan, Data içeren IReturn&lt;T&gt; uygulaması.
+            <para></para>
+            [EN] IReturn&lt;T&gt; implementation that carries data for success states.
+            </summary>
+            <typeparam name="T">
+            [TR] Dönen veri tipi.
+            <para></para>
+            [EN] The type of the returned data.
+            </typeparam>
+        </member>
+        <member name="M:Return.Pure.Concrete.SuccessReturn`1.#ctor(`0,System.String,System.Exception)">
+            <summary>
+            [TR] Data, mesaj ve exception ile başarılı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates a successful result with data, message, and exception.
+            </summary>
+            <param name="data">
+            [TR] Dönen veri.
+            <para></para>
+            [EN] The returned data.
+            </param>
+            <param name="message">
+            [TR] Başarı mesajı.
+            <para></para>
+            [EN] Success message.
+            </param>
+            <param name="exception">
+            [TR] İsteğe bağlı exception.
+            <para></para>
+            [EN] Optional exception.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.SuccessReturn`1.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Mesaj ve exception ile data içermeyen başarılı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates a successful result without data, with message and exception.
+            </summary>
+            <param name="message">
+            [TR] Başarı mesajı.
+            <para></para>
+            [EN] Success message.
+            </param>
+            <param name="exception">
+            [TR] İsteğe bağlı exception.
+            <para></para>
+            [EN] Optional exception.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.SuccessReturn`1.#ctor(`0,System.Exception)">
+            <summary>
+            [TR] Data ve exception ile başarılı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates a successful result with data and exception.
+            </summary>
+            <param name="data">
+            [TR] Dönen veri.
+            <para></para>
+            [EN] The returned data.
+            </param>
+            <param name="exception">
+            [TR] İsteğe bağlı exception.
+            <para></para>
+            [EN] Optional exception.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.SuccessReturn`1.#ctor(`0,System.String)">
+            <summary>
+            [TR] Data ve mesaj ile başarılı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates a successful result with data and message.
+            </summary>
+            <param name="data">
+            [TR] Dönen veri.
+            <para></para>
+            [EN] The returned data.
+            </param>
+            <param name="message">
+            [TR] Başarı mesajı.
+            <para></para>
+            [EN] Success message.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.SuccessReturn`1.#ctor(`0)">
+            <summary>
+            [TR] Sadece data içeren başarılı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates a successful result with only data.
+            </summary>
+            <param name="data">
+            [TR] Dönen veri.
+            <para></para>
+            [EN] The returned data.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.SuccessReturn`1.#ctor(System.Exception)">
+            <summary>
+            [TR] Sadece exception içeren başarılı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates a successful result with only an exception.
+            </summary>
+            <param name="exception">
+            [TR] İsteğe bağlı exception.
+            <para></para>
+            [EN] Optional exception.
+            </param>
+        </member>
+        <member name="M:Return.Pure.Concrete.SuccessReturn`1.#ctor">
+            <summary>
+            [TR] Varsayılan parametresiz başarılı bir sonuç oluşturur.
+            <para></para>
+            [EN] Creates a default parameterless successful result.
+            </summary>
+        </member>
+        <member name="M:Return.Pure.Concrete.SuccessReturn`1.op_Implicit(`0)~Return.Pure.Concrete.SuccessReturn{`0}">
+            <summary>
+            [TR] T tipinden SuccessReturn&lt;T&gt; tipine örtük dönüşüm sağlar.
+            <para></para>
+            [EN] Provides implicit conversion from T to SuccessReturn&lt;T&gt;.
+            </summary>
+            <param name="data">
+            [TR] Dönüştürülecek veri.
+            <para></para>
+            [EN] The data to convert.
+            </param>
+        </member>
+        <member name="T:Return.Pure.Factory.Result">
+            <summary>
+            [TR] Return.Pure için statik fabrika metotları.
+            <para></para>
+            [EN] Static factory methods for Return.Pure.
+            </summary>
+        </member>
+        <member name="M:Return.Pure.Factory.Result.Ok">
+            <summary>
+            [TR] Başarılı, data içermeyen bir sonuç döner.
+            <para></para>
+            [EN] Returns a successful result without data.
+            </summary>
+        </member>
+        <member name="M:Return.Pure.Factory.Result.Ok(System.String)">
+            <summary>
+            [TR] Mesaj içeren başarılı bir sonuç döner.
+            <para></para>
+            [EN] Returns a successful result with a message.
+            </summary>
+        </member>
+        <member name="M:Return.Pure.Factory.Result.Ok``1(``0)">
+            <summary>
+            [TR] Data taşıyan başarılı bir sonuç döner.
+            <para></para>
+            [EN] Returns a successful result carrying data.
+            </summary>
+        </member>
+        <member name="M:Return.Pure.Factory.Result.Ok``1(``0,System.String)">
+            <summary>
+            [TR] Data ve mesaj taşıyan başarılı bir sonuç döner.
+            <para></para>
+            [EN] Returns a successful result carrying data and a message.
+            </summary>
+        </member>
+        <member name="M:Return.Pure.Factory.Result.Fail(System.String)">
+            <summary>
+            [TR] Hata mesajı içeren bir sonuç döner.
+            <para></para>
+            [EN] Returns an error result with a message.
+            </summary>
+        </member>
+        <member name="M:Return.Pure.Factory.Result.Fail(System.Exception)">
+            <summary>
+            [TR] Exception içeren bir sonuç döner.
+            <para></para>
+            [EN] Returns an error result with an exception.
+            </summary>
+        </member>
+        <member name="M:Return.Pure.Factory.Result.Fail(System.String,System.Exception)">
+            <summary>
+            [TR] Hata mesajı ve exception içeren bir sonuç döner.
+            <para></para>
+            [EN] Returns an error result with a message and exception.
+            </summary>
+        </member>
+        <member name="M:Return.Pure.Factory.Result.Fail``1(System.String)">
+            <summary>
+            [TR] Hata mesajı içeren, data tipi belirtilmiş bir sonuç döner.
+            <para></para>
+            [EN] Returns a typed error result with a message.
+            </summary>
+        </member>
+        <member name="M:Return.Pure.Factory.Result.Fail``1(System.String,System.Exception)">
+            <summary>
+            [TR] Hata mesajı ve exception içeren, data tipi belirtilmiş bir sonuç döner.
+            <para></para>
+            [EN] Returns a typed error result with a message and exception.
+            </summary>
+        </member>
+    </members>
+</doc>

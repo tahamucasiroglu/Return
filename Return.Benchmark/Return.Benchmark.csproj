@@ -8,12 +8,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="13.0.1" />
     <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageReference Include="Mapster" Version="7.4.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Return\Return.csproj" />
     <ProjectReference Include="..\Return.Pure\Return.Pure.csproj" />
+    <ProjectReference Include="..\Return.Map\Return.Map.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,1613 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Return</name>
+    </assembly>
+    <members>
+        <member name="T:Return.Abstract.IReturn">
+            <summary>
+            [TR] Temel status/message/exception/severity bilgisini tutan interface.
+            <para></para>
+            [EN] Interface that holds basic status, message, exception, and severity information.
+            </summary>
+        </member>
+        <member name="P:Return.Abstract.IReturn.Status">
+            <summary>
+            [TR] İşlemin başarılı olup olmadığını belirtir.
+            <para></para>
+            [EN] Indicates whether the operation was successful.
+            </summary>
+        </member>
+        <member name="P:Return.Abstract.IReturn.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesini belirtir.
+            <para></para>
+            [EN] Indicates the severity level of the result.
+            </summary>
+        </member>
+        <member name="P:Return.Abstract.IReturn.Message">
+            <summary>
+            [TR] Başarısızsa hata mesajı; başarılıysa null olabilir.
+            <para></para>
+            [EN] Error message when the operation fails; can be null when successful.
+            </summary>
+        </member>
+        <member name="P:Return.Abstract.IReturn.Exception">
+            <summary>
+            [TR] Hata oluştuysa ilgili Exception; aksi halde null olabilir.
+            <para></para>
+            [EN] Exception instance if an error occurred; otherwise null.
+            </summary>
+        </member>
+        <member name="T:Return.Abstract.IReturn`1">
+            <summary>
+            [TR] Veri taşıyan IReturn yapısı. T tipi Data içerir.
+            <para></para>
+            [EN] IReturn structure that carries data. Contains Data of type T.
+            </summary>
+        </member>
+        <member name="P:Return.Abstract.IReturn`1.Data">
+            <summary>
+            [TR] Dönülen veri. Eğer null ise IsDataNull/IsDataNotNull kullanarak kontrol edin.
+            <para></para>
+            [EN] The returned data. If null, use IsDataNull/IsDataNotNull to check.
+            </summary>
+        </member>
+        <member name="P:Return.Abstract.IReturn`1.IsDataNull">
+            <summary>
+            [TR] Data null ise true döner.
+            <para></para>
+            [EN] Returns true if Data is null.
+            </summary>
+        </member>
+        <member name="P:Return.Abstract.IReturn`1.IsDataNotNull">
+            <summary>
+            [TR] Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Data is not null.
+            </summary>
+        </member>
+        <member name="P:Return.Abstract.IReturn`1.CheckStatusAndData">
+            <summary>
+            [TR] Hem Status true hem de Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if both Status is true and Data is not null.
+            </summary>
+        </member>
+        <member name="T:Return.Abstract.Severity">
+            <summary>
+            [TR] Return sonuçlarının önem seviyesini belirtir.
+            <para></para>
+            [EN] Indicates the severity level of Return results.
+            </summary>
+        </member>
+        <member name="F:Return.Abstract.Severity.Success">
+            <summary>
+            [TR] İşlem başarılı, sorun yok.
+            <para></para>
+            [EN] Operation succeeded, no issues.
+            </summary>
+        </member>
+        <member name="F:Return.Abstract.Severity.Warning">
+            <summary>
+            [TR] İşlem başarılı ancak uyarı var. Status = true.
+            <para></para>
+            [EN] Operation succeeded but with a warning. Status = true.
+            </summary>
+        </member>
+        <member name="F:Return.Abstract.Severity.Error">
+            <summary>
+            [TR] İşlem başarısız. Status = false.
+            <para></para>
+            [EN] Operation failed. Status = false.
+            </summary>
+        </member>
+        <member name="F:Return.Abstract.Severity.Critical">
+            <summary>
+            [TR] Kritik hata. Sistemsel düzeyde ciddi başarısızlık. Status = false.
+            <para></para>
+            [EN] Critical error. Severe system-level failure. Status = false.
+            </summary>
+        </member>
+        <member name="T:Return.Base.Return">
+            <summary>
+            [TR] IReturn temel uygulaması. Status/Message/Exception/Severity içerir.
+            <para></para>
+            [EN] Base implementation of IReturn. Contains Status, Message, Exception, and Severity.
+            </summary>
+        </member>
+        <member name="M:Return.Base.Return.#ctor(System.Boolean,System.String,System.Exception)">
+            <summary>
+            [TR] IReturn temel uygulaması. Status/Message/Exception/Severity içerir.
+            <para></para>
+            [EN] Base implementation of IReturn. Contains Status, Message, Exception, and Severity.
+            </summary>
+        </member>
+        <member name="P:Return.Base.Return.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Varsayılan olarak Status değerine göre belirlenir.
+            <para></para>
+            [EN] Severity of the result. Defaults based on the Status value.
+            </summary>
+        </member>
+        <member name="T:Return.Base.Return`1">
+            <summary>
+            [TR] IReturn&lt;T&gt; uygulaması. T tipi Data içerir. Property tabanlı null kontrolü sağlar.
+            <para></para>
+            [EN] Implementation of IReturn&lt;T&gt;. Contains Data of type T. Provides property-based null checks.
+            </summary>
+            <typeparam name="T">
+            [TR] Dönen veri tipi.
+            <para></para>
+            [EN] The type of the returned data.
+            </typeparam>
+        </member>
+        <member name="M:Return.Base.Return`1.#ctor(System.Boolean,`0,System.String,System.Exception)">
+            <summary>
+            [TR] Yeni bir Return&lt;T&gt; nesnesi oluşturur.
+            <para></para>
+            [EN] Creates a new Return&lt;T&gt; instance.
+            </summary>
+            <param name="status">
+            [TR] İşlemin başarılı olup olmadığını belirtir.
+            <para></para>
+            [EN] Indicates whether the operation was successful.
+            </param>
+            <param name="data">
+            [TR] Dönülen veri. Eğer null ise IsDataNull/IsDataNotNull kullanarak kontrol edin.
+            <para></para>
+            [EN] The returned data. If null, use IsDataNull/IsDataNotNull to check.
+            </param>
+            <param name="message">
+            [TR] Hata veya bilgi mesajı. Null olabilir.
+            <para></para>
+            [EN] Error or informational message. Can be null.
+            </param>
+            <param name="exception">
+            [TR] Hata oluştuysa ilgili Exception; aksi halde null.
+            <para></para>
+            [EN] Exception instance if an error occurred; otherwise null.
+            </param>
+        </member>
+        <member name="P:Return.Base.Return`1.Data">
+            <summary>
+            [TR] Dönülen veri.
+            <para></para>
+            [EN] The returned data.
+            </summary>
+        </member>
+        <member name="P:Return.Base.Return`1.IsDataNull">
+            <summary>
+            [TR] Data null ise true döner. Property olarak erişim, metot çağrısından daha performanslıdır.
+            <para></para>
+            [EN] Returns true if Data is null. Property access is more performant than method call.
+            </summary>
+        </member>
+        <member name="P:Return.Base.Return`1.IsDataNotNull">
+            <summary>
+            [TR] Data null değilse true döner. Property olarak erişim, metot çağrısından daha performanslıdır.
+            <para></para>
+            [EN] Returns true if Data is not null. Property access is more performant than method call.
+            </summary>
+        </member>
+        <member name="P:Return.Base.Return`1.CheckStatusAndData">
+            <summary>
+            [TR] Status true ve Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Status is true and Data is not null.
+            </summary>
+        </member>
+        <member name="T:Return.Caching.ReturnCache">
+            <summary>
+            [TR] Sık kullanılan IReturn örnekleri için ön belleğe alınmış statik instance'lar.
+            Her çağrıda yeni nesne oluşturulmasını önleyerek GC baskısını azaltır.
+            <para></para>
+            [EN] Pre-cached static instances for commonly used IReturn objects.
+            Reduces GC pressure by avoiding new object creation on each call.
+            </summary>
+        </member>
+        <member name="P:Return.Caching.ReturnCache.Success">
+            <summary>
+            [TR] Parametresiz başarılı dönüş örneği. Her çağrıda aynı instance'ı döner.
+            new SuccessReturn() yerine kullanılarak gereksiz heap allocation önlenir.
+            <para></para>
+            [EN] Parameterless success return instance. Returns the same instance on every call.
+            Prevents unnecessary heap allocation when used instead of new SuccessReturn().
+            </summary>
+        </member>
+        <member name="P:Return.Caching.ReturnCache.Error">
+            <summary>
+            [TR] Parametresiz hata dönüş örneği. Her çağrıda aynı instance'ı döner.
+            new ErrorReturn() yerine kullanılarak gereksiz heap allocation önlenir.
+            <para></para>
+            [EN] Parameterless error return instance. Returns the same instance on every call.
+            Prevents unnecessary heap allocation when used instead of new ErrorReturn().
+            </summary>
+        </member>
+        <member name="T:Return.Concrete.CriticalReturn">
+            <summary>
+            [TR] Kritik hata durumlarını temsil eden sealed record. Status her zaman false.
+            Sistemsel düzeyde ciddi başarısızlıklar için kullanılır (DB bağlantı kaybı, authentication failure vb.).
+            <para></para>
+            [EN] Sealed record representing critical error states. Status is always false.
+            Used for severe system-level failures (DB connection loss, authentication failure, etc.).
+            </summary>
+        </member>
+        <member name="P:Return.Concrete.CriticalReturn.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Critical.
+            <para></para>
+            [EN] Severity of the result. Always Critical.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.CriticalReturn.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Hem mesaj hem de exception içeren bir CriticalReturn oluşturur.
+            <para></para>
+            [EN] Creates a CriticalReturn containing both a message and an exception.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.CriticalReturn.#ctor(System.Exception)">
+            <summary>
+            [TR] Sadece Exception içeren bir CriticalReturn oluşturur.
+            <para></para>
+            [EN] Creates a CriticalReturn containing only an exception.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.CriticalReturn.#ctor(System.String)">
+            <summary>
+            [TR] Sadece mesaj içeren bir CriticalReturn oluşturur.
+            <para></para>
+            [EN] Creates a CriticalReturn containing only a message.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.CriticalReturn.#ctor">
+            <summary>
+            [TR] Mesaj veya Exception bilgisi olmadan bir CriticalReturn oluşturur.
+            <para></para>
+            [EN] Creates a CriticalReturn without message or exception details.
+            </summary>
+        </member>
+        <member name="T:Return.Concrete.CriticalReturn`1">
+            <summary>
+            [TR] Kritik hata içeren, Data taşıyan IReturn&lt;T&gt; uygulaması. Status her zaman false.
+            Sistemsel düzeyde ciddi başarısızlıklar için kullanılır.
+            <para></para>
+            [EN] IReturn&lt;T&gt; implementation that carries data with a critical error. Status is always false.
+            Used for severe system-level failures.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="P:Return.Concrete.CriticalReturn`1.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Critical.
+            <para></para>
+            [EN] Severity of the result. Always Critical.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.CriticalReturn`1.#ctor(`0,System.String,System.Exception)">
+            <summary>
+            [TR] Hem data hem mesaj hem de exception içeren bir CriticalReturn oluşturur.
+            <para></para>
+            [EN] Creates a CriticalReturn containing data, message, and exception.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.CriticalReturn`1.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Sadece mesaj ve exception içeren bir CriticalReturn oluşturur (data varsayılan değerde).
+            <para></para>
+            [EN] Creates a CriticalReturn containing only message and exception (data is default).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.CriticalReturn`1.#ctor(`0,System.Exception)">
+            <summary>
+            [TR] Hem data hem exception içeren bir CriticalReturn oluşturur (mesaj null).
+            <para></para>
+            [EN] Creates a CriticalReturn containing data and exception (message is null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.CriticalReturn`1.#ctor(`0,System.String)">
+            <summary>
+            [TR] Hem data hem mesaj içeren bir CriticalReturn oluşturur (exception null).
+            <para></para>
+            [EN] Creates a CriticalReturn containing data and message (exception is null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.CriticalReturn`1.#ctor(`0)">
+            <summary>
+            [TR] Sadece data içeren bir CriticalReturn oluşturur (mesaj ve exception null).
+            <para></para>
+            [EN] Creates a CriticalReturn containing only data (message and exception are null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.CriticalReturn`1.#ctor">
+            <summary>
+            [TR] Mesaj ve exception bilgisi olmadan bir CriticalReturn oluşturur.
+            <para></para>
+            [EN] Creates a CriticalReturn without message or exception details.
+            </summary>
+        </member>
+        <member name="T:Return.Concrete.ErrorReturn">
+            <summary>
+            [TR] Hatalı durumları temsil eden sealed record. Status her zaman false. Devralınamaz.
+            <para></para>
+            [EN] Sealed record representing error states. Status is always false. Cannot be inherited.
+            </summary>
+        </member>
+        <member name="P:Return.Concrete.ErrorReturn.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Error.
+            <para></para>
+            [EN] Severity of the result. Always Error.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.ErrorReturn.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Hata mesajı ve/veya Exception içeren bir ErrorReturn oluşturur.
+            <para></para>
+            [EN] Creates an ErrorReturn containing a message and/or an exception.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.ErrorReturn.#ctor(System.Exception)">
+            <summary>
+            [TR] Sadece Exception içeren bir ErrorReturn oluşturur.
+            <para></para>
+            [EN] Creates an ErrorReturn containing only an exception.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.ErrorReturn.#ctor(System.String)">
+            <summary>
+            [TR] Sadece mesaj içeren bir ErrorReturn oluşturur.
+            <para></para>
+            [EN] Creates an ErrorReturn containing only a message.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.ErrorReturn.#ctor">
+            <summary>
+            [TR] Mesaj veya Exception bilgisi olmadan, yalnızca status = false olarak bir ErrorReturn oluşturur.
+            <para></para>
+            [EN] Creates an ErrorReturn with status = false, without message or exception details.
+            </summary>
+        </member>
+        <member name="T:Return.Concrete.ErrorReturn`1">
+            <summary>
+            [TR] Hata içeren, Data taşıyan IReturn&lt;T&gt; uygulaması. Status her zaman false.
+            <para></para>
+            [EN] IReturn&lt;T&gt; implementation that carries data with an error. Status is always false.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="P:Return.Concrete.ErrorReturn`1.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Error.
+            <para></para>
+            [EN] Severity of the result. Always Error.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.ErrorReturn`1.#ctor(`0,System.String,System.Exception)">
+            <summary>
+            [TR] Hem data hem mesaj hem de exception içeren bir ErrorReturn oluşturur.
+            <para></para>
+            [EN] Creates an ErrorReturn containing data, message, and exception.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.ErrorReturn`1.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Sadece mesaj ve exception içeren bir ErrorReturn oluşturur (data varsayılan değerde).
+            <para></para>
+            [EN] Creates an ErrorReturn containing only message and exception (data is default).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.ErrorReturn`1.#ctor(`0,System.Exception)">
+            <summary>
+            [TR] Hem data hem exception içeren bir ErrorReturn oluşturur (mesaj null).
+            <para></para>
+            [EN] Creates an ErrorReturn containing data and exception (message is null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.ErrorReturn`1.#ctor(`0,System.String)">
+            <summary>
+            [TR] Hem data hem mesaj içeren bir ErrorReturn oluşturur (exception null).
+            <para></para>
+            [EN] Creates an ErrorReturn containing data and message (exception is null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.ErrorReturn`1.#ctor(`0)">
+            <summary>
+            [TR] Sadece data içeren bir ErrorReturn oluşturur (mesaj ve exception null).
+            <para></para>
+            [EN] Creates an ErrorReturn containing only data (message and exception are null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.ErrorReturn`1.#ctor(System.Exception)">
+            <summary>
+            [TR] Sadece exception içeren bir ErrorReturn oluşturur (data ve mesaj null).
+            <para></para>
+            [EN] Creates an ErrorReturn containing only an exception (data and message are null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.ErrorReturn`1.#ctor">
+            <summary>
+            [TR] Mesaj ve exception bilgisi olmadan, yalnızca status = false olarak bir ErrorReturn oluşturur.
+            <para></para>
+            [EN] Creates an ErrorReturn with status = false, without message or exception details.
+            </summary>
+        </member>
+        <member name="T:Return.Concrete.SuccessReturn">
+            <summary>
+            [TR] Başarılı durumları temsil eden sealed record. Status her zaman true. Devralınamaz.
+            <para></para>
+            [EN] Sealed record representing success states. Status is always true. Cannot be inherited.
+            </summary>
+        </member>
+        <member name="P:Return.Concrete.SuccessReturn.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Success.
+            <para></para>
+            [EN] Severity of the result. Always Success.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.SuccessReturn.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Hem mesaj hem de exception içeren bir SuccessReturn oluşturur.
+            <para></para>
+            [EN] Creates a SuccessReturn containing both a message and an exception.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.SuccessReturn.#ctor(System.Exception)">
+            <summary>
+            [TR] Sadece exception içeren bir SuccessReturn oluşturur (mesaj null).
+            <para></para>
+            [EN] Creates a SuccessReturn containing only an exception (message is null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.SuccessReturn.#ctor(System.String)">
+            <summary>
+            [TR] Sadece mesaj içeren bir SuccessReturn oluşturur (exception null).
+            <para></para>
+            [EN] Creates a SuccessReturn containing only a message (exception is null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.SuccessReturn.#ctor">
+            <summary>
+            [TR] Mesaj veya exception bilgisi olmadan, yalnızca status = true olarak bir SuccessReturn oluşturur.
+            <para></para>
+            [EN] Creates a SuccessReturn with status = true, without message or exception details.
+            </summary>
+        </member>
+        <member name="T:Return.Concrete.SuccessReturn`1">
+            <summary>
+            [TR] Başarılı durumları taşıyan, Data içeren IReturn&lt;T&gt; uygulaması. Status her zaman true.
+            <para></para>
+            [EN] IReturn&lt;T&gt; implementation that carries data for success states. Status is always true.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="P:Return.Concrete.SuccessReturn`1.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Success.
+            <para></para>
+            [EN] Severity of the result. Always Success.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.SuccessReturn`1.#ctor(`0,System.String,System.Exception)">
+            <summary>
+            [TR] Hem data hem mesaj hem de exception içeren bir SuccessReturn oluşturur.
+            <para></para>
+            [EN] Creates a SuccessReturn containing data, message, and exception.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.SuccessReturn`1.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Sadece mesaj ve exception içeren bir SuccessReturn oluşturur (data varsayılan değerde).
+            <para></para>
+            [EN] Creates a SuccessReturn containing only message and exception (data is default).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.SuccessReturn`1.#ctor(`0,System.Exception)">
+            <summary>
+            [TR] Hem data hem exception içeren bir SuccessReturn oluşturur (mesaj null).
+            <para></para>
+            [EN] Creates a SuccessReturn containing data and exception (message is null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.SuccessReturn`1.#ctor(`0,System.String)">
+            <summary>
+            [TR] Hem data hem mesaj içeren bir SuccessReturn oluşturur (exception null).
+            <para></para>
+            [EN] Creates a SuccessReturn containing data and message (exception is null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.SuccessReturn`1.#ctor(`0)">
+            <summary>
+            [TR] Sadece data içeren bir SuccessReturn oluşturur (mesaj ve exception null).
+            <para></para>
+            [EN] Creates a SuccessReturn containing only data (message and exception are null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.SuccessReturn`1.#ctor(System.Exception)">
+            <summary>
+            [TR] Sadece exception içeren bir SuccessReturn oluşturur (data ve mesaj null).
+            <para></para>
+            [EN] Creates a SuccessReturn containing only an exception (data and message are null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.SuccessReturn`1.#ctor">
+            <summary>
+            [TR] Mesaj ve exception bilgisi olmadan, yalnızca status = true olarak bir SuccessReturn oluşturur.
+            <para></para>
+            [EN] Creates a SuccessReturn with status = true, without message or exception details.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.SuccessReturn`1.op_Implicit(`0)~Return.Concrete.SuccessReturn{`0}">
+            <summary>
+            [TR] T tipinden SuccessReturn&lt;T&gt; tipine örtük dönüşüm sağlar.
+            <para></para>
+            [EN] Provides implicit conversion from T to SuccessReturn&lt;T&gt;.
+            </summary>
+        </member>
+        <member name="T:Return.Concrete.WarningReturn">
+            <summary>
+            [TR] Başarılı ancak uyarı içeren durumları temsil eden record. Status her zaman true.
+            İşlem başarılıdır ama dikkat gerektiren bir durum vardır.
+            <para></para>
+            [EN] Record representing success states with a warning. Status is always true.
+            The operation succeeded but there is a condition that requires attention.
+            </summary>
+        </member>
+        <member name="P:Return.Concrete.WarningReturn.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Warning.
+            <para></para>
+            [EN] Severity of the result. Always Warning.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.WarningReturn.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Hem mesaj hem de exception içeren bir WarningReturn oluşturur.
+            <para></para>
+            [EN] Creates a WarningReturn containing both a message and an exception.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.WarningReturn.#ctor(System.Exception)">
+            <summary>
+            [TR] Sadece exception içeren bir WarningReturn oluşturur (mesaj null).
+            <para></para>
+            [EN] Creates a WarningReturn containing only an exception (message is null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.WarningReturn.#ctor(System.String)">
+            <summary>
+            [TR] Sadece mesaj içeren bir WarningReturn oluşturur (exception null).
+            <para></para>
+            [EN] Creates a WarningReturn containing only a message (exception is null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.WarningReturn.#ctor">
+            <summary>
+            [TR] Mesaj veya exception bilgisi olmadan bir WarningReturn oluşturur.
+            <para></para>
+            [EN] Creates a WarningReturn without message or exception details.
+            </summary>
+        </member>
+        <member name="T:Return.Concrete.WarningReturn`1">
+            <summary>
+            [TR] Başarılı ancak uyarı içeren, Data taşıyan IReturn&lt;T&gt; uygulaması. Status her zaman true.
+            <para></para>
+            [EN] IReturn&lt;T&gt; implementation that carries data with a warning. Status is always true.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="P:Return.Concrete.WarningReturn`1.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Warning.
+            <para></para>
+            [EN] Severity of the result. Always Warning.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.WarningReturn`1.#ctor(`0,System.String,System.Exception)">
+            <summary>
+            [TR] Hem data hem mesaj hem de exception içeren bir WarningReturn oluşturur.
+            <para></para>
+            [EN] Creates a WarningReturn containing data, message, and exception.
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.WarningReturn`1.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Sadece mesaj ve exception içeren bir WarningReturn oluşturur (data varsayılan değerde).
+            <para></para>
+            [EN] Creates a WarningReturn containing only message and exception (data is default).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.WarningReturn`1.#ctor(`0,System.Exception)">
+            <summary>
+            [TR] Hem data hem exception içeren bir WarningReturn oluşturur (mesaj null).
+            <para></para>
+            [EN] Creates a WarningReturn containing data and exception (message is null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.WarningReturn`1.#ctor(`0,System.String)">
+            <summary>
+            [TR] Hem data hem mesaj içeren bir WarningReturn oluşturur (exception null).
+            <para></para>
+            [EN] Creates a WarningReturn containing data and message (exception is null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.WarningReturn`1.#ctor(`0)">
+            <summary>
+            [TR] Sadece data içeren bir WarningReturn oluşturur (mesaj ve exception null).
+            <para></para>
+            [EN] Creates a WarningReturn containing only data (message and exception are null).
+            </summary>
+        </member>
+        <member name="M:Return.Concrete.WarningReturn`1.#ctor">
+            <summary>
+            [TR] Mesaj ve exception bilgisi olmadan bir WarningReturn oluşturur.
+            <para></para>
+            [EN] Creates a WarningReturn without message or exception details.
+            </summary>
+        </member>
+        <member name="T:Return.Extensions.ReturnAsyncExtensions">
+            <summary>
+            [TR] IReturn ve IReturn&lt;T&gt; için async genişletme metotları.
+            Task tabanlı MatchAsync, OnSuccessAsync, OnErrorAsync içerir.
+            <para></para>
+            [EN] Async extension methods for IReturn and IReturn&lt;T&gt;.
+            Includes Task-based MatchAsync, OnSuccessAsync, OnErrorAsync.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnAsyncExtensions.MatchAsync``1(System.Threading.Tasks.Task{Return.Abstract.IReturn},System.Func{Return.Abstract.IReturn,System.Threading.Tasks.Task{``0}},System.Func{Return.Abstract.IReturn,System.Threading.Tasks.Task{``0}})">
+            <summary>
+            [TR] Sonuç başarılı ise <paramref name="onSuccess"/>, hatalı ise <paramref name="onError"/> async fonksiyonunu çalıştırır.
+            <para></para>
+            [EN] Executes <paramref name="onSuccess"/> if the result is successful, otherwise <paramref name="onError"/> asynchronously.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnAsyncExtensions.MatchAsync``2(System.Threading.Tasks.Task{Return.Abstract.IReturn{``0}},System.Func{``0,System.Threading.Tasks.Task{``1}},System.Func{Return.Abstract.IReturn{``0},System.Threading.Tasks.Task{``1}})">
+            <summary>
+            [TR] Sonuç başarılı ise <paramref name="onSuccess"/>, hatalı ise <paramref name="onError"/> async fonksiyonunu çalıştırır.
+            Data tipi belirtilmiş sonuçlar için overload.
+            <para></para>
+            [EN] Executes <paramref name="onSuccess"/> if the result is successful, otherwise <paramref name="onError"/> asynchronously.
+            Overload for typed results.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnAsyncExtensions.OnSuccessAsync(System.Threading.Tasks.Task{Return.Abstract.IReturn},System.Func{Return.Abstract.IReturn,System.Threading.Tasks.Task})">
+            <summary>
+            [TR] Sonuç başarılı ise <paramref name="action"/> async aksiyonunu çalıştırır.
+            <para></para>
+            [EN] Executes <paramref name="action"/> asynchronously if the result is successful.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnAsyncExtensions.OnSuccessAsync``1(System.Threading.Tasks.Task{Return.Abstract.IReturn{``0}},System.Func{``0,System.Threading.Tasks.Task})">
+            <summary>
+            [TR] Sonuç başarılı ise <paramref name="action"/> async aksiyonunu çalıştırır. Data parametresi alır.
+            <para></para>
+            [EN] Executes <paramref name="action"/> asynchronously if the result is successful. Receives the data parameter.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnAsyncExtensions.OnErrorAsync(System.Threading.Tasks.Task{Return.Abstract.IReturn},System.Func{Return.Abstract.IReturn,System.Threading.Tasks.Task})">
+            <summary>
+            [TR] Sonuç hatalı ise <paramref name="action"/> async aksiyonunu çalıştırır.
+            <para></para>
+            [EN] Executes <paramref name="action"/> asynchronously if the result is an error.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnAsyncExtensions.OnErrorAsync``1(System.Threading.Tasks.Task{Return.Abstract.IReturn{``0}},System.Func{Return.Abstract.IReturn{``0},System.Threading.Tasks.Task})">
+            <summary>
+            [TR] Sonuç hatalı ise <paramref name="action"/> async aksiyonunu çalıştırır. Data tipi belirtilmiş sonuçlar için overload.
+            <para></para>
+            [EN] Executes <paramref name="action"/> asynchronously if the result is an error. Overload for typed results.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnAsyncExtensions.OnSuccess(System.Threading.Tasks.Task{Return.Abstract.IReturn},System.Action{Return.Abstract.IReturn})">
+            <summary>
+            [TR] Task tamamlandığında, sonuç başarılı ise <paramref name="action"/> aksiyonunu çalıştırır.
+            <para></para>
+            [EN] When the task completes, executes <paramref name="action"/> if the result is successful.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnAsyncExtensions.OnSuccess``1(System.Threading.Tasks.Task{Return.Abstract.IReturn{``0}},System.Action{``0})">
+            <summary>
+            [TR] Task tamamlandığında, sonuç başarılı ise <paramref name="action"/> aksiyonunu çalıştırır. Data parametresi alır.
+            <para></para>
+            [EN] When the task completes, executes <paramref name="action"/> if the result is successful. Receives the data parameter.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnAsyncExtensions.OnError(System.Threading.Tasks.Task{Return.Abstract.IReturn},System.Action{Return.Abstract.IReturn})">
+            <summary>
+            [TR] Task tamamlandığında, sonuç hatalı ise <paramref name="action"/> aksiyonunu çalıştırır.
+            <para></para>
+            [EN] When the task completes, executes <paramref name="action"/> if the result is an error.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnAsyncExtensions.OnError``1(System.Threading.Tasks.Task{Return.Abstract.IReturn{``0}},System.Action{Return.Abstract.IReturn{``0}})">
+            <summary>
+            [TR] Task tamamlandığında, sonuç hatalı ise <paramref name="action"/> aksiyonunu çalıştırır. Data tipi belirtilmiş sonuçlar için overload.
+            <para></para>
+            [EN] When the task completes, executes <paramref name="action"/> if the result is an error. Overload for typed results.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnAsyncExtensions.GetDataOrDefaultAsync``1(System.Threading.Tasks.Task{Return.Abstract.IReturn{``0}},``0)">
+            <summary>
+            [TR] Task tamamlandığında Data'yı döner; null ise varsayılan değeri döner.
+            <para></para>
+            [EN] When the task completes, returns the data, or a default value if null.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnAsyncExtensions.IsSuccessAsync(System.Threading.Tasks.Task{Return.Abstract.IReturn})">
+            <summary>
+            [TR] Task tamamlandığında sonucun başarılı olup olmadığını döner.
+            <para></para>
+            [EN] When the task completes, returns whether the result is successful.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnAsyncExtensions.IsErrorAsync(System.Threading.Tasks.Task{Return.Abstract.IReturn})">
+            <summary>
+            [TR] Task tamamlandığında sonucun hata olup olmadığını döner.
+            <para></para>
+            [EN] When the task completes, returns whether the result is an error.
+            </summary>
+        </member>
+        <member name="T:Return.Extensions.ReturnExtensions">
+            <summary>
+            [TR] IReturn ve IReturn&lt;T&gt; için genişletme metotları.
+            Match, OnSuccess, OnError, IsSuccess, IsError, GetDataOrDefault içerir.
+            <para></para>
+            [EN] Extension methods for IReturn and IReturn&lt;T&gt;.
+            Includes Match, OnSuccess, OnError, IsSuccess, IsError, GetDataOrDefault.
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnExtensions.IsSuccess(Return.Abstract.IReturn)">
+            <summary>
+            [TR] Sonucun başarılı olup olmadığını döner (Status == true).
+            <para></para>
+            [EN] Returns whether the result is successful (Status == true).
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnExtensions.IsError(Return.Abstract.IReturn)">
+            <summary>
+            [TR] Sonucun hata olup olmadığını döner (Status == false).
+            <para></para>
+            [EN] Returns whether the result is an error (Status == false).
+            </summary>
+        </member>
+        <member name="M:Return.Extensions.ReturnExtensions.GetDataOrDefault``1(Return.Abstract.IReturn{``0},``0)">
+            <summary>
+            [TR] Data'yı döner; null ise varsayılan değeri döner.
+            <para></para>
+            [EN] Returns the data, or a default value if null.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+            <param name="result">
+            [TR] Sonuç nesnesi.
+            <para></para>
+            [EN] The result instance.
+            </param>
+            <param name="defaultValue">
+            [TR] Data null olduğunda döndürülecek varsayılan değer.
+            <para></para>
+            [EN] The default value to return when Data is null.
+            </param>
+        </member>
+        <member name="M:Return.Extensions.ReturnExtensions.Match``1(Return.Abstract.IReturn,System.Func{Return.Abstract.IReturn,``0},System.Func{Return.Abstract.IReturn,``0})">
+            <summary>
+            [TR] Sonuç başarılı ise <paramref name="onSuccess"/>, hatalı ise <paramref name="onError"/> fonksiyonunu çalıştırır.
+            <para></para>
+            [EN] Executes <paramref name="onSuccess"/> if the result is successful, otherwise <paramref name="onError"/>.
+            </summary>
+            <typeparam name="TResult">
+            [TR] Match dönüş tipi.
+            <para></para>
+            [EN] The return type of the match functions.
+            </typeparam>
+            <param name="result">
+            [TR] Sonuç nesnesi.
+            <para></para>
+            [EN] The result instance.
+            </param>
+            <param name="onSuccess">
+            [TR] Başarılı durumda çalışacak fonksiyon.
+            <para></para>
+            [EN] Function to execute on success.
+            </param>
+            <param name="onError">
+            [TR] Hata durumunda çalışacak fonksiyon.
+            <para></para>
+            [EN] Function to execute on error.
+            </param>
+        </member>
+        <member name="M:Return.Extensions.ReturnExtensions.Match``2(Return.Abstract.IReturn{``0},System.Func{``0,``1},System.Func{Return.Abstract.IReturn{``0},``1})">
+            <summary>
+            [TR] Sonuç başarılı ise <paramref name="onSuccess"/>, hatalı ise <paramref name="onError"/> fonksiyonunu çalıştırır.
+            Data tipi belirtilmiş sonuçlar için overload.
+            <para></para>
+            [EN] Executes <paramref name="onSuccess"/> if the result is successful, otherwise <paramref name="onError"/>.
+            Overload for typed results.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+            <typeparam name="TResult">
+            [TR] Match dönüş tipi.
+            <para></para>
+            [EN] The return type of the match functions.
+            </typeparam>
+            <param name="result">
+            [TR] Sonuç nesnesi.
+            <para></para>
+            [EN] The result instance.
+            </param>
+            <param name="onSuccess">
+            [TR] Başarılı durumda çalışacak fonksiyon. Data parametresi alır.
+            <para></para>
+            [EN] Function to execute on success. Receives the data parameter.
+            </param>
+            <param name="onError">
+            [TR] Hata durumunda çalışacak fonksiyon.
+            <para></para>
+            [EN] Function to execute on error.
+            </param>
+        </member>
+        <member name="M:Return.Extensions.ReturnExtensions.OnSuccess(Return.Abstract.IReturn,System.Action{Return.Abstract.IReturn})">
+            <summary>
+            [TR] Sonuç başarılı ise <paramref name="action"/> aksiyonunu çalıştırır.
+            <para></para>
+            [EN] Executes <paramref name="action"/> if the result is successful.
+            </summary>
+            <param name="result">
+            [TR] Sonuç nesnesi.
+            <para></para>
+            [EN] The result instance.
+            </param>
+            <param name="action">
+            [TR] Başarılı durumda çalışacak aksiyon.
+            <para></para>
+            [EN] Action to execute on success.
+            </param>
+        </member>
+        <member name="M:Return.Extensions.ReturnExtensions.OnSuccess``1(Return.Abstract.IReturn{``0},System.Action{``0})">
+            <summary>
+            [TR] Sonuç başarılı ise <paramref name="action"/> aksiyonunu çalıştırır. Data parametresi alır.
+            <para></para>
+            [EN] Executes <paramref name="action"/> if the result is successful. Receives the data parameter.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+            <param name="result">
+            [TR] Sonuç nesnesi.
+            <para></para>
+            [EN] The result instance.
+            </param>
+            <param name="action">
+            [TR] Başarılı durumda çalışacak aksiyon. Data parametresi alır.
+            <para></para>
+            [EN] Action to execute on success. Receives the data parameter.
+            </param>
+        </member>
+        <member name="M:Return.Extensions.ReturnExtensions.OnError(Return.Abstract.IReturn,System.Action{Return.Abstract.IReturn})">
+            <summary>
+            [TR] Sonuç hatalı ise <paramref name="action"/> aksiyonunu çalıştırır.
+            <para></para>
+            [EN] Executes <paramref name="action"/> if the result is an error.
+            </summary>
+            <param name="result">
+            [TR] Sonuç nesnesi.
+            <para></para>
+            [EN] The result instance.
+            </param>
+            <param name="action">
+            [TR] Hata durumunda çalışacak aksiyon.
+            <para></para>
+            [EN] Action to execute on error.
+            </param>
+        </member>
+        <member name="M:Return.Extensions.ReturnExtensions.OnError``1(Return.Abstract.IReturn{``0},System.Action{Return.Abstract.IReturn{``0}})">
+            <summary>
+            [TR] Sonuç hatalı ise <paramref name="action"/> aksiyonunu çalıştırır. Data parametresi alır.
+            <para></para>
+            [EN] Executes <paramref name="action"/> if the result is an error. Receives the result parameter.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+            <param name="result">
+            [TR] Sonuç nesnesi.
+            <para></para>
+            [EN] The result instance.
+            </param>
+            <param name="action">
+            [TR] Hata durumunda çalışacak aksiyon.
+            <para></para>
+            [EN] Action to execute on error.
+            </param>
+        </member>
+        <member name="T:Return.Factory.Result">
+            <summary>
+            [TR] Return kutuphanesi icin statik fabrika metotlari.
+            Result.Ok(), Result.Fail(), Result.Warn(), Result.Critical()
+            gibi kisa yollarla IReturn olusturmayi saglar.
+            <para></para>
+            [EN] Static factory methods for the Return library.
+            Provides shortcuts like Result.Ok(), Result.Fail(), Result.Warn(), Result.Critical()
+            to create IReturn instances.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Ok">
+            <summary>
+            [TR] Basarili, data icermeyen bir sonuc doner.
+            <para></para>
+            [EN] Returns a successful result without data.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Ok(System.String)">
+            <summary>
+            [TR] Mesaj iceren basarili bir sonuc doner.
+            <para></para>
+            [EN] Returns a successful result with a message.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Ok``1(``0)">
+            <summary>
+            [TR] Data tasiyan basarili bir sonuc doner.
+            <para></para>
+            [EN] Returns a successful result carrying data.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Ok``1(``0,System.String)">
+            <summary>
+            [TR] Data ve mesaj tasiyan basarili bir sonuc doner.
+            <para></para>
+            [EN] Returns a successful result carrying data and a message.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Fail(System.String)">
+            <summary>
+            [TR] Hata mesaji iceren bir sonuc doner.
+            <para></para>
+            [EN] Returns an error result with a message.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Fail(System.Exception)">
+            <summary>
+            [TR] Exception iceren bir sonuc doner.
+            <para></para>
+            [EN] Returns an error result with an exception.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Fail(System.String,System.Exception)">
+            <summary>
+            [TR] Hata mesaji ve exception iceren bir sonuc doner.
+            <para></para>
+            [EN] Returns an error result with a message and exception.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Fail``1(System.String)">
+            <summary>
+            [TR] Hata mesaji iceren, data tipi belirtilmis bir sonuc doner.
+            <para></para>
+            [EN] Returns a typed error result with a message.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Fail``1(System.String,System.Exception)">
+            <summary>
+            [TR] Hata mesaji ve exception iceren, data tipi belirtilmis bir sonuc doner.
+            <para></para>
+            [EN] Returns a typed error result with a message and exception.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Warn(System.String)">
+            <summary>
+            [TR] Uyari mesaji iceren basarili bir sonuc doner (Status = true, Severity = Warning).
+            <para></para>
+            [EN] Returns a successful result with a warning message (Status = true, Severity = Warning).
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Warn(System.String,System.Exception)">
+            <summary>
+            [TR] Uyari mesaji ve exception iceren basarili bir sonuc doner.
+            <para></para>
+            [EN] Returns a successful result with a warning message and exception.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Warn``1(System.String)">
+            <summary>
+            [TR] Uyari mesaji iceren, data tipi belirtilmis bir sonuc doner.
+            <para></para>
+            [EN] Returns a typed result with a warning message.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Warn``1(``0,System.String)">
+            <summary>
+            [TR] Data ve uyari mesaji tasiyan bir sonuc doner.
+            <para></para>
+            [EN] Returns a result carrying data with a warning message.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Critical(System.String)">
+            <summary>
+            [TR] Kritik hata mesaji iceren bir sonuc doner (Status = false, Severity = Critical).
+            <para></para>
+            [EN] Returns a critical error result with a message (Status = false, Severity = Critical).
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Critical(System.String,System.Exception)">
+            <summary>
+            [TR] Kritik hata mesaji ve exception iceren bir sonuc doner.
+            <para></para>
+            [EN] Returns a critical error result with a message and exception.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Critical(System.Exception)">
+            <summary>
+            [TR] Exception iceren kritik hata sonucu doner.
+            <para></para>
+            [EN] Returns a critical error result with an exception.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Critical``1(System.String)">
+            <summary>
+            [TR] Kritik hata mesaji iceren, data tipi belirtilmis bir sonuc doner.
+            <para></para>
+            [EN] Returns a typed critical error result with a message.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Critical``1(System.String,System.Exception)">
+            <summary>
+            [TR] Kritik hata mesaji ve exception iceren, data tipi belirtilmis bir sonuc doner.
+            <para></para>
+            [EN] Returns a typed critical error result with a message and exception.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Combine(Return.Abstract.IReturn[])">
+            <summary>
+            [TR] Birden fazla IReturn'u birlestirir. Hepsi basarili ise SuccessReturn,
+            herhangi biri basarisiz ise ErrorReturn doner.
+            Hata mesajlari " | " ile birlestirilir, ilk exception donulur.
+            <para></para>
+            [EN] Combines multiple IReturn instances. Returns SuccessReturn if all succeed,
+            ErrorReturn if any fail. Error messages joined with " | ", first exception returned.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.Combine(System.Collections.Generic.IEnumerable{Return.Abstract.IReturn})">
+            <summary>
+            [TR] Birden fazla IReturn'u birlestirir (IEnumerable overload).
+            <para></para>
+            [EN] Combines multiple IReturn instances (IEnumerable overload).
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.CombineAll``1(Return.Abstract.IReturn{``0}[])">
+            <summary>
+            [TR] Birden fazla IReturn T yi birlestirir. Hepsi basarili ise data listesi ile basarili sonuc doner,
+            herhangi biri basarisiz ise hatali sonuc doner.
+            <para></para>
+            [EN] Combines multiple typed IReturn instances. Returns success with data list if all succeed,
+            error if any fail.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.CombineAll``1(System.Collections.Generic.IEnumerable{Return.Abstract.IReturn{``0}})">
+            <summary>
+            [TR] Birden fazla IReturn T yi birlestirir (IEnumerable overload).
+            <para></para>
+            [EN] Combines multiple typed IReturn instances (IEnumerable overload).
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.AllSuccess(Return.Abstract.IReturn[])">
+            <summary>
+            [TR] Verilen sonuclarin tumu basarili mi kontrol eder.
+            <para></para>
+            [EN] Checks if all given results are successful.
+            </summary>
+        </member>
+        <member name="M:Return.Factory.Result.AnyFail(Return.Abstract.IReturn[])">
+            <summary>
+            [TR] Verilen sonuclarda en az bir basarisiz var mi kontrol eder.
+            <para></para>
+            [EN] Checks if any of the given results has failed.
+            </summary>
+        </member>
+        <member name="T:Return.Hooks.ReturnHooks">
+            <summary>
+            [TR] Return nesneleri oluşturulduğunda bildirim sağlayan statik hook mekanizması.
+            Return.Logging paketi bu hook'u kullanarak otomatik loglama gerçekleştirir.
+            <para></para>
+            [EN] Static hook mechanism that notifies when Return objects are created.
+            The Return.Logging package uses this hook for automatic logging.
+            </summary>
+        </member>
+        <member name="P:Return.Hooks.ReturnHooks.OnCreated">
+            <summary>
+            [TR] Bir Return nesnesi oluşturulduğunda çağrılacak delegate. Return.Logging paketi tarafından ayarlanır.
+            <para></para>
+            [EN] Delegate invoked when a Return object is created. Set by the Return.Logging package.
+            </summary>
+        </member>
+        <member name="M:Return.Hooks.ReturnHooks.NotifyCreated(Return.Abstract.IReturn)">
+            <summary>
+            [TR] Yeni oluşturulan Return nesnesini hook'a bildirir.
+            <para></para>
+            [EN] Notifies the hook about a newly created Return object.
+            </summary>
+            <param name="result">
+            [TR] Oluşturulan Return nesnesi.
+            <para></para>
+            [EN] The created Return object.
+            </param>
+        </member>
+        <member name="T:Return.Models.NullDataError`1">
+            <summary>
+            [TR] Veri dönmesi gerekirken veri gelmedi. Hata statüsünde NullData senaryosu.
+            Exception sadece geçirildiğinde saklanır, otomatik oluşturulmaz (lazy approach).
+            <para></para>
+            [EN] Scenario where data was expected but none was returned. Represents a null-data error state.
+            Exception is stored only when explicitly provided, not auto-created (lazy approach).
+            </summary>
+            <typeparam name="T">
+            [TR] İlgili Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="P:Return.Models.NullDataError`1.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Error.
+            <para></para>
+            [EN] Severity of the result. Always Error.
+            </summary>
+        </member>
+        <member name="M:Return.Models.NullDataError`1.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Mesaj ve/veya exception bilgisi belirterek NullDataError oluşturur.
+            <para></para>
+            [EN] Constructs a NullDataError with an optional message and/or exception.
+            </summary>
+        </member>
+        <member name="M:Return.Models.NullDataError`1.#ctor(Return.Abstract.IReturn)">
+            <summary>
+            [TR] Mevcut bir IReturn nesnesinden mesaj ve exception bilgisi alarak NullDataError oluşturur.
+            <para></para>
+            [EN] Constructs a NullDataError using message and exception information from an existing IReturn instance.
+            </summary>
+        </member>
+        <member name="T:Return.Models.NullDataSuccess`1">
+            <summary>
+            [TR] Filtre sonucu "hata değil, fakat veri null" durumu.
+            Hata olarak değil, "Data boş ama hata değil" senaryosu.
+            Exception sadece geçirildiğinde saklanır, otomatik oluşturulmaz (lazy approach).
+            <para></para>
+            [EN] Scenario where the filter did not produce an error, but the data is null.
+            Not an error per se, but "Data is empty yet not an error" scenario.
+            Exception is stored only when explicitly provided, not auto-created (lazy approach).
+            </summary>
+            <typeparam name="T">
+            [TR] İlgili Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="P:Return.Models.NullDataSuccess`1.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Warning (veri null ama hata değil).
+            <para></para>
+            [EN] Severity of the result. Always Warning (data is null but not an error).
+            </summary>
+        </member>
+        <member name="M:Return.Models.NullDataSuccess`1.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Mesaj ve/veya exception bilgisi belirterek NullDataSuccess oluşturur.
+            <para></para>
+            [EN] Constructs a NullDataSuccess with an optional message and/or exception.
+            </summary>
+        </member>
+        <member name="T:Return.Structs.CriticalReturnStruct">
+            <summary>
+            [TR] Kritik hata durumlarını temsil eden readonly record struct. Heap allocation yok.
+            Status her zaman false. Sistemsel düzeyde ciddi başarısızlıklar için kullanılır.
+            <para></para>
+            [EN] Readonly record struct representing critical error states. Zero heap allocation.
+            Status is always false. Used for severe system-level failures.
+            </summary>
+        </member>
+        <member name="M:Return.Structs.CriticalReturnStruct.#ctor(System.String,System.Exception,System.Boolean)">
+            <summary>
+            [TR] Kritik hata durumlarını temsil eden readonly record struct. Heap allocation yok.
+            Status her zaman false. Sistemsel düzeyde ciddi başarısızlıklar için kullanılır.
+            <para></para>
+            [EN] Readonly record struct representing critical error states. Zero heap allocation.
+            Status is always false. Used for severe system-level failures.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.CriticalReturnStruct.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Critical.
+            <para></para>
+            [EN] Severity of the result. Always Critical.
+            </summary>
+        </member>
+        <member name="T:Return.Structs.CriticalReturnStruct`1">
+            <summary>
+            [TR] Kritik hata içeren, Data taşıyan readonly record struct. Heap allocation yok.
+            Status her zaman false. Sistemsel düzeyde ciddi başarısızlıklar için kullanılır.
+            <para></para>
+            [EN] Readonly record struct carrying data with a critical error. Zero heap allocation.
+            Status is always false. Used for severe system-level failures.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="M:Return.Structs.CriticalReturnStruct`1.#ctor(`0,System.String,System.Exception,System.Boolean)">
+            <summary>
+            [TR] Kritik hata içeren, Data taşıyan readonly record struct. Heap allocation yok.
+            Status her zaman false. Sistemsel düzeyde ciddi başarısızlıklar için kullanılır.
+            <para></para>
+            [EN] Readonly record struct carrying data with a critical error. Zero heap allocation.
+            Status is always false. Used for severe system-level failures.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="P:Return.Structs.CriticalReturnStruct`1.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Critical.
+            <para></para>
+            [EN] Severity of the result. Always Critical.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.CriticalReturnStruct`1.IsDataNull">
+            <summary>
+            [TR] Data null ise true döner.
+            <para></para>
+            [EN] Returns true if Data is null.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.CriticalReturnStruct`1.IsDataNotNull">
+            <summary>
+            [TR] Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Data is not null.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.CriticalReturnStruct`1.CheckStatusAndData">
+            <summary>
+            [TR] Status true ve Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Status is true and Data is not null.
+            </summary>
+        </member>
+        <member name="T:Return.Structs.ErrorReturnStruct">
+            <summary>
+            [TR] Hatalı durumları temsil eden readonly record struct. Heap allocation yok.
+            Status her zaman false. Reference type yerine value type kullanarak GC baskısını azaltır.
+            <para></para>
+            [EN] Readonly record struct representing error states. Zero heap allocation.
+            Status is always false. Reduces GC pressure by using value type instead of reference type.
+            </summary>
+        </member>
+        <member name="M:Return.Structs.ErrorReturnStruct.#ctor(System.String,System.Exception,System.Boolean)">
+            <summary>
+            [TR] Hatalı durumları temsil eden readonly record struct. Heap allocation yok.
+            Status her zaman false. Reference type yerine value type kullanarak GC baskısını azaltır.
+            <para></para>
+            [EN] Readonly record struct representing error states. Zero heap allocation.
+            Status is always false. Reduces GC pressure by using value type instead of reference type.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.ErrorReturnStruct.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Error.
+            <para></para>
+            [EN] Severity of the result. Always Error.
+            </summary>
+        </member>
+        <member name="T:Return.Structs.ErrorReturnStruct`1">
+            <summary>
+            [TR] Hata içeren, Data taşıyan readonly record struct. Heap allocation yok.
+            Status her zaman false. Property tabanlı null kontrolü AggressiveInlining ile optimize edilmiştir.
+            <para></para>
+            [EN] Readonly record struct carrying data with an error. Zero heap allocation.
+            Status is always false. Property-based null checks optimized with AggressiveInlining.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="M:Return.Structs.ErrorReturnStruct`1.#ctor(`0,System.String,System.Exception,System.Boolean)">
+            <summary>
+            [TR] Hata içeren, Data taşıyan readonly record struct. Heap allocation yok.
+            Status her zaman false. Property tabanlı null kontrolü AggressiveInlining ile optimize edilmiştir.
+            <para></para>
+            [EN] Readonly record struct carrying data with an error. Zero heap allocation.
+            Status is always false. Property-based null checks optimized with AggressiveInlining.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="P:Return.Structs.ErrorReturnStruct`1.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Error.
+            <para></para>
+            [EN] Severity of the result. Always Error.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.ErrorReturnStruct`1.IsDataNull">
+            <summary>
+            [TR] Data null ise true döner.
+            <para></para>
+            [EN] Returns true if Data is null.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.ErrorReturnStruct`1.IsDataNotNull">
+            <summary>
+            [TR] Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Data is not null.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.ErrorReturnStruct`1.CheckStatusAndData">
+            <summary>
+            [TR] Status true ve Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Status is true and Data is not null.
+            </summary>
+        </member>
+        <member name="T:Return.Structs.SuccessReturnStruct">
+            <summary>
+            [TR] Başarılı durumları temsil eden readonly record struct. Heap allocation yok.
+            Status her zaman true. Reference type yerine value type kullanarak GC baskısını azaltır.
+            <para></para>
+            [EN] Readonly record struct representing success states. Zero heap allocation.
+            Status is always true. Reduces GC pressure by using value type instead of reference type.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.SuccessReturnStruct.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Success.
+            <para></para>
+            [EN] Severity of the result. Always Success.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.SuccessReturnStruct.Status">
+            <summary>
+            [TR] İşlemin başarılı olup olmadığını belirtir. Her zaman true.
+            <para></para>
+            [EN] Indicates whether the operation was successful. Always true.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.SuccessReturnStruct.Message">
+            <summary>
+            [TR] Sonuç mesajı. Null olabilir.
+            <para></para>
+            [EN] Result message. Can be null.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.SuccessReturnStruct.Exception">
+            <summary>
+            [TR] Hata oluştuysa ilgili Exception; aksi halde null.
+            <para></para>
+            [EN] Exception instance if an error occurred; otherwise null.
+            </summary>
+        </member>
+        <member name="M:Return.Structs.SuccessReturnStruct.#ctor">
+            <summary>
+            [TR] Varsayılan değerlerle (Status = true) bir SuccessReturnStruct oluşturur.
+            <para></para>
+            [EN] Creates a SuccessReturnStruct with default values (Status = true).
+            </summary>
+        </member>
+        <member name="M:Return.Structs.SuccessReturnStruct.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Mesaj ve exception ile bir SuccessReturnStruct oluşturur.
+            <para></para>
+            [EN] Creates a SuccessReturnStruct with message and exception.
+            </summary>
+        </member>
+        <member name="T:Return.Structs.SuccessReturnStruct`1">
+            <summary>
+            [TR] Başarılı durumları taşıyan, Data içeren readonly record struct. Heap allocation yok.
+            Status her zaman true. Property tabanlı null kontrolü AggressiveInlining ile optimize edilmiştir.
+            <para></para>
+            [EN] Readonly record struct carrying data for success states. Zero heap allocation.
+            Status is always true. Property-based null checks optimized with AggressiveInlining.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="M:Return.Structs.SuccessReturnStruct`1.#ctor(`0,System.String,System.Exception,System.Boolean)">
+            <summary>
+            [TR] Başarılı durumları taşıyan, Data içeren readonly record struct. Heap allocation yok.
+            Status her zaman true. Property tabanlı null kontrolü AggressiveInlining ile optimize edilmiştir.
+            <para></para>
+            [EN] Readonly record struct carrying data for success states. Zero heap allocation.
+            Status is always true. Property-based null checks optimized with AggressiveInlining.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="P:Return.Structs.SuccessReturnStruct`1.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Success.
+            <para></para>
+            [EN] Severity of the result. Always Success.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.SuccessReturnStruct`1.IsDataNull">
+            <summary>
+            [TR] Data null ise true döner.
+            <para></para>
+            [EN] Returns true if Data is null.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.SuccessReturnStruct`1.IsDataNotNull">
+            <summary>
+            [TR] Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Data is not null.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.SuccessReturnStruct`1.CheckStatusAndData">
+            <summary>
+            [TR] Status true ve Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Status is true and Data is not null.
+            </summary>
+        </member>
+        <member name="M:Return.Structs.SuccessReturnStruct`1.op_Implicit(`0)~Return.Structs.SuccessReturnStruct{`0}">
+            <summary>
+            [TR] T tipinden SuccessReturnStruct&lt;T&gt; tipine örtük dönüşüm sağlar.
+            <para></para>
+            [EN] Provides implicit conversion from T to SuccessReturnStruct&lt;T&gt;.
+            </summary>
+        </member>
+        <member name="T:Return.Structs.WarningReturnStruct">
+            <summary>
+            [TR] Başarılı ancak uyarı içeren durumları temsil eden readonly record struct. Heap allocation yok.
+            Status her zaman true. İşlem başarılıdır ama dikkat gerektiren bir durum vardır.
+            <para></para>
+            [EN] Readonly record struct representing success states with a warning. Zero heap allocation.
+            Status is always true. The operation succeeded but there is a condition that requires attention.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.WarningReturnStruct.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Warning.
+            <para></para>
+            [EN] Severity of the result. Always Warning.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.WarningReturnStruct.Status">
+            <summary>
+            [TR] İşlemin başarılı olup olmadığını belirtir. Her zaman true.
+            <para></para>
+            [EN] Indicates whether the operation was successful. Always true.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.WarningReturnStruct.Message">
+            <summary>
+            [TR] Sonuç mesajı. Null olabilir.
+            <para></para>
+            [EN] Result message. Can be null.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.WarningReturnStruct.Exception">
+            <summary>
+            [TR] Hata oluştuysa ilgili Exception; aksi halde null.
+            <para></para>
+            [EN] Exception instance if an error occurred; otherwise null.
+            </summary>
+        </member>
+        <member name="M:Return.Structs.WarningReturnStruct.#ctor">
+            <summary>
+            [TR] Varsayılan değerlerle (Status = true) bir WarningReturnStruct oluşturur.
+            <para></para>
+            [EN] Creates a WarningReturnStruct with default values (Status = true).
+            </summary>
+        </member>
+        <member name="M:Return.Structs.WarningReturnStruct.#ctor(System.String,System.Exception)">
+            <summary>
+            [TR] Mesaj ve exception ile bir WarningReturnStruct oluşturur.
+            <para></para>
+            [EN] Creates a WarningReturnStruct with message and exception.
+            </summary>
+        </member>
+        <member name="T:Return.Structs.WarningReturnStruct`1">
+            <summary>
+            [TR] Başarılı ancak uyarı içeren, Data taşıyan readonly record struct. Heap allocation yok.
+            Status her zaman true. İşlem başarılıdır ama dikkat gerektiren bir durum vardır.
+            <para></para>
+            [EN] Readonly record struct carrying data with a warning. Zero heap allocation.
+            Status is always true. The operation succeeded but there is a condition that requires attention.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="M:Return.Structs.WarningReturnStruct`1.#ctor(`0,System.String,System.Exception,System.Boolean)">
+            <summary>
+            [TR] Başarılı ancak uyarı içeren, Data taşıyan readonly record struct. Heap allocation yok.
+            Status her zaman true. İşlem başarılıdır ama dikkat gerektiren bir durum vardır.
+            <para></para>
+            [EN] Readonly record struct carrying data with a warning. Zero heap allocation.
+            Status is always true. The operation succeeded but there is a condition that requires attention.
+            </summary>
+            <typeparam name="T">
+            [TR] Data tipi.
+            <para></para>
+            [EN] The type of the data.
+            </typeparam>
+        </member>
+        <member name="P:Return.Structs.WarningReturnStruct`1.Severity">
+            <summary>
+            [TR] Sonucun önem seviyesi. Her zaman Warning.
+            <para></para>
+            [EN] Severity of the result. Always Warning.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.WarningReturnStruct`1.IsDataNull">
+            <summary>
+            [TR] Data null ise true döner.
+            <para></para>
+            [EN] Returns true if Data is null.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.WarningReturnStruct`1.IsDataNotNull">
+            <summary>
+            [TR] Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Data is not null.
+            </summary>
+        </member>
+        <member name="P:Return.Structs.WarningReturnStruct`1.CheckStatusAndData">
+            <summary>
+            [TR] Status true ve Data null değilse true döner.
+            <para></para>
+            [EN] Returns true if Status is true and Data is not null.
+            </summary>
+        </member>
+    </members>
+</doc>
