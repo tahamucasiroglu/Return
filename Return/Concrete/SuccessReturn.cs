@@ -1,3 +1,4 @@
+#pragma warning disable CS1591
 using System;
 using Return.Abstract;
 using Return.Base;
@@ -12,46 +13,28 @@ namespace Return.Concrete;
 /// </summary>
 public sealed record SuccessReturn : Base.Return
 {
-	/// <summary>
-	/// [TR] Sonucun önem seviyesi. Her zaman Success.
-	/// <para></para>
-	/// [EN] Severity of the result. Always Success.
-	/// </summary>
 	public override Severity Severity => Severity.Success;
 
-	/// <summary>
-	/// [TR] Hem mesaj hem de exception içeren bir SuccessReturn oluşturur.
-	/// <para></para>
-	/// [EN] Creates a SuccessReturn containing both a message and an exception.
-	/// </summary>
 	public SuccessReturn(string? message, Exception? exception)
-		: base(true, message, exception)
+		: base(true, message, exception, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
-	/// <summary>
-	/// [TR] Sadece exception içeren bir SuccessReturn oluşturur (mesaj null).
-	/// <para></para>
-	/// [EN] Creates a SuccessReturn containing only an exception (message is null).
-	/// </summary>
 	public SuccessReturn(Exception? exception)
-		: base(true, null, exception)
+		: base(true, null, exception, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
-	/// <summary>
-	/// [TR] Sadece mesaj içeren bir SuccessReturn oluşturur (exception null).
-	/// <para></para>
-	/// [EN] Creates a SuccessReturn containing only a message (exception is null).
-	/// </summary>
 	public SuccessReturn(string? message)
-		: base(true, message, null)
+		: base(true, message, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
-	/// <summary>
-	/// [TR] Mesaj veya exception bilgisi olmadan, yalnızca status = true olarak bir SuccessReturn oluşturur.
-	/// <para></para>
-	/// [EN] Creates a SuccessReturn with status = true, without message or exception details.
-	/// </summary>
 	public SuccessReturn()
-		: base(true, null, null)
+		: base(true, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
+
+	public SuccessReturn(int? errorCode, string? message, Exception? exception)
+		: base(true, message, exception, errorCode)
+	{ ReturnHooks.NotifyCreated(this); }
+
+	public SuccessReturn(ReturnErrorCode errorCode, string? message = null, Exception? exception = null)
+		: this((int)errorCode, message, exception) { }
 }

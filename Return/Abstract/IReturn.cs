@@ -36,4 +36,11 @@ public interface IReturn
 	/// [EN] Exception instance if an error occurred; otherwise null.
 	/// </summary>
 	Exception? Exception { get; init; }
+
+	/// <summary>
+	/// [TR] Hata kodu. Null ise kod belirtilmemiştir. ReturnErrorCode enum veya kendi int kodunuz kullanılabilir.
+	/// <para></para>
+	/// [EN] Error code. Null means no code specified. Use ReturnErrorCode enum or your own int code.
+	/// </summary>
+	int? ErrorCode { get; init; }
 }

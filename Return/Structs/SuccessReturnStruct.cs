@@ -5,10 +5,9 @@ namespace Return.Structs;
 
 /// <summary>
 /// [TR] Başarılı durumları temsil eden readonly record struct. Heap allocation yok.
-/// Status her zaman true. Reference type yerine value type kullanarak GC baskısını azaltır.
+/// Status her zaman true.
 /// <para></para>
-/// [EN] Readonly record struct representing success states. Zero heap allocation.
-/// Status is always true. Reduces GC pressure by using value type instead of reference type.
+/// [EN] Readonly record struct representing success states. Zero heap allocation. Status is always true.
 /// </summary>
 public readonly record struct SuccessReturnStruct : IReturn
 {
@@ -41,11 +40,24 @@ public readonly record struct SuccessReturnStruct : IReturn
 	public Exception? Exception { get; init; }
 
 	/// <summary>
-	/// [TR] Varsayılan değerlerle (Status = true) bir SuccessReturnStruct oluşturur.
+	/// [TR] Hata kodu. Null ise kod belirtilmemiştir.
 	/// <para></para>
-	/// [EN] Creates a SuccessReturnStruct with default values (Status = true).
+	/// [EN] Error code. Null means no code specified.
 	/// </summary>
-	public SuccessReturnStruct() { Message = null; Exception = null; }
+	public int? ErrorCode { get; init; }
+
+	/// <summary>
+	/// [TR] Varsayılan değerlerle bir SuccessReturnStruct oluşturur.
+	/// <para></para>
+	/// [EN] Creates a SuccessReturnStruct with default values.
+	/// </summary>
+	public SuccessReturnStruct()
+	{
+		Status = true;
+		Message = null;
+		Exception = null;
+		ErrorCode = null;
+	}
 
 	/// <summary>
 	/// [TR] Mesaj ve exception ile bir SuccessReturnStruct oluşturur.
@@ -54,8 +66,9 @@ public readonly record struct SuccessReturnStruct : IReturn
 	/// </summary>
 	public SuccessReturnStruct(string? message, Exception? exception)
 	{
+		Status = true;
 		Message = message;
 		Exception = exception;
-		Status = true;
+		ErrorCode = null;
 	}
 }

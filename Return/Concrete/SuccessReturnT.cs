@@ -1,3 +1,4 @@
+#pragma warning disable CS1591
 using System;
 using Return.Abstract;
 using Return.Base;
@@ -10,81 +11,40 @@ namespace Return.Concrete;
 /// <para></para>
 /// [EN] IReturn&lt;T&gt; implementation that carries data for success states. Status is always true.
 /// </summary>
-/// <typeparam name="T">
-/// [TR] Data tipi.
-/// <para></para>
-/// [EN] The type of the data.
-/// </typeparam>
 public record SuccessReturn<T> : Return<T>
 {
-	/// <summary>
-	/// [TR] Sonucun önem seviyesi. Her zaman Success.
-	/// <para></para>
-	/// [EN] Severity of the result. Always Success.
-	/// </summary>
 	public override Severity Severity => Severity.Success;
 
-	/// <summary>
-	/// [TR] Hem data hem mesaj hem de exception içeren bir SuccessReturn oluşturur.
-	/// <para></para>
-	/// [EN] Creates a SuccessReturn containing data, message, and exception.
-	/// </summary>
 	public SuccessReturn(T? data, string? message, Exception? exception)
-		: base(true, data, message, exception)
+		: base(true, data, message, exception, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
-	/// <summary>
-	/// [TR] Sadece mesaj ve exception içeren bir SuccessReturn oluşturur (data varsayılan değerde).
-	/// <para></para>
-	/// [EN] Creates a SuccessReturn containing only message and exception (data is default).
-	/// </summary>
 	public SuccessReturn(string? message, Exception? exception)
-		: base(true, default, message, exception)
+		: base(true, default, message, exception, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
-	/// <summary>
-	/// [TR] Hem data hem exception içeren bir SuccessReturn oluşturur (mesaj null).
-	/// <para></para>
-	/// [EN] Creates a SuccessReturn containing data and exception (message is null).
-	/// </summary>
 	public SuccessReturn(T? data, Exception? exception)
-		: base(true, data, null, exception)
+		: base(true, data, null, exception, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
-	/// <summary>
-	/// [TR] Hem data hem mesaj içeren bir SuccessReturn oluşturur (exception null).
-	/// <para></para>
-	/// [EN] Creates a SuccessReturn containing data and message (exception is null).
-	/// </summary>
 	public SuccessReturn(T? data, string? message)
-		: base(true, data, message, null)
+		: base(true, data, message, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
-	/// <summary>
-	/// [TR] Sadece data içeren bir SuccessReturn oluşturur (mesaj ve exception null).
-	/// <para></para>
-	/// [EN] Creates a SuccessReturn containing only data (message and exception are null).
-	/// </summary>
 	public SuccessReturn(T? data)
-		: base(true, data, null, null)
+		: base(true, data, null, null, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
-	/// <summary>
-	/// [TR] Sadece exception içeren bir SuccessReturn oluşturur (data ve mesaj null).
-	/// <para></para>
-	/// [EN] Creates a SuccessReturn containing only an exception (data and message are null).
-	/// </summary>
 	public SuccessReturn(Exception? exception)
-		: base(true, default, null, exception)
+		: base(true, default, null, exception, null)
 	{ ReturnHooks.NotifyCreated(this); }
 
-	/// <summary>
-	/// [TR] Mesaj ve exception bilgisi olmadan, yalnızca status = true olarak bir SuccessReturn oluşturur.
-	/// <para></para>
-	/// [EN] Creates a SuccessReturn with status = true, without message or exception details.
-	/// </summary>
 	public SuccessReturn()
-		: base(true, default, null, null)
+		: base(true, default, null, null, null)
+	{ ReturnHooks.NotifyCreated(this); }
+
+	public SuccessReturn(T? data, ReturnErrorCode errorCode, string? message = null, Exception? exception = null)
+		: base(true, data, message, exception, (int)errorCode)
 	{ ReturnHooks.NotifyCreated(this); }
 
 	/// <summary>

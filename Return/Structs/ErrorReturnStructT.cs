@@ -19,7 +19,8 @@ public readonly record struct ErrorReturnStruct<T>(
 	T? Data = default,
 	string? Message = null,
 	Exception? Exception = null,
-	bool Status = false) : IReturn<T>
+	bool Status = false,
+	int? ErrorCode = null) : IReturn<T>
 {
 	/// <summary>
 	/// [TR] Sonucun önem seviyesi. Her zaman Error.

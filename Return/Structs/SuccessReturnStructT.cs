@@ -19,7 +19,8 @@ public readonly record struct SuccessReturnStruct<T>(
 	T? Data = default,
 	string? Message = null,
 	Exception? Exception = null,
-	bool Status = true) : IReturn<T>
+	bool Status = true,
+	int? ErrorCode = null) : IReturn<T>
 {
 	/// <summary>
 	/// [TR] Sonucun önem seviyesi. Her zaman Success.

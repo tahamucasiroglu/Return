@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="1001" xml:space="preserve"><value>Kaynak bulunamadı</value></data>
+  <data name="1002" xml:space="preserve"><value>Kaynak zaten mevcut</value></data>
+  <data name="1003" xml:space="preserve"><value>Veri null</value></data>
+  <data name="2001" xml:space="preserve"><value>Doğrulama hatası</value></data>
+  <data name="2002" xml:space="preserve"><value>Geçersiz format</value></data>
+  <data name="2003" xml:space="preserve"><value>Değer geçerli aralıkta değil</value></data>
+  <data name="2004" xml:space="preserve"><value>Zorunlu alan eksik</value></data>
+  <data name="3001" xml:space="preserve"><value>Yetkisiz erişim</value></data>
+  <data name="3002" xml:space="preserve"><value>Erişim yasak</value></data>
+  <data name="3003" xml:space="preserve"><value>Kimlik doğrulama jetonu süresi doldu</value></data>
+  <data name="4001" xml:space="preserve"><value>Veritabanı hatası oluştu</value></data>
+  <data name="4002" xml:space="preserve"><value>Bağlantı başarısız</value></data>
+  <data name="4003" xml:space="preserve"><value>İşlem zaman aşımına uğradı</value></data>
+  <data name="4004" xml:space="preserve"><value>Servis kullanılamıyor</value></data>
+  <data name="5001" xml:space="preserve"><value>İş kuralı ihlali</value></data>
+  <data name="5002" xml:space="preserve"><value>İşlem iptal edildi</value></data>
+  <data name="5003" xml:space="preserve"><value>Çakışma tespit edildi</value></data>
+  <data name="9001" xml:space="preserve"><value>Bilinmeyen bir hata oluştu</value></data>
+</root>

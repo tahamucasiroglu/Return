@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="1001" xml:space="preserve"><value>Resource not found</value></data>
+  <data name="1002" xml:space="preserve"><value>Resource already exists</value></data>
+  <data name="1003" xml:space="preserve"><value>Data is null</value></data>
+  <data name="2001" xml:space="preserve"><value>Validation error</value></data>
+  <data name="2002" xml:space="preserve"><value>Invalid format</value></data>
+  <data name="2003" xml:space="preserve"><value>Value is out of valid range</value></data>
+  <data name="2004" xml:space="preserve"><value>Required field is missing</value></data>
+  <data name="3001" xml:space="preserve"><value>Unauthorized access</value></data>
+  <data name="3002" xml:space="preserve"><value>Access forbidden</value></data>
+  <data name="3003" xml:space="preserve"><value>Authentication token has expired</value></data>
+  <data name="4001" xml:space="preserve"><value>Database error occurred</value></data>
+  <data name="4002" xml:space="preserve"><value>Connection failed</value></data>
+  <data name="4003" xml:space="preserve"><value>Operation timed out</value></data>
+  <data name="4004" xml:space="preserve"><value>Service is unavailable</value></data>
+  <data name="5001" xml:space="preserve"><value>Business rule violation</value></data>
+  <data name="5002" xml:space="preserve"><value>Operation was cancelled</value></data>
+  <data name="5003" xml:space="preserve"><value>Conflict detected</value></data>
+  <data name="9001" xml:space="preserve"><value>An unknown error occurred</value></data>
+</root>

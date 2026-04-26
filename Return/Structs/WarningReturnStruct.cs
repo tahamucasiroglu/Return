@@ -4,11 +4,9 @@ using Return.Abstract;
 namespace Return.Structs;
 
 /// <summary>
-/// [TR] Başarılı ancak uyarı içeren durumları temsil eden readonly record struct. Heap allocation yok.
-/// Status her zaman true. İşlem başarılıdır ama dikkat gerektiren bir durum vardır.
+/// [TR] Başarılı ancak uyarı içeren durumlar. Heap allocation yok. Status her zaman true.
 /// <para></para>
-/// [EN] Readonly record struct representing success states with a warning. Zero heap allocation.
-/// Status is always true. The operation succeeded but there is a condition that requires attention.
+/// [EN] Readonly record struct representing success with warning. Zero heap allocation. Status is always true.
 /// </summary>
 public readonly record struct WarningReturnStruct : IReturn
 {
@@ -41,11 +39,24 @@ public readonly record struct WarningReturnStruct : IReturn
 	public Exception? Exception { get; init; }
 
 	/// <summary>
-	/// [TR] Varsayılan değerlerle (Status = true) bir WarningReturnStruct oluşturur.
+	/// [TR] Hata kodu. Null ise kod belirtilmemiştir.
 	/// <para></para>
-	/// [EN] Creates a WarningReturnStruct with default values (Status = true).
+	/// [EN] Error code. Null means no code specified.
 	/// </summary>
-	public WarningReturnStruct() { Message = null; Exception = null; }
+	public int? ErrorCode { get; init; }
+
+	/// <summary>
+	/// [TR] Varsayılan değerlerle bir WarningReturnStruct oluşturur.
+	/// <para></para>
+	/// [EN] Creates a WarningReturnStruct with default values.
+	/// </summary>
+	public WarningReturnStruct()
+	{
+		Status = true;
+		Message = null;
+		Exception = null;
+		ErrorCode = null;
+	}
 
 	/// <summary>
 	/// [TR] Mesaj ve exception ile bir WarningReturnStruct oluşturur.
@@ -54,8 +65,9 @@ public readonly record struct WarningReturnStruct : IReturn
 	/// </summary>
 	public WarningReturnStruct(string? message, Exception? exception)
 	{
+		Status = true;
 		Message = message;
 		Exception = exception;
-		Status = true;
+		ErrorCode = null;
 	}
 }

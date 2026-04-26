@@ -86,7 +86,7 @@ public class ReturnTests
 	[Fact]
 	public void ErrorReturnT_WithMessage_SetsMessage()
 	{
-		var result = new ErrorReturn<string>(default, "hata", null);
+		var result = new ErrorReturn<string>(default(string), "hata", null);
 		Assert.False(result.Status);
 		Assert.Equal("hata", result.Message);
 		Assert.Equal(Severity.Error, result.Severity);
@@ -166,7 +166,7 @@ public class ReturnTests
 	[Fact]
 	public void CriticalReturnT_WithMessage_SetsMessage()
 	{
-		var result = new CriticalReturn<string>(default, "sistem çöktü", null);
+		var result = new CriticalReturn<string>(default(string), "sistem çöktü", null);
 		Assert.False(result.Status);
 		Assert.Equal(Severity.Critical, result.Severity);
 		Assert.Equal("sistem çöktü", result.Message);
@@ -487,7 +487,7 @@ public class ReturnTests
 	[Fact]
 	public void Match_Typed_OnError_CallsErrorFunc()
 	{
-		var result = new ErrorReturn<string>(default, "fail", null);
+		var result = new ErrorReturn<string>(default(string), "fail", null);
 		var output = result.Match(
 			data => $"ok: {data}",
 			err => $"err: {err.Message}"
@@ -543,7 +543,7 @@ public class ReturnTests
 	[Fact]
 	public void OnError_T_Called_OnError()
 	{
-		var result = new ErrorReturn<string>(default, "err", null);
+		var result = new ErrorReturn<string>(default(string), "err", null);
 		string? captured = null;
 		result.OnError(r => captured = r.Message);
 		Assert.Equal("err", captured);

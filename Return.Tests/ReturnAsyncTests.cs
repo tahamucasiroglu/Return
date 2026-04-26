@@ -54,7 +54,7 @@ public class ReturnAsyncTests
 	[Fact]
 	public async Task MatchAsync_Typed_OnError_CallsErrorFunc()
 	{
-		var task = Task.FromResult<IReturn<string>>(new ErrorReturn<string>(default, "fail", null));
+		var task = Task.FromResult<IReturn<string>>(new ErrorReturn<string>(default(string), "fail", null));
 		var result = await task.MatchAsync(
 			data => Task.FromResult($"data: {data}"),
 			r => Task.FromResult($"error: {r.Message}")
@@ -96,7 +96,7 @@ public class ReturnAsyncTests
 	[Fact]
 	public async Task OnSuccessAsync_T_NotCalled_OnError()
 	{
-		var task = Task.FromResult<IReturn<int>>(new ErrorReturn<int>(default, "err", null));
+		var task = Task.FromResult<IReturn<int>>(new ErrorReturn<int>(default(int), "err", null));
 		int? captured = null;
 		await task.OnSuccessAsync(data => { captured = data; return Task.CompletedTask; });
 		Assert.Null(captured);
@@ -127,7 +127,7 @@ public class ReturnAsyncTests
 	[Fact]
 	public async Task OnErrorAsync_T_Called_OnError()
 	{
-		var task = Task.FromResult<IReturn<string>>(new ErrorReturn<string>(default, "err", null));
+		var task = Task.FromResult<IReturn<string>>(new ErrorReturn<string>(default(string), "err", null));
 		string? captured = null;
 		await task.OnErrorAsync(r => { captured = r.Message; return Task.CompletedTask; });
 		Assert.Equal("err", captured);
@@ -179,7 +179,7 @@ public class ReturnAsyncTests
 	[Fact]
 	public async Task OnError_Task_T_SyncCallback_Called()
 	{
-		var task = Task.FromResult<IReturn<string>>(new ErrorReturn<string>(default, "x", null));
+		var task = Task.FromResult<IReturn<string>>(new ErrorReturn<string>(default(string), "x", null));
 		string? captured = null;
 		var result = await task.OnError(r => captured = r.Message);
 		Assert.Equal("x", captured);

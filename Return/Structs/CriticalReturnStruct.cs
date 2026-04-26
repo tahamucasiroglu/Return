@@ -13,7 +13,8 @@ namespace Return.Structs;
 public readonly record struct CriticalReturnStruct(
 	string? Message = null,
 	Exception? Exception = null,
-	bool Status = false) : IReturn
+	bool Status = false,
+	int? ErrorCode = null) : IReturn
 {
 	/// <summary>
 	/// [TR] Sonucun önem seviyesi. Her zaman Critical.

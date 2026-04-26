@@ -4,11 +4,11 @@ using Return.Abstract;
 namespace Return.Base;
 
 /// <summary>
-/// [TR] IReturn temel uygulaması. Status/Message/Exception/Severity içerir.
+/// [TR] IReturn temel uygulaması. Status/Message/Exception/ErrorCode/Severity içerir.
 /// <para></para>
-/// [EN] Base implementation of IReturn. Contains Status, Message, Exception, and Severity.
+/// [EN] Base implementation of IReturn. Contains Status, Message, Exception, ErrorCode, and Severity.
 /// </summary>
-public record Return(bool Status, string? Message, Exception? Exception) : IReturn
+public record Return(bool Status, string? Message, Exception? Exception, int? ErrorCode) : IReturn
 {
 	/// <summary>
 	/// [TR] Sonucun önem seviyesi. Varsayılan olarak Status değerine göre belirlenir.
