@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Return.Abstract;
 using Return.Concrete;
-using Return.Factory;
 
 namespace Return.Validation;
 
@@ -26,7 +25,7 @@ public static class ValidationExtensions
 	{
 		if (!result.Status)
 			return result;
-		return Result.Validate(result.Data!, validator);
+		return Validation.Validate(result.Data!, validator);
 	}
 
 	/// <summary>
@@ -40,7 +39,7 @@ public static class ValidationExtensions
 	{
 		if (!result.Status)
 			return result;
-		return Result.Validate(result.Data!, configure);
+		return Validation.Validate(result.Data!, configure);
 	}
 
 	/// <summary>
@@ -57,7 +56,7 @@ public static class ValidationExtensions
 			return new ErrorReturn<ListValidationResult<T>>(
 				new ListValidationResult<T>(), result.Message, result.Exception);
 		}
-		return Result.ValidateList(result.Data, configure);
+		return Validation.ValidateList(result.Data, configure);
 	}
 
 	/// <summary>
@@ -72,6 +71,6 @@ public static class ValidationExtensions
 			return new ErrorReturn<ListValidationResult<T>>(
 				new ListValidationResult<T>(), result.Message, result.Exception);
 		}
-		return Result.ValidateList(result.Data, validator);
+		return Validation.ValidateList(result.Data, validator);
 	}
 }

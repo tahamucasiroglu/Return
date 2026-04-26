@@ -7,7 +7,7 @@ using Return.Concrete;
 using Return.Factory;
 using Return.Validation;
 
-namespace Return.Tests;
+namespace Return.Validation.Tests;
 
 public class ResultValidateTests
 {
@@ -20,7 +20,7 @@ public class ResultValidateTests
 	{
 		var user = new TestUser { Name = "Taha", Age = 25 };
 
-		var result = Result.Validate(user, builder => builder
+		var result = Validation.Validate(user, builder => builder
 			.RuleFor(x => !string.IsNullOrEmpty(x.Name), "Name is required")
 			.RuleFor(x => x.Age >= 18, "Must be 18+"));
 
@@ -33,7 +33,7 @@ public class ResultValidateTests
 	{
 		var user = new TestUser { Name = "", Age = 25 };
 
-		var result = Result.Validate(user, builder => builder
+		var result = Validation.Validate(user, builder => builder
 			.RuleFor(x => !string.IsNullOrEmpty(x.Name), "Name is required")
 			.RuleFor(x => x.Age >= 18, "Must be 18+"));
 
@@ -46,7 +46,7 @@ public class ResultValidateTests
 	{
 		var user = new TestUser { Name = "", Age = 10 };
 
-		var result = Result.Validate(user, builder => builder
+		var result = Validation.Validate(user, builder => builder
 			.RuleFor(x => !string.IsNullOrEmpty(x.Name), "Name is required")
 			.RuleFor(x => x.Age >= 18, "Must be 18+"));
 
@@ -59,7 +59,7 @@ public class ResultValidateTests
 	{
 		var user = new TestUser { Name = "Test", Age = 20 };
 
-		var result = Result.Validate(user, builder => { });
+		var result = Validation.Validate(user, builder => { });
 
 		Assert.True(result.Status);
 		Assert.Equal(user, result.Data);
@@ -69,7 +69,7 @@ public class ResultValidateTests
 	public void Validate_NullConfigure_Throws()
 	{
 		var user = new TestUser();
-		Assert.Throws<ArgumentNullException>(() => Result.Validate(user, (Action<ValidationBuilder<TestUser>>)null!));
+		Assert.Throws<ArgumentNullException>(() => Validation.Validate(user, (Action<ValidationBuilder<TestUser>>)null!));
 	}
 
 	// ============================================================
@@ -81,7 +81,7 @@ public class ResultValidateTests
 	{
 		var model = new AnnotatedModel { Name = "Taha", Age = 25 };
 
-		var result = Result.Validate(model);
+		var result = Validation.Validate(model);
 
 		Assert.True(result.Status);
 		Assert.Equal(model, result.Data);
@@ -92,7 +92,7 @@ public class ResultValidateTests
 	{
 		var model = new AnnotatedModel { Name = "", Age = 5 };
 
-		var result = Result.Validate(model);
+		var result = Validation.Validate(model);
 
 		Assert.False(result.Status);
 		Assert.Contains("Name", result.Message!);
@@ -101,7 +101,7 @@ public class ResultValidateTests
 	[Fact]
 	public void Validate_DataAnnotations_Null_ReturnsError()
 	{
-		var result = Result.Validate<AnnotatedModel>(null!);
+		var result = Validation.Validate<AnnotatedModel>(null!);
 
 		Assert.False(result.Status);
 		Assert.Equal("Data cannot be null", result.Message);
@@ -117,7 +117,7 @@ public class ResultValidateTests
 		var user = new TestUser { Name = "admin@company.com", Age = 25 };
 		var validator = new EmailValidator();
 
-		var result = Result.Validate(user, validator);
+		var result = Validation.Validate(user, validator);
 
 		Assert.True(result.Status);
 	}
@@ -128,7 +128,7 @@ public class ResultValidateTests
 		var user = new TestUser { Name = "admin@gmail.com", Age = 25 };
 		var validator = new EmailValidator();
 
-		var result = Result.Validate(user, validator);
+		var result = Validation.Validate(user, validator);
 
 		Assert.False(result.Status);
 		Assert.Equal("Only company emails allowed", result.Message);
@@ -138,7 +138,7 @@ public class ResultValidateTests
 	public void Validate_NullValidator_Throws()
 	{
 		var user = new TestUser();
-		Assert.Throws<ArgumentNullException>(() => Result.Validate(user, (IValidator<TestUser>)null!));
+		Assert.Throws<ArgumentNullException>(() => Validation.Validate(user, (IValidator<TestUser>)null!));
 	}
 
 	// ============================================================
@@ -154,7 +154,7 @@ public class ResultValidateTests
 			new() { Name = "Veli", Age = 30 }
 		};
 
-		var result = Result.ValidateList(users, builder => builder
+		var result = Validation.ValidateList(users, builder => builder
 			.RuleFor(x => !string.IsNullOrEmpty(x.Name), "Name is required")
 			.RuleFor(x => x.Age >= 18, "Must be 18+"));
 
@@ -175,7 +175,7 @@ public class ResultValidateTests
 			new() { Name = "", Age = 5 }
 		};
 
-		var result = Result.ValidateList(users, builder => builder
+		var result = Validation.ValidateList(users, builder => builder
 			.RuleFor(x => !string.IsNullOrEmpty(x.Name), "Name is required")
 			.RuleFor(x => x.Age >= 18, "Must be 18+"));
 
@@ -195,7 +195,7 @@ public class ResultValidateTests
 	[Fact]
 	public void ValidateList_NullList_ReturnsSuccess()
 	{
-		var result = Result.ValidateList<TestUser>(null, builder =>
+		var result = Validation.ValidateList<TestUser>(null, builder =>
 			builder.RuleFor(x => !string.IsNullOrEmpty(x.Name), "Name required"));
 
 		Assert.True(result.Status);
@@ -205,7 +205,7 @@ public class ResultValidateTests
 	[Fact]
 	public void ValidateList_EmptyList_ReturnsSuccess()
 	{
-		var result = Result.ValidateList(Array.Empty<TestUser>(), builder =>
+		var result = Validation.ValidateList(Array.Empty<TestUser>(), builder =>
 			builder.RuleFor(x => !string.IsNullOrEmpty(x.Name), "Name required"));
 
 		Assert.True(result.Status);
@@ -227,7 +227,7 @@ public class ResultValidateTests
 			new() { Name = "Also Valid", Age = 40 }
 		};
 
-		var result = Result.ValidateList(models);
+		var result = Validation.ValidateList(models);
 
 		Assert.False(result.Status);
 		Assert.Equal(2, result.Data!.ValidCount);
@@ -248,7 +248,7 @@ public class ResultValidateTests
 			new() { Name = "c@company.com", Age = 20 }
 		};
 
-		var result = Result.ValidateList(users, new EmailValidator());
+		var result = Validation.ValidateList(users, new EmailValidator());
 
 		Assert.False(result.Status);
 		Assert.Equal(2, result.Data!.ValidCount);
@@ -263,7 +263,7 @@ public class ResultValidateTests
 	[Fact]
 	public void ValidateEnum_Defined_ReturnsSuccess()
 	{
-		var result = Result.ValidateEnum(TestColor.Red);
+		var result = Validation.ValidateEnum(TestColor.Red);
 
 		Assert.True(result.Status);
 		Assert.Equal(TestColor.Red, result.Data);
@@ -272,7 +272,7 @@ public class ResultValidateTests
 	[Fact]
 	public void ValidateEnum_Undefined_ReturnsError()
 	{
-		var result = Result.ValidateEnum((TestColor)999);
+		var result = Validation.ValidateEnum((TestColor)999);
 
 		Assert.False(result.Status);
 		Assert.Contains("999", result.Message!);
@@ -284,7 +284,7 @@ public class ResultValidateTests
 	{
 		var colors = new[] { TestColor.Red, TestColor.Green, TestColor.Blue };
 
-		var result = Result.ValidateEnumList(colors);
+		var result = Validation.ValidateEnumList(colors);
 
 		Assert.True(result.Status);
 		Assert.Equal(3, result.Data!.ValidCount);
@@ -296,7 +296,7 @@ public class ResultValidateTests
 	{
 		var colors = new[] { TestColor.Red, (TestColor)999, TestColor.Blue };
 
-		var result = Result.ValidateEnumList(colors);
+		var result = Validation.ValidateEnumList(colors);
 
 		Assert.False(result.Status);
 		Assert.Equal(2, result.Data!.ValidCount);
@@ -307,7 +307,7 @@ public class ResultValidateTests
 	[Fact]
 	public void ValidateEnumList_NullList_ReturnsSuccess()
 	{
-		var result = Result.ValidateEnumList<TestColor>(null);
+		var result = Validation.ValidateEnumList<TestColor>(null);
 
 		Assert.True(result.Status);
 	}

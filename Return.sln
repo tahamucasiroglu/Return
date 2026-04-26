@@ -14,6 +14,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Return.Pure", "Return.Pure\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Return.Pure.Tests", "Return.Pure.Tests\Return.Pure.Tests.csproj", "{B2C3D4E5-6789-ABCD-EF01-2345678901BC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Return.Validation", "Return.Validation\Return.Validation.csproj", "{C3D4E5F6-7890-ABCD-EF01-2345678901CD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Return.Validation.Tests", "Return.Validation.Tests\Return.Validation.Tests.csproj", "{D4E5F6A7-8901-BCDE-F012-345678901DE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

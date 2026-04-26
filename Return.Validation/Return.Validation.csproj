@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Nullable>enable</Nullable>
+		<AssemblyName>Return.Validation</AssemblyName>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+		<!-- Multi-target: .NET 6, 7, 8, 9, 10 -->
+		<TargetFrameworks>net6.0;net7.0;net8.0;net9.0;net10.0</TargetFrameworks>
+
+		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+
+		<PackageId>TahaMucasiroglu.Return.Validation</PackageId>
+		<Version>1.0.0</Version>
+
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<DocumentationFile>bin\$(Configuration)\$(TargetFramework)\$(AssemblyName).xml</DocumentationFile>
+
+		<Authors>Taha Mucasiroglu</Authors>
+		<PackageTags>IReturn;Return;Validation;FluentValidation;DataAnnotations;TahaMucasiroglu;</PackageTags>
+		<Description>
+			<![CDATA[
+[TR] Return kutuphanesi icin dogrulama destegi.
+Fluent kural tanimlama, Data Annotations, liste dogrulama, enum kontrolu.
+Gecerli ve gecersiz ogeleri ayirma, zincirleme dogrulama destegi.
+
+[EN] Validation support for the Return library.
+Fluent rule definition, Data Annotations, list validation, enum checking.
+Valid/invalid item separation, chaining validation support.
+]]>
+		</Description>
+
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
+
+		<Title>Return Validation Library</Title>
+		<RepositoryUrl>https://github.com/tahamucasiroglu/return</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+	</PropertyGroup>
+	<ItemGroup>
+		<None Include="..\README.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\Return\Return.csproj" />
+	</ItemGroup>
+</Project>

@@ -11,15 +11,14 @@
 		<!-- Paket oluşturmayı otomatikleştirir -->
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 
-		<!-- NuGet paketi kimliği (ID). İleride istediğiniz gibi değiştirebilirsiniz. -->
+		<!-- NuGet paketi kimliği (ID) -->
 		<PackageId>TahaMucasiroglu.Return</PackageId>
 
 		<!-- İlk sürüm versiyonu -->
 		<Version>1.0.11</Version>
 
-		<!-- Bu satırı ekleyerek XML dokümantasyon dosyasının üretilmesini sağlıyoruz -->
+		<!-- XML dokümantasyon dosyası -->
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<!-- Belgelerin adı ve yolu net olsun -->
 		<DocumentationFile>bin\$(Configuration)\$(TargetFramework)\$(AssemblyName).xml</DocumentationFile>
 
 		<!-- Paket metadata -->
@@ -29,68 +28,35 @@
 		<Description>
 			<![CDATA[
 [TR]
-IReturn ve IReturn<T> temel hata/success kontrol altyapısı sağlayan bu paket,
-uygulama katmanlarınızda tek tip sonuç nesneleri kullanarak kod tekrarını azaltmanızı
-ve merkezi bir hata/yönetim stratejisi oluşturmanızı amaçlar. Geleneksel metot
-imzalarından dönen ham veriler veya null kontrolleri yerine, her bir işlem çağrısının
-sonucu olarak en azından bir IReturn nesnesi döndürülür. Bu sayede:
-
-- Kodunuzda "Status" kontrolü, hata mesajı ve istisna bilgisi tek bir objede toplanır.
-- IReturn<T> sayesinde, veri taşıyan operasyonda hem "Status" hem de "Data" değerlerini birlikte kontrol edebilirsiniz.
-- NullDataSuccess ve NullDataError gibi ön tanımlı tipler ile filtre sonuçlarında "hata yok ama veri null"
-  veya "hata ile veri null" senaryolarını kolayca yönetebilirsiniz.
-- Tüm başarı ve hata senaryoları, SuccessReturn ve ErrorReturn sınıfları kullanılarak standartlaştırılmıştır.
-- Genişleyebilir yapısı sayesinde ilerleyen sürümlerde logging, JSON yapılandırma ve
-  daha ileri seviye hata yönetimi kolayca eklenebilir.
-- SOLID ve Clean Code prensiplerine uygun, immutable record tipleriyle yazıldığı için
-  thread-safe ve bakımı kolay bir altyapı sunar.
-
-Bu paket .NET 6, 7, 8, 9 ve 10 sürümleriyle uyumludur. NuGet üzerinden kolayca referans alınarak
-kullanılabilir. Uygulamanızda ihtiyaç duyduğunuz tüm "başarı/başarısızlık" dönüşlerini tek bir
-standart içinde toplar, geliştirici deneyimini iyileştirirken hata ayıklamayı da basitleştirir.
+IReturn ve IReturn<T> temel hata/success kontrol altyapisi saglayan bu paket,
+uygulama katmanlarinizda tek tip sonuc nesneleri kullanarak kod tekrarini azaltmanizi
+ve merkezi bir hata/yonetim stratejisi olusturmanizi amacla.
 
 [EN]
 This package provides the fundamental error/success handling infrastructure via IReturn and IReturn<T>
-interfaces, aiming to reduce code repetition and establish a centralized result management strategy
-across your application layers. Instead of returning raw data or performing null checks directly,
-every method invocation returns at least an IReturn object. With this approach:
-
-- The "Status" check, error message, and exception details are encapsulated in a single object.
-- IReturn<T> allows you to handle both "Status" and "Data" values together in data-carrying operations.
-- Predefined types such as NullDataSuccess and NullDataError make it effortless to handle
-  "no error but data is null" or "error with null data" scenarios in filtering operations.
-- All success and error scenarios are standardized via the SuccessReturn and ErrorReturn classes.
-- Its extensible design enables easy addition of logging, JSON configuration, and
-  advanced error management in future versions.
-- Written using immutable record types following SOLID and Clean Code principles, it offers a
-  thread-safe and maintainable infrastructure.
-
-This package is compatible with .NET 6, 7, 8, 9, and 10. It can be referenced via NuGet to provide
-a unified standard for all "success/failure" returns in your application, enhancing developer experience
-and simplifying debugging.
+interfaces, aiming to reduce code repetition and establish a centralized result management strategy.
 ]]>
 		</Description>
 
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
-
 		<PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
-
 		<NuGetAuditMode>direct</NuGetAuditMode>
-
 		<Title>General Return Library</Title>
-
-		<RepositoryUrl>https://github.com/tahamucasiroglu/Return</RepositoryUrl>
-
+		<RepositoryUrl>https://github.com/tahamucasiroglu/return</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
-
 		<PackageReleaseNotes>similar fix</PackageReleaseNotes>
-
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
 		<Optimize>False</Optimize>
 	</PropertyGroup>
 	<ItemGroup>
 		<None Include="..\README.md" Pack="true" PackagePath="\" />
+		<Compile Remove="..\Return.Validation\**" />
+		<EmbeddedResource Remove="..\Return.Validation\**" />
+		<None Remove="..\Return.Validation\**" />
+		<Compile Remove="..\Return.Validation.Tests\**" />
+		<EmbeddedResource Remove="..\Return.Validation.Tests\**" />
+		<None Remove="..\Return.Validation.Tests\**" />
 	</ItemGroup>
 	<ItemGroup>
 		<None Include="..\LICENSE" Pack="True" PackagePath="\" />
