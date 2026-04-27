@@ -104,6 +104,35 @@ public static class ReturnContextExtensions
 		return dict;
 	}
 
+	/// <summary>
+	/// [TR] IReturn{T} icin Data alanini da iceren JSON-friendly response dondurur.
+	/// <para></para>
+	/// [EN] Returns a JSON-friendly response including the Data field for IReturn{T}.
+	/// </summary>
+	public static Dictionary<string, object?> ToResponse<T>(this IReturn<T> result)
+	{
+		var dict = new Dictionary<string, object?>
+		{
+			["status"] = result.Status,
+			["message"] = result.Message,
+			["errorCode"] = result.ErrorCode,
+			["severity"] = result.Severity.ToString(),
+			["data"] = result.Data
+		};
+
+		if (result.Context is not null)
+		{
+			if (result.Context.TraceId is not null)
+				dict["traceId"] = result.Context.TraceId;
+			if (result.Context.Timestamp is not null)
+				dict["timestamp"] = result.Context.Timestamp.Value.ToString("O");
+			if (result.Context.Metadata.Count > 0)
+				dict["context"] = new Dictionary<string, object>(result.Context.Metadata);
+		}
+
+		return dict;
+	}
+
 	private static IReturn ApplyContext(IReturn result, ReturnContext ctx)
 	{
 		return result switch

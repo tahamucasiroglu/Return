@@ -22,7 +22,7 @@ public sealed class DataAnnotationsValidator<T> : IValidator<T>
 	public IReturn<T> Validate(T data)
 	{
 		if (data is null)
-			return new ErrorReturn<T>(default, "Data cannot be null", null);
+			return new ErrorReturn<T>(default(T), "Data cannot be null", null);
 
 		var context = new ValidationContext(data);
 		var results = new List<ValidationResult>();
@@ -43,6 +43,6 @@ public sealed class DataAnnotationsValidator<T> : IValidator<T>
 		}
 
 		var combinedMessage = errors is not null ? string.Join(" | ", errors) : "Validation failed";
-		return new ErrorReturn<T>(default, combinedMessage, null);
+		return new ErrorReturn<T>(default(T), combinedMessage, null);
 	}
 }

@@ -6,6 +6,21 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" Version="0.13.12" />
+    <PackageReference Include="AutoMapper" Version="13.0.1" />
+    <PackageReference Include="Mapster" Version="7.4.0" />
+    <PackageReference Include="Serilog" Version="3.1.1" />
+    <PackageReference Include="Serilog.Extensions.Logging" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+    <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Return\Return.csproj" />
+    <ProjectReference Include="..\..\Return.Pure\Return.Pure.csproj" />
+    <ProjectReference Include="..\..\Return.Map\Return.Map.csproj" />
+    <ProjectReference Include="..\..\Return.Logging\Return.Logging.csproj" />
+    <ProjectReference Include="..\..\Return.Validation\Return.Validation.csproj" />
+    <ProjectReference Include="..\..\Test\Blog.Shared\Blog.Domain\Blog.Domain.csproj" />
   </ItemGroup>
 </Project>

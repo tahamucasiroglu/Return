@@ -1,266 +1,1697 @@
-* [Türkçe](#tr) 
-* [English](#en)
-
-
 # TahaMucasiroglu.Return
+
+[![NuGet Version](https://img.shields.io/nuget/v/TahaMucasiroglu.Return.svg)](https://www.nuget.org/packages/TahaMucasiroglu.Return)
+[![License](https://img.shields.io/github/license/TahaMucasiroglu/Return.svg)](LICENSE)
+
+---
+
+## Table of Contents
+
+- [TR (Turkce)](#tr)
+  - [Proje Tanitimi](#proje-tanitimi)
+  - [Paketler](#paketler)
+  - [Kurulum](#kurulum)
+  - [Hizli Baslangic](#hizli-baslangic)
+  - [Temel Tipler](#temel-tipler)
+  - [Result Factory](#result-factory)
+  - [Severity (Oncelik Seviyeleri)](#severity)
+  - [Try/Catch Wrapper](#trycatch-wrapper)
+  - [Fluent Builder API](#fluent-builder-api)
+  - [Custom Error Codes & Localization](#custom-error-codes--localization)
+  - [Extension Metotlari](#extension-metotlari)
+  - [ASP.NET Core Entegrasyonu](#aspnet-core-entegrasyonu)
+  - [Logging (Otomatik Loglama)](#logging-otomatik-loglama)
+  - [Mapping Destegi](#mapping-destegi)
+  - [Pure (Minimal Surum)](#pure-minimal-surum)
+  - [API Response (ToResponse)](#api-response)
+  - [Program.cs Ornekleri](#programcs-ornekleri)
+  - [Test Projesi](#test-projesi)
+  - [Roadmap](#roadmap)
+- [EN (English)](#en)
+  - [Project Overview](#project-overview)
+  - [Packages](#packages)
+  - [Installation](#installation)
+  - [Quick Start](#quick-start)
+  - [Core Types](#core-types)
+  - [Result Factory](#result-factory-en)
+  - [Severity Levels](#severity-levels)
+  - [Try/Catch Wrapper](#trycatch-wrapper-en)
+  - [Fluent Builder API](#fluent-builder-api-en)
+  - [Custom Error Codes & Localization](#custom-error-codes--localization-en)
+  - [Extension Methods](#extension-methods)
+  - [ASP.NET Core Integration](#aspnet-core-integration)
+  - [Logging (Auto-Logging)](#logging-auto-logging)
+  - [Mapping Support](#mapping-support)
+  - [Pure (Minimal Version)](#pure-minimal-version)
+  - [API Response (ToResponse)](#api-response-totresponse)
+  - [Program.cs Examples](#programcs-examples)
+  - [Test Project](#test-project)
+  - [Roadmap](#roadmap-en)
+
+---
+
+<br/>
+<br/>
 
 # TR
 
+## Proje Tanitimi
 
-[![NuGet Version](https://img.shields.io/nuget/v/TahaMucasiroglu.Return.svg)](https://www.nuget.org/packages/TahaMucasiroglu.Return)  
-[![License](https://img.shields.io/github/license/TahaMucasiroglu/Return.svg)](LICENSE)
+**TahaMucasiroglu.Return v2.0.0**, C# dünyasinda metot ve servis cagrilariinizin donus degerlerini standartlastirmak icin tasarlanmis, kapsamli ve genisletilebilir bir kutuphanedir.
+
+`IReturn` ve `IReturn<T>` arayuzleri ile **hata**, **uyari**, **basari** ve **kritik** durumlarini tek bir nesnede tutmanizi saglar.
+
+### Ana Hedefler
+
+- **Kod tekrarini azaltmak**: Her metodun farkli donus tipi yerine, `IReturn`/`IReturn<T>` ile tek tip sonuc nesnesi dondurmek
+- **Merkezi hata yonetimi**: Hata mesaji, exception, error code, severity ve veri (`Data`) tek bir objede toplanir
+- **Otomatik loglama**: Serilog veya MEL ile hic kod yazmadan tum islem sonuclarini loglamak
+- **Try/Catch Wrapper**:Elle try/catch yazmadan guvenli metot cagrilari yapmak
+- **Fluent Builder API**: Zincirleme metotlarla karmasik sonuc nesneleri olusturmak
+- **Custom Error Codes**: Lokalizasyon destekli ozel hata kodlari tanimlamak
+- **SOLID & Clean Code**: Immutable `record` yapilariyla thread-safe ve bakimi kolay altyapi
+
+### Ozellikler
+
+| Ozellik | Aciklama |
+|---------|----------|
+| `IReturn` / `IReturn<T>` | Standart donus arayuzleri |
+| `SuccessReturn` / `ErrorReturn` / `WarningReturn` / `CriticalReturn` | Hazir record tipleri |
+| `Result` Factory | `Ok()`, `Fail()`, `Warn()`, `Critical()` metodlari |
+| Try/Catch Wrapper | `Result.Try()` ile guvenli metot cagrilari |
+| Fluent Builder | `Result.Create().WithSuccess().WithData(obj).Build()` |
+| Custom Error Codes | `ReturnErrorCode` enum + localization |
+| Severity | `Success`, `Warning`, `Error`, `Critical` |
+| Context | `TraceId`, `Timestamp`, `Metadata` |
+| Logging | Serilog / MEL otomatik loglama |
+| Mapping | Return.Map ile dahili mapping destegi |
+| ASP.NET Core | Middleware + `ToResponse()` + `IActionResult` |
+| Pure | Minimal, zero-overhead surum |
+| Structs | GC-free `struct` alternatifleri |
 
 ---
 
-## 🌟 Proje Tanıtımı 
+## Paketler
 
-**TahaMucasiroglu.Return**, C# dünyasında metot ve servis çağrılarınızın dönüş değerlerini standartlaştırmak için tasarlanmış küçük ve hafif bir kütüphanedir.  
-IReturn ve `IReturn<T>` arayüzleri ile **hata** (error) ve **başarı** (success) durumlarını tek bir nesnede tutmanızı sağlar.  
-
-Ana hedefler:
-- Kod tekrarını azaltmak: Her metodun farklı dönüş tipi yerine, `IReturn`/`IReturn<T>` kullanımıyla tek tip sonuç nesnesi döndürmek.
-- Merkezi hata yönetimi: Hata mesajı, istisna bilgisi ve opsiyonel taşıdığı veri (`Data`) tek bir objede toplanır.
-- SOLID & Clean Code prensiplerine uygun, immutable `record` yapılarıyla thread-safe ve bakımı kolay altyapı sağlamak.
-- Genişleyebilir yapı: İlerleyen sürümlerde logging, JSON yapılandırma, ilave dönüş tipleri eklemek mümkün.
-
-**Özellikler / Features**  
-- `IReturn` arayüzü: Sadece durumu (`Status`), mesajı (`Message`) ve istisnayı (`Exception`) taşır.  
-- `IReturn<T>` arayüzü: Buna ek olarak `Data` özelliğiyle dönen veriyi de içerir.  
-- `Return`, `Return<T>`: Temel implemantasyonlar.  
-- `SuccessReturn`, `SuccessReturn<T>`: Başarılı dönüşler için hazır `record` tipler.  
-- `ErrorReturn`, `ErrorReturn<T>`: Hata durumlarını temsil eden hazır `record` tipler.  
-- `NullDataSuccess<T>`, `NullDataError<T>`: “Hata değil ama veri yok” ve “Hata & veri yok” senaryoları için ön tanımlı türler.  
-- Sadece **.NET 8 ve sonrası** ile uyumlu; ilerleyen sürümlerde multi-target (.NET 6/7/8) desteği eklenecek.
+| Paket | Surum | Aciklama |
+|-------|-------|----------|
+| `TahaMucasiroglu.Return` | 2.0.0 | Ana kutuphane |
+| `TahaMucasiroglu.Return.Pure` | 2.0.0 | Minimal surum (logging, context yok) |
+| `TahaMucasiroglu.Return.Map` | 2.0.0 | Expression tree tabanli mapping |
+| `TahaMucasiroglu.Return.Logging` | 2.0.0 | Serilog / MEL otomatik loglama |
+| `TahaMucasiroglu.Return.AspNetCore` | 2.0.0 | ASP.NET Core middleware + IActionResult |
 
 ---
 
-## 🍽 Kurulum
-
-### 1. NuGet’den Yükleme
-
-En basit yol, .NET CLI kullanarak:
+## Kurulum
 
 ```bash
+# Ana kutuphane
 dotnet add package TahaMucasiroglu.Return
+
+# Pure (minimal)
+dotnet add package TahaMucasiroglu.Return.Pure
+
+# Mapping destegi
+dotnet add package TahaMucasiroglu.Return.Map
+
+# Logging destegi
+dotnet add package TahaMucasiroglu.Return.Logging
+
+# ASP.NET Core entegrasyonu
+dotnet add package TahaMucasiroglu.Return.AspNetCore
 ```
 
-## 🚀 Kullanım Örneği
+---
 
-Kurulumdan sonra, paketi projenize ekleyip aşağıdaki gibi kısa kullanımlar yapabilirsiniz. Yorum satırlarında önce Türkçe, ardından İngilizce açıklama bulacaksınız.
+## Hizli Baslangic
 
 ```csharp
 using Return.Abstract;
-using Return.Concrete;
-using Return.Models;
+using Return.Factory;
 
-class Program
+// Basarili sonuc (data ile)
+IReturn<string> success = Result.Ok("Merhaba Dunya");
+Console.WriteLine(success.Status);   // true
+Console.WriteLine(success.Data);     // "Merhaba Dunya"
+
+// Basarisiz sonuc
+IReturn error = Result.Fail("Bir hata olustu");
+Console.WriteLine(error.Status);     // false
+Console.WriteLine(error.Message);    // "Bir hata olustu"
+
+// Data ile basarisiz sonuc
+IReturn<int> notFound = Result.Fail<int>("Kullanici bulunamadi");
+Console.WriteLine(notFound.Status);  // false
+Console.WriteLine(notFound.Data);    // 0 (default)
+```
+
+---
+
+## Temel Tipler
+
+### IReturn (Veri Tasimayan)
+
+```csharp
+public interface IReturn
 {
-    static void Main()
+    bool Status { get; }
+    Severity Severity { get; }
+    string? Message { get; }
+    Exception? Exception { get; }
+    int? ErrorCode { get; }
+    ReturnContext? Context { get; init; }
+}
+```
+
+### IReturn<T> (Veri Tasiyan)
+
+```csharp
+public interface IReturn<T> : IReturn
+{
+    T? Data { get; init; }
+    bool IsDataNull { get; }
+    bool IsDataNotNull { get; }
+    bool CheckStatusAndData { get; } // Status == true && Data != null
+}
+```
+
+### Concrete Tipler
+
+```csharp
+using Return.Concrete;
+
+// Basarili
+new SuccessReturn();
+new SuccessReturn("Islem basarili");
+new SuccessReturn<string>("Merhaba");
+
+// Hata
+new ErrorReturn("Kayit bulunamadi");
+new ErrorReturn<string>(default, "Kullanici yok");
+
+// Uyari
+new WarningReturn("Dusuk stok uyariisi");
+
+// Kritik
+new CriticalReturn("Veritabani baglantisi koptu");
+```
+
+---
+
+## Result Factory
+
+`Result` sinifi ile tipleri bilmeden hizlica sonuc olusturun:
+
+```csharp
+using Return.Factory;
+
+// Basarili
+Result.Ok();
+Result.Ok("Islem basarili");
+Result.Ok(myData);
+Result.Ok(myData, "Kayit olusturuldu");
+
+// Hata
+Result.Fail("Hata mesaji");
+Result.Fail(exception);
+Result.Fail("Hata", exception);
+
+// Hata (generic)
+Result.Fail<User>("Kullanici bulunamadi");
+
+// Uyari
+Result.Warn("Stok azaliyor");
+Result.Warn(data, "Veri eski olabilir");
+
+// Kritik
+Result.Critical("Servis disarida");
+Result.Critical("Baglanti hatasi", ex);
+```
+
+---
+
+## Severity
+
+```csharp
+public enum Severity
+{
+    Success,  // Basarili
+    Warning,  // Uyari
+    Error,    // Hata
+    Critical  // Kritik
+}
+```
+
+Her `IReturn` nesnesi bir `Severity` degeri tasir:
+
+```csharp
+var result = Result.Warn("Disk dolmak uzere");
+Console.WriteLine(result.Severity); // Warning
+```
+
+---
+
+## Try/Catch Wrapper
+
+Elle try/catch yazmadan guvenli metot cagrilari:
+
+```csharp
+using Return.Factory;
+
+// Sync
+IReturn result = Result.Try(() => RiskyOperation());
+IReturn<User> result = Result.Try(() => GetUser(id));
+
+// Async
+IReturn result = await Result.TryAsync(() => RiskyAsyncOperation());
+IReturn<User> result = await Result.TryAsync(() => GetUserAsync(id));
+```
+
+**Ornek Kullanim (Servis Katmani):**
+
+```csharp
+public IReturn<Order> CreateOrder(CreateOrderRequest request)
+{
+    return Result.Try(() =>
     {
-        // [TR] Basit başarılı dönüş: data ve mesaj
-        // [EN] Simple success return: with data and message
-        IReturn<string> ok = new SuccessReturn<string>("Merhaba Dünya");
-        //                                 "Hello World"
-        Console.WriteLine($"[TR] Başarı? {ok.Status}, Veri: {ok.Data}");  
-        // [EN] Success? True, Data: Hello World
+        var order = new Order(request.ProductId, request.Quantity);
+        _repo.Add(order);
+        return Result.Ok(order, "Siparis olusturuldu");
+    });
+}
+```
 
-        Console.WriteLine();
+---
 
-        // [TR] Hata dönüşü: sadece mesaj
-        // [EN] Error return: message only
-        IReturn err = new ErrorReturn("Bir hata oluştu!");
-        //                     "An error occurred!"
-        Console.WriteLine($"[TR] Başarı? {err.Status}, Mesaj: {err.Message}");
-        // [EN] Success? False, Message: An error occurred!
+## Fluent Builder API
 
-        Console.WriteLine();
+Zincirleme metotlarla karmasik sonuc nesneleri olusturun:
 
-        // [TR] Veri null hatası: hata var, veri yok
-        // [EN] Null-data error: error and no data
-        IReturn<string> nullErr = new NullDataError<string>("Veri bulunamadı");
-        //                                        "No data found"
-        Console.WriteLine($"[TR] Başarı? {nullErr.Status}, Mesaj: {nullErr.Message}");
-        // [EN] Success? False, Message: No data found
+```csharp
+using Return.Factory;
 
-        Console.WriteLine();
+var result = Result.Create()
+    .WithSuccess()
+    .WithData(user)
+    .WithMessage("Kullanici getirildi")
+    .WithTraceId()
+    .WithTimestamp()
+    .Build();
+// => IReturn<User>
 
-        // [TR] Veri null ama başarılı: hata yok, veri yok
-        // [EN] Null-data success: no error but no data
-        IReturn<string> nullOk = new NullDataSuccess<string>("Veri yok");
-        //                                         "No data"
-        Console.WriteLine($"[TR] Başarı? {nullOk.Status}, Mesaj: {nullOk.Message}");
-        // [EN] Success? True, Message: No data
+var error = Result.Create()
+    .WithError()
+    .WithMessage("Yetkisiz erisim")
+    .WithErrorCode(ReturnErrorCode.Unauthorized)
+    .WithContext("ip", "192.168.1.1")
+    .Build();
+// => IReturn
+
+var warning = Result.Create()
+    .WithWarning()
+    .WithData(stocks)
+    .WithMessage("Stok kritik seviyede")
+    .Build();
+// => IReturn<List<Stock>>
+```
+
+---
+
+## Custom Error Codes & Localization
+
+Hata kodlarini standartlastirin ve dil destegi ekleyin.
+
+### Dil Ayari (Program.cs)
+
+> `ReturnLanguage` enum ile tum hata mesajlarinin dilini belirleyin.
+
+```csharp
+using Return.Localization;
+
+// Turkce
+ReturnLocalization.Language = ReturnLanguage.Turkish;
+
+// Ingilizce
+ReturnLocalization.Language = ReturnLanguage.English;
+
+// Sistem kulturunu kullan (varsayilan)
+ReturnLocalization.Language = ReturnLanguage.Auto;
+```
+
+**Program.cs ornegi:**
+
+```csharp
+using Return.Localization;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Tum hata mesajlari Turkce olsun
+ReturnLocalization.Language = ReturnLanguage.Turkish;
+
+builder.Services.AddControllers();
+// ...
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
+
+### Ozel Hata Kodlari
+
+```csharp
+using Return.Localization;
+
+// Toplu kayit (EN/TR)
+ReturnLocalization.Register(new Dictionary<int, (string en, string tr)>
+{
+    [6001] = ("Payment failed", "Odeme basarisiz"),
+    [6002] = ("Insufficient balance", "Yetersiz bakiye"),
+    [6003] = ("Order expired", "Siparis suresi doldu")
+});
+
+// Kullanim - dil ayarina gore otomatik cozumlenir
+var result = Result.Fail(6001);
+// ReturnLanguage.Turkish  => "Odeme basarisiz"
+// ReturnLanguage.English => "Payment failed"
+```
+
+### ReturnLanguage Enum
+
+| Deger | Aciklama |
+|-------|----------|
+| `ReturnLanguage.Auto` | Sistem kulturunu kullanir (varsayilan) |
+| `ReturnLanguage.English` | Tum mesajlar Ingilizce |
+| `ReturnLanguage.Turkish` | Tum mesajlar Turkce |
+
+> Ileride yeni diller eklendiginde enum'a `German`, `French` gibi degerler eklenir.
+
+### Hazir Error Code'lar
+
+| Kod Araligi | Kategori | Ornekler |
+|-------------|----------|----------|
+| 1001-1999 | Not Found | `NotFound`, `AlreadyExists`, `DataIsNull` |
+| 2001-2999 | Validation | `ValidationError`, `InvalidFormat`, `RequiredFieldMissing` |
+| 3001-3999 | Auth | `Unauthorized`, `Forbidden`, `TokenExpired` |
+| 4001-4999 | System | `DatabaseError`, `ConnectionFailed`, `Timeout` |
+| 5001-5999 | Business | `BusinessRuleViolation`, `OperationCancelled`, `Conflict` |
+| 9001 | General | `Unknown` |
+
+---
+
+## Extension Metotlari
+
+```csharp
+using Return.Extensions;
+
+var result = Result.Ok(user);
+
+// Kontrol
+result.IsSuccess();  // true
+result.IsError();    // false
+
+// Veri alma
+var data = result.GetDataOrDefault(new User());
+
+// Pattern matching
+result.Match(
+    onSuccess: r => Console.WriteLine("Basarili"),
+    onError: r => Console.WriteLine("Hata")
+);
+
+// Callback
+result.OnSuccess(r => ProcessUser(r.Data));
+result.OnError(r => LogError(r.Message));
+
+// Transformasyon
+var name = result.Map(u => u.Name);        // IReturn<string>
+var orders = result.Bind(u => GetOrders(u.Id)); // IReturn<List<Order>>
+
+// Side effect
+result.Tap(r => Console.WriteLine(r.Data.Name));
+
+// Kosul
+result.Ensure(r => r.Data.IsActive, "Kullanici pasif");
+```
+
+### Async Extension'lar
+
+```csharp
+using Return.Extensions;
+
+var tasks = new[]
+{
+    GetUserAsync(1),
+    GetUserAsync(2),
+    GetUserAsync(3)
+};
+
+// Tumunu bekle
+var all = await tasks.WhenAllReturn();
+
+// Ilk biteni bekle
+var first = await tasks.WhenAnyReturn();
+
+// Birlestir
+var combined = await tasks.CombineAllAsync();
+```
+
+---
+
+## ASP.NET Core Entegrasyonu
+
+### Middleware
+
+```csharp
+// Program.cs
+using Return.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Exception handler - tum exception'lari IReturn formatinda doner
+builder.Services.AddControllers();
+
+var app = builder.Build();
+app.UseReturnExceptionHandler(); // Global exception handling
+app.UseReturnResponse();         // IReturn response serialization
+app.MapControllers();
+app.Run();
+```
+
+### ToResponse() - JSON Response
+
+```csharp
+using Return.Extensions;
+
+[HttpGet("{id}")]
+public IActionResult GetById(int id)
+{
+    var result = _service.GetById(id);
+    return result.Status ? Ok(result.ToResponse()) : NotFound(result.ToResponse());
+}
+```
+
+**ToResponse() ciktisi:**
+```json
+{
+  "status": true,
+  "message": "Blog created",
+  "errorCode": null,
+  "severity": "Success",
+  "data": { "id": 1, "title": "Merhaba", "author": "Taha" }
+}
+```
+
+### IActionResult Wrapper
+
+```csharp
+using Return.AspNetCore.Results;
+
+[HttpGet("{id}")]
+public IActionResult GetById(int id)
+{
+    var result = _service.GetById(id);
+    return new ReturnResult<User>(result);
+    // Success -> 200, Error -> 500, Critical -> 503
+}
+```
+
+---
+
+## Logging (Otomatik Loglama)
+
+Return.Logging ile tum IReturn islemleri otomatik loglanir. Service katmaninda **hic log kodu yazmaniza gerek yok**.
+
+### Serilog ile Program.cs
+
+> Ornek: `Test/AutoMapper_Serilog_Return/Api/Program.cs`
+
+```csharp
+using Api.Services;
+using Blog.Domain.Interfaces;
+using Blog.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Return.Logging;
+using Serilog;
+using Api.Mapping;
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateLogger();
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog();
+
+builder.Services.AddControllers();
+builder.Services.AddDbContext<BlogDbContext>(opt =>
+    opt.UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=BlogDb;Trusted_Connection=True;"));
+builder.Services.AddScoped<IBlogRepository, BlogRepository>();
+builder.Services.AddAutoMapper(typeof(BlogProfile));
+builder.Services.AddScoped<IBlogService, BlogService>();
+
+// Return.Logging - tum IReturn islemlerini otomatik logla
+builder.Services.AddReturnLogging();
+
+var app = builder.Build();
+app.MapControllers();
+app.Run("http://localhost:5001");
+```
+
+### Service Katmani (Log Kodu YOK!)
+
+> Ornek: `Test/AutoMapper_Serilog_Return/Api/Services/BlogService.cs`
+
+```csharp
+using Return.Abstract;
+using Return.Factory;
+
+public class BlogService : IBlogService
+{
+    private readonly IBlogRepository _repo;
+
+    public IReturn<List<BlogDto>> GetAll()
+    {
+        var blogs = _repo.GetAll();
+        var dtos = _mapper.Map<List<BlogDto>>(blogs);
+        return Result.Ok(dtos);
+        // Return.Logging otomatik logluyor!
+    }
+
+    public IReturn<BlogDto> GetById(int id)
+    {
+        var blog = _repo.GetById(id);
+        if (blog is null) return Result.Fail<BlogDto>($"Blog {id} not found");
+        return Result.Ok(_mapper.Map<BlogDto>(blog));
     }
 }
 ```
 
+---
+
+## Mapping Destegi
+
+Return.Map, expression tree tabanli yuksek performansli mapping saglar.
+
+### Program.cs
+
+> Ornek: `Test/Default_None_Return/Api/Program.cs`
+
+```csharp
+using Return.Map.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddScoped<IBlogRepository, BlogRepository>();
+
+// Return.Map - dahili mapping destegi
+builder.Services.AddReturnMapper();
+
+builder.Services.AddScoped<IBlogService, BlogService>();
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
+
+### Service ile Kullanim
+
+> Ornek: `Test/Default_None_Return/Api/Services/BlogService.cs`
+
+```csharp
+public IReturn<List<BlogDto>> GetAll()
+{
+    var blogs = _repo.GetAll();
+    var dtos = blogs.Select(b => new BlogDto
+    {
+        Id = b.Id, Title = b.Title,
+        Content = b.Content, Author = b.Author,
+        CreatedAt = b.CreatedAt
+    }).ToList();
+    return Result.Ok(dtos);
+}
+```
 
 ---
 
-## 🔮 Gelecek Planı 
+## Pure (Minimal Surum)
 
-Aşağıda, sonraki sürümlerde eklemeyi planladığımız başlıca özellikler listelenmiştir. Her madde hem Türkçe hem İngilizce açıklama içerir.
+Return.Pure, logging, context, severity, error code gibi ozellikleri icermez. Manuel kontrol isteyen projeler icin idealdir.
 
-- **Logger Desteği / Logger Support**  
-  - Uygulama içinde Microsoft.Extensions.Logging veya Serilog gibi bir yapı kullanılarak  
-    loglama altyapısı eklemek. Ayrıca, API tarafında `Program.cs` veya `Startup.cs` üzerinden  
-    kolayca yapılandırılabilir hale getirmek.  
+### Farklar
 
-- **JSON Tabanlı Hata/Yanıt Yapısı / JSON-Based Error/Response Handling**  
-  - API projelerinde, exception oluştuğunda ham stack trace yerine JSON formatında  
-    güvenli ve özelleştirilebilir hata nesneleri dönebilmek. Örneğin,  
-    `{ "status": false, "message": "...", "errorCode": 123, "details": { ... } }`.  
+| Ozellik | Return (Full) | Pure |
+|---------|---------------|------|
+| Logging | Otomatik | Manuel |
+| Context/TraceId | Var | Yok |
+| Severity | Var | Yok |
+| ErrorCode | Var | Yok |
+| Result Factory | Var | Yok (dogrudan new) |
+| Struct tipler | Var | Yok |
 
-- **Multi-Targeting Desteği (net6.0 / net7.0 / net8.0) / Multi-Targeting Support**  
-  - Paketimizi yalnızca .NET 8 ile sınırlamamak için .NET 6 ve .NET 7 projelerini de destekleyecek  
-    şekilde `<TargetFrameworks>net6.0;net7.0;net8.0</TargetFrameworks>` kullanmak.  
+### Pure ile Service Katmani
 
-- **Gelişmiş Exception Handling Helpers / Advanced Exception Handling Helpers**  
-  - JSON yanıtı içinde hata kodu, izlenebilir ID (trace ID) ve isteği yapan kullanıcının  
-    bağlam bilgileri gibi ek metadataları otomatik ekleyen yardımcı metotlar oluşturmak.  
+> Ornek: `Test/AutoMapper_Serilog_Pure/Api/Services/BlogService.cs`
 
-- **Swagger/OpenAPI Entegrasyonu / Swagger/OpenAPI Integration**  
-  - ASP.NET Core API projelerinde, `IReturn<T>` tipi kullanıldığında otomatik olarak  
-    Swagger dökümantasyonunda doğru şema ve örnekler (examples) göstermeyi sağlamak.  
+```csharp
+using Return.Pure.Concrete;
+using Return.Pure.Abstract;
+using Microsoft.Extensions.Logging;
 
-- **Özel Hata Kodları ve Localization / Custom Error Codes & Localization**  
-  - Hata tiplerini, hem Türkçe hem İngilizce hata mesajları ve uluslararası hata  
-    kodları (örneğin `1001`, `2002` vb.) ile bir enum veya sabitler koleksiyonu olarak sunmak.  
+public class BlogService : IBlogService
+{
+    private readonly IBlogRepository _repo;
+    private readonly ILogger<BlogService> _logger;
 
-- **Unit Test ve Kod Kapsamı (Code Coverage) / Unit Testing & Code Coverage**  
-  - Paket içindeki temel sınıflar için xUnit veya NUnit kullanarak birim testler hazırlamak,  
-    ayrıca kod kapsamı (code coverage) raporu üretmek.  
+    public IReturn<BlogDto> GetById(int id)
+    {
+        try
+        {
+            var blog = _repo.GetById(id);
+            if (blog is null)
+                return new ErrorReturn<BlogDto>(default, $"Blog {id} not found");
+            return new SuccessReturn<BlogDto>(_mapper.Map<BlogDto>(blog));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "GetById failed");
+            return new ErrorReturn<BlogDto>(default, ex.Message);
+        }
+    }
+}
+```
 
-- **Dokümantasyon ve Örnek Projeler / Documentation & Sample Projects**  
-  - GitHub üzerinde, hem basit Console App hem de ASP.NET Core API örneği içeren birden  
-    fazla örnek proje paylaşmak. Ayrıca, paket işlevlerini anlatan kapsamlı dokümantasyon sayfası  
-    (wiki veya GitHub Pages) oluşturmak.  
+### Pure Controller (Manuel Response)
 
-- **CLI Araçları / CLI Tools**  
-  - `dotnet` CLI altında `dotnet return init` veya `dotnet return gen` gibi komutlarla,  
-    projenize yönelik hazır `IReturn` şablonları veya konfigürasyon dosyaları oluşturmayı kolaylaştırmak.  
+> Ornek: `Test/AutoMapper_Serilog_Pure/Api/Controllers/BlogController.cs`
 
-Bu özellikler üzerinde çalışarak, paketimizin kullanım kolaylığını, esnekliğini ve genişletilebilirliğini artırmayı hedefliyorum.  
+```csharp
+[HttpGet("{id}")]
+public IActionResult GetById(int id)
+{
+    var r = _svc.GetById(id);
+    return r.Status
+        ? Ok(new { status = true, data = r.Data })
+        : NotFound(new { status = false, message = r.Message });
+}
+```
 
+---
+
+## API Response
+
+### Return (Full) - ToResponse()
+
+Full Return ile controller'da `ToResponse()` cagirilir, data otomatik serialize olur:
+
+```csharp
+// Return Full - ToResponse() ile otomatik JSON
+[HttpGet]
+public IActionResult GetAll() => Ok(_service.GetAll().ToResponse());
+```
+
+Cikti:
+```json
+{
+  "status": true,
+  "message": null,
+  "errorCode": null,
+  "severity": "Success",
+  "data": [
+    { "id": 1, "title": "Blog 1", "content": "...", "author": "Taha" }
+  ]
+}
+```
+
+### Pure - Manuel Response
+
+Pure'da response'u kendiniz olusturursunuz:
+
+```csharp
+// Pure - Manuel response olusturma
+[HttpGet]
+public IActionResult GetAll()
+{
+    var r = _svc.GetAll();
+    return Ok(new { status = true, data = r.Data });
+}
+```
+
+---
+
+## Program.cs Ornekleri
+
+Tum kombinasyonlar icin `Test/` klasorunde 18 canli proje bulunur. En sik kullanilan 3 kurulum:
+
+### 1. Full Return + Serilog + AutoMapper
+
+> Kaynak: `Test/AutoMapper_Serilog_Return/Api/Program.cs`
+
+```csharp
+using Api.Services;
+using Api.Mapping;
+using Blog.Domain.Interfaces;
+using Blog.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Return.Logging;
+using Serilog;
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateLogger();
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog();
+
+builder.Services.AddControllers();
+builder.Services.AddDbContext<BlogDbContext>(opt =>
+    opt.UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=BlogDb;Trusted_Connection=True;"));
+builder.Services.AddScoped<IBlogRepository, BlogRepository>();
+builder.Services.AddAutoMapper(typeof(BlogProfile));
+builder.Services.AddScoped<IBlogService, BlogService>();
+builder.Services.AddReturnLogging();
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
+
+### 2. Full Return + Return.Map (Logger Yok)
+
+> Kaynak: `Test/Default_None_Return/Api/Program.cs`
+
+```csharp
+using Api.Services;
+using Blog.Domain.Interfaces;
+using Blog.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Return.Map.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddDbContext<BlogDbContext>(opt =>
+    opt.UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=BlogDb;Trusted_Connection=True;"));
+builder.Services.AddScoped<IBlogRepository, BlogRepository>();
+builder.Services.AddReturnMapper();
+builder.Services.AddScoped<IBlogService, BlogService>();
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
+
+### 3. Pure + Serilog (Manuel Loglama)
+
+> Kaynak: `Test/AutoMapper_Serilog_Pure/Api/Program.cs`
+
+```csharp
+using Api.Services;
+using Blog.Domain.Interfaces;
+using Blog.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Serilog;
+using AutoMapper;
+using Api.Mapping;
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateLogger();
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog();
+
+builder.Services.AddControllers();
+builder.Services.AddDbContext<BlogDbContext>(opt =>
+    opt.UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=BlogDb;Trusted_Connection=True;"));
+builder.Services.AddScoped<IBlogRepository, BlogRepository>();
+builder.Services.AddAutoMapper(typeof(BlogProfile));
+builder.Services.AddScoped<IBlogService, BlogService>();
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
+
+---
+
+## Test Projesi
+
+`Test/` klasorunde 18 farkli kombinasyonla Blog CRUD uygulamasi bulunur:
+
+| Kombinasyon | Adedi | Aciklama |
+|-------------|-------|----------|
+| AutoMapper x Serilog x Return/Pure | 2 | Reflection mapping + structed logging |
+| AutoMapper x MEL x Return/Pure | 2 | Reflection mapping + Microsoft logging |
+| AutoMapper x None x Return/Pure | 2 | Reflection mapping, log yok |
+| Mapster x Serilog x Return/Pure | 2 | Code-gen mapping + structed logging |
+| Mapster x MEL x Return/Pure | 2 | Code-gen mapping + Microsoft logging |
+| Mapster x None x Return/Pure | 2 | Code-gen mapping, log yok |
+| Default x Serilog x Return/Pure | 2 | Return.Map + structed logging |
+| Default x MEL x Return/Pure | 2 | Return.Map + Microsoft logging |
+| Default x None x Return/Pure | 2 | Return.Map, log yok |
+
+Her proje ayri port ve ayri veritabani kullanir. Tumu build ve CRUD testlerinden gecmistir.
+
+Benchmark sonuclari icin: `Test/Blog.Benchmark/RESULTS.md`
+
+**Kapsamli Benchmark:** Tum Return tipleri, mapper'lar, validation, logging, struct vs record, Pure vs Full karsilastirmalari icin → **[Benchmark.md](Benchmark.md)**
+
+---
+
+## Roadmap
+
+- [x] Core IReturn / IReturn<T> arayuzleri
+- [x] Result Factory (Ok, Fail, Warn, Critical)
+- [x] Severity (Success, Warning, Error, Critical)
+- [x] Context (TraceId, Timestamp, Metadata)
+- [x] Try/Catch Wrapper (sync + async)
+- [x] Fluent Builder API
+- [x] Custom Error Codes & Localization (EN/TR)
+- [x] Logging (Serilog + MEL)
+- [x] Return.Map (Expression tree mapping)
+- [x] Return.Pure (Minimal surum)
+- [x] Return.AspNetCore (Middleware + IActionResult)
+- [x] ToResponse() JSON serialization
+- [x] Struct tipler (GC-free)
+- [x] Extension metotlari (Match, Bind, Map, Tap, Ensure)
+- [x] Async extension'lar (WhenAll, WhenAny)
+- [x] 18 kombinasyonlu canli test projeleri
+- [x] BenchmarkDotNet performans testi
+- [ ] Swagger/OpenAPI entegrasyonu
+- [ ] CLI araclari (dotnet return init)
+- [ ] Daha fazla validation destegi
+
+---
+
+<br/>
+<br/>
 
 # EN
 
-[![NuGet Version](https://img.shields.io/nuget/v/TahaMucasiroglu.Return.svg)](https://www.nuget.org/packages/TahaMucasiroglu.Return)  
-[![License](https://img.shields.io/github/license/TahaMucasiroglu/Return.svg)](LICENSE)
+## Project Overview
+
+**TahaMucasiroglu.Return v2.0.0** is a comprehensive and extensible library designed to standardize return values of method and service calls in C#.
+
+With `IReturn` and `IReturn<T>` interfaces, it encapsulates **error**, **warning**, **success**, and **critical** states in a single object.
+
+### Main Goals
+
+- **Reduce code duplication**: Return a single result object using `IReturn`/`IReturn<T>` instead of different return types
+- **Centralized error handling**: Error message, exception, error code, severity, and data (`Data`) in one object
+- **Automatic logging**: Log all operation results with Serilog or MEL without writing any logging code
+- **Try/Catch Wrapper**: Safe method calls without manual try/catch blocks
+- **Fluent Builder API**: Build complex result objects with chained method calls
+- **Custom Error Codes**: Define custom error codes with localization support
+- **SOLID & Clean Code**: Thread-safe and maintainable infrastructure with immutable `record` types
+
+### Features
+
+| Feature | Description |
+|---------|-------------|
+| `IReturn` / `IReturn<T>` | Standard return interfaces |
+| `SuccessReturn` / `ErrorReturn` / `WarningReturn` / `CriticalReturn` | Predefined record types |
+| `Result` Factory | `Ok()`, `Fail()`, `Warn()`, `Critical()` methods |
+| Try/Catch Wrapper | Safe method calls with `Result.Try()` |
+| Fluent Builder | `Result.Create().WithSuccess().WithData(obj).Build()` |
+| Custom Error Codes | `ReturnErrorCode` enum + localization |
+| Severity | `Success`, `Warning`, `Error`, `Critical` |
+| Context | `TraceId`, `Timestamp`, `Metadata` |
+| Logging | Serilog / MEL automatic logging |
+| Mapping | Built-in mapping via Return.Map |
+| ASP.NET Core | Middleware + `ToResponse()` + `IActionResult` |
+| Pure | Minimal, zero-overhead version |
+| Structs | GC-free `struct` alternatives |
 
 ---
 
-## 🌟 Project Overview
+## Packages
 
-**TahaMucasiroglu.Return** is a small and lightweight library designed to standardize the return values of your method and service calls in the C# world. With the `IReturn` and `IReturn<T>` interfaces, it allows you to encapsulate both error and success states in a single object.  
-
-Main goals:  
-* Reduce code duplication: Instead of having different return types for each method, return a single result object using `IReturn`/`IReturn<T>`.  
-* Centralized error handling: Combine error message, exception information, and optionally carried data (`Data`) into one object.  
-* Thread-safe and easy-to-maintain infrastructure with immutable `record` structures following SOLID & Clean Code principles.  
-* Extensible architecture: Future versions can include logging, JSON configuration, and additional return types.
-
-**Features**  
-* `IReturn` interface: Carries only `Status`, `Message`, and `Exception`.  
-* `IReturn<T>` interface: In addition to the above, includes a `Data` property to hold returned data.  
-* `Return`, `Return<T>`: Core implementations.  
-* `SuccessReturn`, `SuccessReturn<T>`: Predefined `record` types for successful returns.  
-* `ErrorReturn`, `ErrorReturn<T>`: Predefined `record` types for error states.  
-* `NullDataSuccess<T>`, `NullDataError<T>`: Predefined types for “no error but no data” and “error & no data” scenarios.  
-* Compatible with **.NET 8 and above**; multi-targeting (.NET 6/7/8) support will be added in upcoming releases.
+| Package | Version | Description |
+|---------|---------|-------------|
+| `TahaMucasiroglu.Return` | 2.0.0 | Core library |
+| `TahaMucasiroglu.Return.Pure` | 2.0.0 | Minimal version (no logging, context) |
+| `TahaMucasiroglu.Return.Map` | 2.0.0 | Expression tree-based mapping |
+| `TahaMucasiroglu.Return.Logging` | 2.0.0 | Serilog / MEL automatic logging |
+| `TahaMucasiroglu.Return.AspNetCore` | 2.0.0 | ASP.NET Core middleware + IActionResult |
 
 ---
 
-## 🍽 Installation
-
-### 1. Install from NuGet
-
-The simplest way is to use the .NET CLI:
+## Installation
 
 ```bash
+# Core library
 dotnet add package TahaMucasiroglu.Return
+
+# Pure (minimal)
+dotnet add package TahaMucasiroglu.Return.Pure
+
+# Mapping support
+dotnet add package TahaMucasiroglu.Return.Map
+
+# Logging support
+dotnet add package TahaMucasiroglu.Return.Logging
+
+# ASP.NET Core integration
+dotnet add package TahaMucasiroglu.Return.AspNetCore
 ```
 
-🚀 Usage Example
-After installing the package, add it to your project and use it as shown below. Only English comments are included.
+---
+
+## Quick Start
 
 ```csharp
 using Return.Abstract;
-using Return.Concrete;
-using Return.Models;
+using Return.Factory;
 
-class Program
+// Success with data
+IReturn<string> success = Result.Ok("Hello World");
+Console.WriteLine(success.Status);   // true
+Console.WriteLine(success.Data);     // "Hello World"
+
+// Error
+IReturn error = Result.Fail("An error occurred");
+Console.WriteLine(error.Status);     // false
+Console.WriteLine(error.Message);    // "An error occurred"
+
+// Error with generic type
+IReturn<int> notFound = Result.Fail<int>("User not found");
+Console.WriteLine(notFound.Status);  // false
+Console.WriteLine(notFound.Data);    // 0 (default)
+```
+
+---
+
+## Core Types
+
+### IReturn (Non-Generic)
+
+```csharp
+public interface IReturn
 {
-    static void Main()
+    bool Status { get; }
+    Severity Severity { get; }
+    string? Message { get; }
+    Exception? Exception { get; }
+    int? ErrorCode { get; }
+    ReturnContext? Context { get; init; }
+}
+```
+
+### IReturn<T> (Generic with Data)
+
+```csharp
+public interface IReturn<T> : IReturn
+{
+    T? Data { get; init; }
+    bool IsDataNull { get; }
+    bool IsDataNotNull { get; }
+    bool CheckStatusAndData { get; } // Status == true && Data != null
+}
+```
+
+### Concrete Types
+
+```csharp
+using Return.Concrete;
+
+// Success
+new SuccessReturn();
+new SuccessReturn("Operation successful");
+new SuccessReturn<string>("Hello");
+
+// Error
+new ErrorReturn("Record not found");
+new ErrorReturn<string>(default, "User not found");
+
+// Warning
+new WarningReturn("Low stock warning");
+
+// Critical
+new CriticalReturn("Database connection lost");
+```
+
+---
+
+## Result Factory {#result-factory-en}
+
+Create results without knowing concrete types:
+
+```csharp
+using Return.Factory;
+
+// Success
+Result.Ok();
+Result.Ok("Operation successful");
+Result.Ok(myData);
+Result.Ok(myData, "Record created");
+
+// Error
+Result.Fail("Error message");
+Result.Fail(exception);
+Result.Fail("Error", exception);
+
+// Error (generic)
+Result.Fail<User>("User not found");
+
+// Warning
+Result.Warn("Stock running low");
+Result.Warn(data, "Data may be stale");
+
+// Critical
+Result.Critical("Service unavailable");
+Result.Critical("Connection failed", ex);
+```
+
+---
+
+## Severity Levels
+
+```csharp
+public enum Severity
+{
+    Success,  // Operation succeeded
+    Warning,  // Warning condition
+    Error,    // Error occurred
+    Critical  // Critical failure
+}
+```
+
+Every `IReturn` object carries a `Severity` value:
+
+```csharp
+var result = Result.Warn("Disk space running low");
+Console.WriteLine(result.Severity); // Warning
+```
+
+---
+
+## Try/Catch Wrapper {#trycatch-wrapper-en}
+
+Safe method calls without manual try/catch blocks:
+
+```csharp
+using Return.Factory;
+
+// Sync
+IReturn result = Result.Try(() => RiskyOperation());
+IReturn<User> result = Result.Try(() => GetUser(id));
+
+// Async
+IReturn result = await Result.TryAsync(() => RiskyAsyncOperation());
+IReturn<User> result = await Result.TryAsync(() => GetUserAsync(id));
+```
+
+**Service Layer Example:**
+
+```csharp
+public IReturn<Order> CreateOrder(CreateOrderRequest request)
+{
+    return Result.Try(() =>
     {
-        // Simple success return: with data and message
-        IReturn<string> ok = new SuccessReturn<string>("Hello World");
-        Console.WriteLine($"Success? {ok.Status}, Data: {ok.Data}");
+        var order = new Order(request.ProductId, request.Quantity);
+        _repo.Add(order);
+        return Result.Ok(order, "Order created");
+    });
+}
+```
 
-        Console.WriteLine();
+---
 
-        // Error return: message only
-        IReturn err = new ErrorReturn("An error occurred!");
-        Console.WriteLine($"Success? {err.Status}, Message: {err.Message}");
+## Fluent Builder API {#fluent-builder-api-en}
 
-        Console.WriteLine();
+Build complex result objects with chained method calls:
 
-        // Null-data error: error and no data
-        IReturn<string> nullErr = new NullDataError<string>("No data found");
-        Console.WriteLine($"Success? {nullErr.Status}, Message: {nullErr.Message}");
+```csharp
+using Return.Factory;
 
-        Console.WriteLine();
+var result = Result.Create()
+    .WithSuccess()
+    .WithData(user)
+    .WithMessage("User retrieved")
+    .WithTraceId()
+    .WithTimestamp()
+    .Build();
+// => IReturn<User>
 
-        // Null-data success: no error but no data
-        IReturn<string> nullOk = new NullDataSuccess<string>("No data");
-        Console.WriteLine($"Success? {nullOk.Status}, Message: {nullOk.Message}");
+var error = Result.Create()
+    .WithError()
+    .WithMessage("Unauthorized access")
+    .WithErrorCode(ReturnErrorCode.Unauthorized)
+    .WithContext("ip", "192.168.1.1")
+    .Build();
+// => IReturn
+
+var warning = Result.Create()
+    .WithWarning()
+    .WithData(stocks)
+    .WithMessage("Stock at critical level")
+    .Build();
+// => IReturn<List<Stock>>
+```
+
+---
+
+## Custom Error Codes & Localization {#custom-error-codes--localization-en}
+
+Standardize error codes with multi-language support.
+
+### Language Setting (Program.cs)
+
+> Set the language for all error messages using the `ReturnLanguage` enum.
+
+```csharp
+using Return.Localization;
+
+// Turkish
+ReturnLocalization.Language = ReturnLanguage.Turkish;
+
+// English
+ReturnLocalization.Language = ReturnLanguage.English;
+
+// Use system culture (default)
+ReturnLocalization.Language = ReturnLanguage.Auto;
+```
+
+**Program.cs example:**
+
+```csharp
+using Return.Localization;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// All error messages in Turkish
+ReturnLocalization.Language = ReturnLanguage.Turkish;
+
+builder.Services.AddControllers();
+// ...
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
+
+### Custom Error Codes
+
+```csharp
+using Return.Localization;
+
+// Bulk registration (EN/TR)
+ReturnLocalization.Register(new Dictionary<int, (string en, string tr)>
+{
+    [6001] = ("Payment failed", "Odeme basarisiz"),
+    [6002] = ("Insufficient balance", "Yetersiz bakiye"),
+    [6003] = ("Order expired", "Siparis suresi doldu")
+});
+
+// Usage - resolves automatically based on language setting
+var result = Result.Fail(6001);
+// ReturnLanguage.Turkish  => "Odeme basarisiz"
+// ReturnLanguage.English => "Payment failed"
+```
+
+### ReturnLanguage Enum
+
+| Value | Description |
+|-------|-------------|
+| `ReturnLanguage.Auto` | Uses system culture (default) |
+| `ReturnLanguage.English` | All messages in English |
+| `ReturnLanguage.Turkish` | All messages in Turkish |
+
+> When new languages are added in the future, values like `German`, `French` will be added to the enum.
+
+### Built-in Error Codes
+
+| Code Range | Category | Examples |
+|------------|----------|----------|
+| 1001-1999 | Not Found | `NotFound`, `AlreadyExists`, `DataIsNull` |
+| 2001-2999 | Validation | `ValidationError`, `InvalidFormat`, `RequiredFieldMissing` |
+| 3001-3999 | Auth | `Unauthorized`, `Forbidden`, `TokenExpired` |
+| 4001-4999 | System | `DatabaseError`, `ConnectionFailed`, `Timeout` |
+| 5001-5999 | Business | `BusinessRuleViolation`, `OperationCancelled`, `Conflict` |
+| 9001 | General | `Unknown` |
+
+---
+
+## Extension Methods
+
+```csharp
+using Return.Extensions;
+
+var result = Result.Ok(user);
+
+// Checks
+result.IsSuccess();  // true
+result.IsError();    // false
+
+// Get data
+var data = result.GetDataOrDefault(new User());
+
+// Pattern matching
+result.Match(
+    onSuccess: r => Console.WriteLine("Success"),
+    onError: r => Console.WriteLine("Error")
+);
+
+// Callbacks
+result.OnSuccess(r => ProcessUser(r.Data));
+result.OnError(r => LogError(r.Message));
+
+// Transformations
+var name = result.Map(u => u.Name);              // IReturn<string>
+var orders = result.Bind(u => GetOrders(u.Id));   // IReturn<List<Order>>
+
+// Side effects
+result.Tap(r => Console.WriteLine(r.Data.Name));
+
+// Conditions
+result.Ensure(r => r.Data.IsActive, "User is inactive");
+```
+
+### Async Extensions
+
+```csharp
+using Return.Extensions;
+
+var tasks = new[]
+{
+    GetUserAsync(1),
+    GetUserAsync(2),
+    GetUserAsync(3)
+};
+
+// Wait for all
+var all = await tasks.WhenAllReturn();
+
+// Wait for first
+var first = await tasks.WhenAnyReturn();
+
+// Combine
+var combined = await tasks.CombineAllAsync();
+```
+
+---
+
+## ASP.NET Core Integration
+
+### Middleware
+
+```csharp
+// Program.cs
+using Return.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddControllers();
+
+var app = builder.Build();
+app.UseReturnExceptionHandler(); // Global exception handling -> IReturn JSON
+app.UseReturnResponse();         // IReturn response serialization
+app.MapControllers();
+app.Run();
+```
+
+### ToResponse() - JSON Response
+
+```csharp
+using Return.Extensions;
+
+[HttpGet("{id}")]
+public IActionResult GetById(int id)
+{
+    var result = _service.GetById(id);
+    return result.Status ? Ok(result.ToResponse()) : NotFound(result.ToResponse());
+}
+```
+
+**ToResponse() output:**
+```json
+{
+  "status": true,
+  "message": "Blog created",
+  "errorCode": null,
+  "severity": "Success",
+  "data": { "id": 1, "title": "Hello", "author": "Taha" }
+}
+```
+
+### IActionResult Wrapper
+
+```csharp
+using Return.AspNetCore.Results;
+
+[HttpGet("{id}")]
+public IActionResult GetById(int id)
+{
+    var result = _service.GetById(id);
+    return new ReturnResult<User>(result);
+    // Success -> 200, Error -> 500, Critical -> 503
+}
+```
+
+---
+
+## Logging (Auto-Logging)
+
+With Return.Logging, all IReturn operations are logged automatically. **No logging code needed in your service layer.**
+
+### Program.cs with Serilog
+
+> Reference: `Test/AutoMapper_Serilog_Return/Api/Program.cs`
+
+```csharp
+using Api.Services;
+using Blog.Domain.Interfaces;
+using Blog.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Return.Logging;
+using Serilog;
+using Api.Mapping;
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateLogger();
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog();
+
+builder.Services.AddControllers();
+builder.Services.AddDbContext<BlogDbContext>(opt =>
+    opt.UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=BlogDb;Trusted_Connection=True;"));
+builder.Services.AddScoped<IBlogRepository, BlogRepository>();
+builder.Services.AddAutoMapper(typeof(BlogProfile));
+builder.Services.AddScoped<IBlogService, BlogService>();
+
+// Return.Logging - automatically log all IReturn operations
+builder.Services.AddReturnLogging();
+
+var app = builder.Build();
+app.MapControllers();
+app.Run("http://localhost:5001");
+```
+
+### Service Layer (NO Logging Code!)
+
+> Reference: `Test/AutoMapper_Serilog_Return/Api/Services/BlogService.cs`
+
+```csharp
+using Return.Abstract;
+using Return.Factory;
+
+public class BlogService : IBlogService
+{
+    private readonly IBlogRepository _repo;
+
+    public IReturn<List<BlogDto>> GetAll()
+    {
+        var blogs = _repo.GetAll();
+        var dtos = _mapper.Map<List<BlogDto>>(blogs);
+        return Result.Ok(dtos);
+        // Return.Logging handles the logging automatically!
+    }
+
+    public IReturn<BlogDto> GetById(int id)
+    {
+        var blog = _repo.GetById(id);
+        if (blog is null) return Result.Fail<BlogDto>($"Blog {id} not found");
+        return Result.Ok(_mapper.Map<BlogDto>(blog));
     }
 }
 ```
 
+---
 
+## Mapping Support
+
+Return.Map provides expression tree-based high-performance mapping.
+
+### Program.cs
+
+> Reference: `Test/Default_None_Return/Api/Program.cs`
+
+```csharp
+using Return.Map.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddScoped<IBlogRepository, BlogRepository>();
+
+// Return.Map - built-in mapping support
+builder.Services.AddReturnMapper();
+
+builder.Services.AddScoped<IBlogService, BlogService>();
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
 
 ---
 
-## 🔮 Roadmap
+## Pure (Minimal Version)
 
-Aşağıda, sonraki sürümlerde eklemeyi planladığımız başlıca özellikler listelenmiştir. Her madde hem Türkçe hem İngilizce açıklama içerir.
+Return.Pure excludes logging, context, severity, error codes. Ideal for projects that want manual control.
 
-- **Logger Desteği / Logger Support**  
-  - Add logging infrastructure using Microsoft.Extensions.Logging or Serilog. Make it  
-    configurable in `Program.cs` or `Startup.cs` so that developers can enable/disable or  
-    customize log providers easily.
+### Differences
 
-- **JSON Tabanlı Hata/Yanıt Yapısı / JSON-Based Error/Response Handling**  
-  - In API projects, return a safe/customizable JSON error object instead of raw  
-    stack trace when an exception occurs. For example,  
-    `{ "status": false, "message": "...", "errorCode": 123, "details": { ... } }`.
+| Feature | Return (Full) | Pure |
+|---------|---------------|------|
+| Logging | Automatic | Manual |
+| Context/TraceId | Yes | No |
+| Severity | Yes | No |
+| ErrorCode | Yes | No |
+| Result Factory | Yes | No (use new directly) |
+| Struct types | Yes | No |
 
-- **Multi-Targeting Desteği (net6.0 / net7.0 / net8.0) / Multi-Targeting Support**  
-  -  Instead of targeting only .NET 8, enable `<TargetFrameworks>net6.0;net7.0;net8.0</TargetFrameworks>`  
-    so that the package works seamlessly in .NET 6, .NET 7, and .NET 8 projects.
+### Pure Service Layer
 
-- **Gelişmiş Exception Handling Helpers / Advanced Exception Handling Helpers**  
-  - Build helper methods that automatically append additional metadata into JSON responses,  
-    such as error codes, trace IDs, and caller context information.
+> Reference: `Test/AutoMapper_Serilog_Pure/Api/Services/BlogService.cs`
 
-- **Swagger/OpenAPI Entegrasyonu / Swagger/OpenAPI Integration**  
-  - In ASP.NET Core API projects, ensure that when using `IReturn<T>` types, Swagger  
-    documentation correctly shows schemas and examples automatically.
+```csharp
+using Return.Pure.Concrete;
+using Return.Pure.Abstract;
+using Microsoft.Extensions.Logging;
 
-- **Özel Hata Kodları ve Localization / Custom Error Codes & Localization**  
-  - Provide error types as an enum or constant set with both Turkish and English messages  
-    and international error codes (e.g., `1001`, `2002`, etc.) for consistent handling across projects.
+public class BlogService : IBlogService
+{
+    private readonly IBlogRepository _repo;
+    private readonly ILogger<BlogService> _logger;
 
-- **Unit Test ve Kod Kapsamı (Code Coverage) / Unit Testing & Code Coverage**  
-  -  Create unit tests for core classes using xUnit or NUnit and generate code coverage reports.
+    public IReturn<BlogDto> GetById(int id)
+    {
+        try
+        {
+            var blog = _repo.GetById(id);
+            if (blog is null)
+                return new ErrorReturn<BlogDto>(default, $"Blog {id} not found");
+            return new SuccessReturn<BlogDto>(_mapper.Map<BlogDto>(blog));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "GetById failed");
+            return new ErrorReturn<BlogDto>(default, ex.Message);
+        }
+    }
+}
+```
 
-- **Dokümantasyon ve Örnek Projeler / Documentation & Sample Projects**  
-  - Provide multiple sample projects on GitHub (a basic Console App and an ASP.NET Core API  
-    example). Also create comprehensive documentation (Wiki or GitHub Pages) explaining package features.
+### Pure Controller (Manual Response)
 
-- **CLI Araçları / CLI Tools**  
-  - Develop CLI commands under `dotnet` (e.g., `dotnet return init` or `dotnet return gen`)  
-    to scaffold `IReturn` templates or configuration files in a project.
+> Reference: `Test/AutoMapper_Serilog_Pure/Api/Controllers/BlogController.cs`
 
-By working on these features, we aim to increase the ease of use, flexibility, and extensibility of our package.
+```csharp
+[HttpGet("{id}")]
+public IActionResult GetById(int id)
+{
+    var r = _svc.GetById(id);
+    return r.Status
+        ? Ok(new { status = true, data = r.Data })
+        : NotFound(new { status = false, message = r.Message });
+}
+```
+
+---
+
+## API Response (ToResponse) {#api-response-totresponse}
+
+### Return (Full) - ToResponse()
+
+With Full Return, call `ToResponse()` in your controller. Data is automatically serialized:
+
+```csharp
+// Full Return - automatic JSON via ToResponse()
+[HttpGet]
+public IActionResult GetAll() => Ok(_service.GetAll().ToResponse());
+```
+
+Output:
+```json
+{
+  "status": true,
+  "message": null,
+  "errorCode": null,
+  "severity": "Success",
+  "data": [
+    { "id": 1, "title": "Blog 1", "content": "...", "author": "Taha" }
+  ]
+}
+```
+
+### Pure - Manual Response
+
+With Pure, you build the response yourself:
+
+```csharp
+// Pure - manual response construction
+[HttpGet]
+public IActionResult GetAll()
+{
+    var r = _svc.GetAll();
+    return Ok(new { status = true, data = r.Data });
+}
+```
+
+---
+
+## Program.cs Examples
+
+The `Test/` directory contains 18 live projects with all combinations. Here are the 3 most common setups:
+
+### 1. Full Return + Serilog + AutoMapper
+
+> Source: `Test/AutoMapper_Serilog_Return/Api/Program.cs`
+
+```csharp
+using Api.Services;
+using Api.Mapping;
+using Blog.Domain.Interfaces;
+using Blog.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Return.Logging;
+using Serilog;
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateLogger();
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog();
+
+builder.Services.AddControllers();
+builder.Services.AddDbContext<BlogDbContext>(opt =>
+    opt.UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=BlogDb;Trusted_Connection=True;"));
+builder.Services.AddScoped<IBlogRepository, BlogRepository>();
+builder.Services.AddAutoMapper(typeof(BlogProfile));
+builder.Services.AddScoped<IBlogService, BlogService>();
+builder.Services.AddReturnLogging();
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
+
+### 2. Full Return + Return.Map (No Logger)
+
+> Source: `Test/Default_None_Return/Api/Program.cs`
+
+```csharp
+using Api.Services;
+using Blog.Domain.Interfaces;
+using Blog.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Return.Map.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddDbContext<BlogDbContext>(opt =>
+    opt.UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=BlogDb;Trusted_Connection=True;"));
+builder.Services.AddScoped<IBlogRepository, BlogRepository>();
+builder.Services.AddReturnMapper();
+builder.Services.AddScoped<IBlogService, BlogService>();
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
+
+### 3. Pure + Serilog (Manual Logging)
+
+> Source: `Test/AutoMapper_Serilog_Pure/Api/Program.cs`
+
+```csharp
+using Api.Services;
+using Blog.Domain.Interfaces;
+using Blog.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Serilog;
+using AutoMapper;
+using Api.Mapping;
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateLogger();
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog();
+
+builder.Services.AddControllers();
+builder.Services.AddDbContext<BlogDbContext>(opt =>
+    opt.UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=BlogDb;Trusted_Connection=True;"));
+builder.Services.AddScoped<IBlogRepository, BlogRepository>();
+builder.Services.AddAutoMapper(typeof(BlogProfile));
+builder.Services.AddScoped<IBlogService, BlogService>();
+
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
+
+---
+
+## Test Project
+
+The `Test/` directory contains 18 Blog CRUD applications with different combinations:
+
+| Combination | Count | Description |
+|-------------|-------|-------------|
+| AutoMapper x Serilog x Return/Pure | 2 | Reflection mapping + structured logging |
+| AutoMapper x MEL x Return/Pure | 2 | Reflection mapping + Microsoft logging |
+| AutoMapper x None x Return/Pure | 2 | Reflection mapping, no logging |
+| Mapster x Serilog x Return/Pure | 2 | Code-gen mapping + structured logging |
+| Mapster x MEL x Return/Pure | 2 | Code-gen mapping + Microsoft logging |
+| Mapster x None x Return/Pure | 2 | Code-gen mapping, no logging |
+| Default x Serilog x Return/Pure | 2 | Return.Map + structured logging |
+| Default x MEL x Return/Pure | 2 | Return.Map + Microsoft logging |
+| Default x None x Return/Pure | 2 | Return.Map, no logging |
+
+Each project uses a separate port and database. All have passed build and CRUD live tests (18/18).
+
+For benchmark results: `Test/Blog.Benchmark/RESULTS.md`
+
+**Comprehensive Benchmark:** All Return types, mappers, validation, logging, struct vs record, Pure vs Full comparisons → **[Benchmark.md](Benchmark.md)**
+
+---
+
+## Roadmap {#roadmap-en}
+
+- [x] Core IReturn / IReturn<T> interfaces
+- [x] Result Factory (Ok, Fail, Warn, Critical)
+- [x] Severity (Success, Warning, Error, Critical)
+- [x] Context (TraceId, Timestamp, Metadata)
+- [x] Try/Catch Wrapper (sync + async)
+- [x] Fluent Builder API
+- [x] Custom Error Codes & Localization (EN/TR)
+- [x] Logging (Serilog + MEL)
+- [x] Return.Map (Expression tree mapping)
+- [x] Return.Pure (Minimal version)
+- [x] Return.AspNetCore (Middleware + IActionResult)
+- [x] ToResponse() JSON serialization
+- [x] Struct types (GC-free)
+- [x] Extension methods (Match, Bind, Map, Tap, Ensure)
+- [x] Async extensions (WhenAll, WhenAny)
+- [x] 18-combination live test projects
+- [x] BenchmarkDotNet performance tests
+- [ ] Swagger/OpenAPI integration
+- [ ] CLI tools (dotnet return init)
+- [ ] Extended validation support

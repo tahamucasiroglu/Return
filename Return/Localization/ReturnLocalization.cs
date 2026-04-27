@@ -8,7 +8,31 @@ using System.Resources;
 namespace Return.Localization;
 
 /// <summary>
-/// [TR] Hata kodu mesaj çözümleyici. .resx tabanlı TR/EN destekler, kullanıcı override'a izin verir.
+/// [TR] Desteklenen diller. ReturnLocalization.Language ile ayarlanir.
+/// <para></para>
+/// [EN] Supported languages. Set via ReturnLocalization.Language.
+/// </summary>
+public enum ReturnLanguage
+{
+	/// <summary>
+	/// [TR] Sistem kulturunu kullanir (CultureInfo.CurrentUICulture).
+	/// [EN] Uses system culture (CultureInfo.CurrentUICulture).
+	/// </summary>
+	Auto = 0,
+
+	/// <summary>
+	/// English
+	/// </summary>
+	English = 1,
+
+	/// <summary>
+	/// Turkce
+	/// </summary>
+	Turkish = 2
+}
+
+/// <summary>
+/// [TR] Hata kodu mesaj cozumleyici. .resx tabanli TR/EN destekler, kullanici override'a izin verir.
 /// <para></para>
 /// [EN] Error code message resolver. Supports .resx based TR/EN, allows user overrides.
 /// </summary>
@@ -18,23 +42,41 @@ public static class ReturnLocalization
 	private static readonly ResourceManager _manager = new(
 		"Return.Resources.ErrorMessages", typeof(ReturnLocalization).Assembly);
 
+	private static ReturnLanguage _language = ReturnLanguage.Auto;
+
 	/// <summary>
-	/// [TR] Özel mesaj çözümleyici. ReturnHooks pattern ile uyumlu.
+	/// [TR] Dil ayari. Auto = sistem kulturunu kullanir.
+	/// <para></para>
+	/// [EN] Language setting. Auto = uses system culture.
+	/// </summary>
+	public static ReturnLanguage Language
+	{
+		get => _language;
+		set => _language = value;
+	}
+
+	/// <summary>
+	/// [TR] Ozel mesaj cozumleyici. ReturnHooks pattern ile uyumlu.
 	/// <para></para>
 	/// [EN] Custom message resolver. Compatible with ReturnHooks pattern.
 	/// </summary>
 	public static Func<int, string?>? CustomResolver { get; set; }
 
 	/// <summary>
-	/// [TR] Mevcut kültürün iki harfli dil kodu.
+	/// [TR] Secilen dile gore iki harfli dil kodu.
 	/// <para></para>
-	/// [EN] Current culture's two-letter language code.
+	/// [EN] Two-letter language code based on selected language.
 	/// </summary>
 	public static string CurrentCultureName =>
-		CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+		_language switch
+		{
+			ReturnLanguage.English => "en",
+			ReturnLanguage.Turkish => "tr",
+			_ => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName
+		};
 
 	/// <summary>
-	/// [TR] Hata kodu için kullanıcı mesajı kaydeder.
+	/// [TR] Hata kodu icin kullanici mesaji kaydeder.
 	/// <para></para>
 	/// [EN] Registers a user message for an error code.
 	/// </summary>
@@ -45,7 +87,7 @@ public static class ReturnLocalization
 	}
 
 	/// <summary>
-	/// [TR] Birden fazla hata kodu mesajı kaydeder.
+	/// [TR] Birden fazla hata kodu mesaji kaydeder.
 	/// <para></para>
 	/// [EN] Registers messages for multiple error codes.
 	/// </summary>
@@ -56,7 +98,7 @@ public static class ReturnLocalization
 	}
 
 	/// <summary>
-	/// [TR] EN/TR mesaj çifti olarak birden fazla hata kodu kaydeder.
+	/// [TR] EN/TR mesaj cifti olarak birden fazla hata kodu kaydeder.
 	/// <para></para>
 	/// [EN] Registers multiple error codes with EN/TR message pairs.
 	/// </summary>
@@ -70,15 +112,15 @@ public static class ReturnLocalization
 	}
 
 	/// <summary>
-	/// [TR] Tüm kullanıcı mesajlarını temizler.
+	/// [TR] Tum kullanici mesajlarini temizler.
 	/// <para></para>
 	/// [EN] Clears all user-registered messages.
 	/// </summary>
 	public static void ClearOverrides() => _overrides.Clear();
 
 	/// <summary>
-	/// [TR] Hata koduna karşılık gelen mesajı çözer.
-	/// Öncelik: CustomResolver > kullanıcı override > .resx > null.
+	/// [TR] Hata koduna karsilik gelen mesaji cozer.
+	/// Oncelik: CustomResolver > kullanici override > .resx > null.
 	/// <para></para>
 	/// [EN] Resolves the message for an error code.
 	/// Priority: CustomResolver > user override > .resx > null.

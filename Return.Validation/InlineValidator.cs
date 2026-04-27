@@ -49,6 +49,6 @@ public sealed class InlineValidator<T> : IValidator<T>
 		if (errors is null)
 			return new SuccessReturn<T>(data);
 
-		return new ErrorReturn<T>(default, string.Join(" | ", errors), null);
+		return new ErrorReturn<T>(default(T), string.Join(" | ", errors), null);
 	}
 }

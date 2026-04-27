@@ -133,7 +133,7 @@ public static class Validation
 		if (EnumValidator.IsDefined(value))
 			return new SuccessReturn<TEnum>(value);
 
-		return new ErrorReturn<TEnum>(default, $"Enum value '{value}' is not defined in {typeof(TEnum).Name}", null);
+		return new ErrorReturn<TEnum>(default(TEnum), $"Enum value '{value}' is not defined in {typeof(TEnum).Name}", null);
 	}
 
 	/// <summary>

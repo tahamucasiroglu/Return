@@ -41,7 +41,7 @@ public static class Program
     private const int WarmupRequests = 5;
     private const int BenchmarkRequests = 50;
 
-    public static void Main(string[] args)
+    public static void BenchmarkMain(string[] args)
     {
         var testRoot = FindTestRoot();
         var results = new List<VariantResult>();
