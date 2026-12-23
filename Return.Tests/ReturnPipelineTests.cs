@@ -33,7 +33,7 @@ public class ReturnPipelineTests
 	[Fact]
 	public void Map_To_Different_Type()
 	{
-		var result = Result.Ok<string>("hello").Map<string, int>(s => s.Length);
+		var result = Result.Ok<string>("hello").Map<string, int>(s => s!.Length);
 		Assert.True(result.Status);
 		Assert.Equal(5, result.Data);
 	}
@@ -330,7 +330,7 @@ public class ReturnPipelineTests
 	{
 		var log = new List<string>();
 
-		IReturn<int> step1 = Result.Ok<string>("42").Map<string, int>(s => int.Parse(s));
+		IReturn<int> step1 = Result.Ok<string>("42").Map<string, int>(s => int.Parse(s!));
 		var step2 = step1.Ensure(n => n > 0, "Must be positive");
 		IReturn<int> step3 = step2.Bind<int, int>(n => Result.Ok(n * 2));
 		var step4 = step3.Tap(n => log.Add($"Got {n}"));
@@ -349,7 +349,7 @@ public class ReturnPipelineTests
 	{
 		var log = new List<string>();
 
-		IReturn<int> step1 = Result.Ok<string>("-5").Map<string, int>(s => int.Parse(s));
+		IReturn<int> step1 = Result.Ok<string>("-5").Map<string, int>(s => int.Parse(s!));
 		var step2 = step1.Ensure(n => n > 0, "Must be positive");
 		IReturn<int> step3 = step2.Bind<int, int>(n => Result.Ok(n * 2));
 		step3.Tap(n => log.Add($"Got {n}"));

@@ -208,7 +208,7 @@ public class ResultCombineTests
 			var combined = Result.CombineAll(results);
 
 			Assert.True(combined.Status);
-			Assert.Equal(new List<string?> { "a", "b" }, combined.Data);
+			Assert.Equal(new[] { "a", "b" }, combined.Data!);
 		}
 
 	// ============================================================
@@ -227,7 +227,7 @@ public class ResultCombineTests
 			var combined = Result.CombineAll(list);
 
 			Assert.True(combined.Status);
-			Assert.Equal(new List<string?> { "x", "y" }, combined.Data);
+			Assert.Equal(new[] { "x", "y" }, combined.Data!);
 		}
 
 	// ============================================================

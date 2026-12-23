@@ -396,7 +396,7 @@ public class ReturnAsyncPipelineTests
 		var log = new List<string>();
 
 		IReturn<int> step1 = await Task.FromResult(Result.Ok<string>("42"))
-			.MapAsync<string, int>(s => int.Parse(s));
+			.MapAsync<string, int>(s => int.Parse(s!));
 		var step2 = await Task.FromResult(step1)
 			.EnsureAsync(async n => await Task.FromResult(n > 0), "Must be positive");
 		IReturn<int> step3 = await Task.FromResult(step2)
@@ -434,7 +434,7 @@ public class ReturnAsyncPipelineTests
 				onSuccess: async r => await Task.FromResult("ok"),
 				onWarning: async r => await Task.FromResult("warn"),
 				onError: async r => await Task.FromResult("err"),
-				onCritical: async r => await Task.FromResult(r.Message));
+				onCritical: async r => await Task.FromResult(r.Message!));
 
 		Assert.Equal("crit", result);
 	}

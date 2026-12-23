@@ -28,7 +28,7 @@ public class ReturnContextTests
 	{
 		var result = Result.Fail("error").WithTraceId();
 		Assert.NotNull(result.GetTraceId());
-		Assert.NotEmpty(result.GetTraceId());
+		Assert.NotEmpty(result.GetTraceId()!);
 	}
 
 	[Fact]
