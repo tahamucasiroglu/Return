@@ -2,6 +2,9 @@
 	<!-- NuGet'e çıkan projelerin ortak ayarları. Sürüm yalnız burada değişir. -->
 	<PropertyGroup>
 		<Version>2.1.0</Version>
+		<!-- Her derleme paket de üretir. "dotnet pack" ise bu ayar açıkken derlemeyi atlar ve bin'de duran
+		     eski dosyaları yeni sürüm numarasıyla paketler; o yüzden orada kapalıdır. -->
+		<GeneratePackageOnBuild Condition="'$(_IsPacking)' != 'true'">true</GeneratePackageOnBuild>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 		<PackageReleaseNotes>https://github.com/tahamucasiroglu/Return/blob/main/CHANGELOG.md</PackageReleaseNotes>

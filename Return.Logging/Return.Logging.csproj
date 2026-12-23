@@ -10,9 +10,6 @@
 		<!-- Multi-target: .NET 6, 7, 8, 9, 10 -->
 		<TargetFrameworks>net6.0;net7.0;net8.0;net9.0;net10.0</TargetFrameworks>
 
-		<!-- Paket oluşturmayı otomatikleştirir -->
-		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-
 		<!-- NuGet paketi kimliği -->
 		<PackageId>TahaMucasiroglu.Return.Logging</PackageId>
 

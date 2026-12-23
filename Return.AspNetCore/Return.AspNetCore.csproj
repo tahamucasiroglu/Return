@@ -5,7 +5,6 @@
     <TargetFrameworks>net6.0;net7.0;net8.0;net9.0;net10.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageId>TahaMucasiroglu.Return.AspNetCore</PackageId>
     <Title>Return ASP.NET Core Integration</Title>
     <PackageTags>IReturn;Return;AspNetCore;Middleware;MinimalApi;ErrorHandling;TahaMucasiroglu;</PackageTags>
