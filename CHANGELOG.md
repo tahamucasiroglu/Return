@@ -11,6 +11,7 @@
 **Return**
 
 - `Map`, `Bind`, `MapAsync` ve `BindAsync` hata yolunda `ErrorCode`, `Critical` düzeyi ve `Context`'i koruyor. Zincirin sonunda `Error` bekleyen kod artık `Critical` görebilir; `ReturnResult` bu durumda 500 yerine 503 döner. Taşınan hata `ReturnHooks.OnCreated`'a yeniden bildirilmez.
+- Bağlam `Map`'te artık kaybolmadığı için `WithContext` ile eklediğin bilgi HTTP yanıtına da girebilir. **İstemcinin görmemesi gereken bir şey ekliyorsan** `ReturnResult` ya da `ToResponse()` öncesinde gözden geçir.
 - `Map` başarı yolunda uyarı düzeyini, mesajı, kodu ve bağlamı koruyor.
 - `Combine` ve `CombineAll`, girdilerde varsa `Critical` ya da `Warning` döndürüyor. `CombineAll` hata kodunu da taşıyor.
 - `Ensure`, verilen hata kodunun hazır mesajını kullanıyor ve bağlamı koruyor.
@@ -21,7 +22,7 @@
 - `NullDataError` ve `NullDataSuccess` iki kez değil bir kez bildiriliyor.
 - `new SuccessReturnStruct<T>()` ve `new WarningReturnStruct<T>()` artık `Status = true`. `default` değerlerde `Severity` de `Error`.
 - `Task` üzerindeki `OnSuccess` ve `OnError`'a verilen async lambda bekleniyor, istisnası çağırana ulaşıyor. Eskiden beklenmeden çalışıyordu.
-- `Exception` alanı JSON çıktısına yazılmıyor (`Return.Pure` dahil).
+- `Exception` alanı System.Text.Json çıktısına yazılmıyor (`Return.Pure` dahil). Newtonsoft.Json bu ayarı görmez, 2.0'daki gibi yazar.
 - Hata mesajı istenen dilde yoksa İngilizcesi kullanılıyor. `InvariantGlobalization` açıkken hazır mesajlar artık boş değil, İngilizce.
 - İki `ReturnContext`, içeriği aynıysa eşit sayılıyor.
 
@@ -32,6 +33,7 @@
 - İstemcinin iptal ettiği istek 499 ile bitiyor, `BadHttpRequestException` kendi kodunu koruyor.
 - Yanıt başladıktan sonra gelen istisna yutulmuyor, sunucuya iletiliyor.
 - Hata yanıtı `Cache-Control: no-cache, no-store` taşıyor; önceki `ETag` ve `Content-Length` gibi içerik başlıkları siliniyor.
+- `CustomExceptionMapper`'ın verdiği sonuçta `TraceId` varsa yanıtta o kalıyor; eskiden isteğin kimliği üzerine yazılıyordu.
 - `new ReturnResult(Result.Ok(user))`, `UseReturnResponse` ve özel eşleyici yanıtlarında `data` alanı artık var; `IReturn<T>`'nin verisi yoksa değeri `null`.
 - `UseReturnResponse`'a verdiğin seçenekler artık uygulanıyor.
 - `ReturnResult` minimal API'de `{}` ve 200 yerine gerçek yanıtı döndürüyor. 204, 205 ve 304'te gövde yazılmıyor.
@@ -85,7 +87,7 @@ IReturn result = Result.Ok(user).WithTraceId();
 - `LogWithTemplate`; kalıplarda `{TraceId}`, `{ErrorCode}` ve hizalama (`{Level,-8}`).
 - `new DataAnnotationsValidator<T>(recursive: true)`: iç içe nesneleri, liste öğelerini ve record parametrelerini de doğrular.
 - Return.Map: kendi dönüşümün için `IReturnConverter<TSource, TDestination>` ve `MapperConfiguration.Use`; `explicit`/`implicit` operatörün için `Use<User, UserDto>(u => (UserDto)u)`.
-- Return.Map: `WithLogging` her dönüşümün başını, süresini ve hatasını `ILogger`'a yazar; nesnenin içeriğini yazmaz. Bunun için `Microsoft.Extensions.Logging.Abstractions` bağımlılığı eklendi. Return.Logging de kuruluysa başarısız dönüşüm iki kayıtta görünür: biri dönüşümün, biri dönen sonucun.
+- Return.Map: `WithLogging` her dönüşümün başını, süresini ve hatasını `ILogger`'a yazar. Nesnenin içeriğini yazmaz ama hata kaydında istisnanın iletisi bulunur. Bunun için `Microsoft.Extensions.Logging.Abstractions` bağımlılığı eklendi. Return.Logging de kuruluysa başarısız dönüşüm iki kayıtta görünür: biri dönüşümün, biri dönen sonucun.
 - Return.Map: dizi ve liste eşleme, `int` -> `int?` gibi çiftler, struct hedefler, eksik üyeleri bildiren `Strict()` ve `app.Services.UseReturnMapper()`.
 - Sembol paketleri (`snupkg`).
 
@@ -110,6 +112,7 @@ No 2.0 signature was removed or changed; code compiled against 2.0 keeps running
 **Return**
 
 - `Map`, `Bind`, `MapAsync` and `BindAsync` keep `ErrorCode`, `Critical` severity and `Context` on failure. Code that expected `Error` at the end of a chain may now see `Critical`, for which `ReturnResult` responds with 503 instead of 500. A carried failure is not reported to `ReturnHooks.OnCreated` again.
+- `Map` no longer drops the context, so what you attach with `WithContext` can end up in the HTTP response. **If you attach anything the client should not see**, check it before `ReturnResult` or `ToResponse()`.
 - `Map` keeps the warning severity, message, code and context on success.
 - `Combine` and `CombineAll` return `Critical` or `Warning` when an input has it. `CombineAll` also carries the error code.
 - `Ensure` uses the built-in message of the given error code and keeps the context.
@@ -120,7 +123,7 @@ No 2.0 signature was removed or changed; code compiled against 2.0 keeps running
 - `NullDataError` and `NullDataSuccess` are reported once instead of twice.
 - `new SuccessReturnStruct<T>()` and `new WarningReturnStruct<T>()` now have `Status = true`. For `default` values `Severity` is `Error`.
 - An async lambda passed to `OnSuccess` or `OnError` on a `Task` is awaited and its exception reaches the caller. It used to run unobserved.
-- `Exception` is not written to JSON (including `Return.Pure`).
+- `Exception` is not written by System.Text.Json (including `Return.Pure`). Newtonsoft.Json does not see this setting and still writes it, as in 2.0.
 - When an error message is missing in the requested language, the English one is used. With `InvariantGlobalization` the built-in messages are now English instead of empty.
 - Two `ReturnContext` objects with the same content are equal.
 
@@ -131,6 +134,7 @@ No 2.0 signature was removed or changed; code compiled against 2.0 keeps running
 - A request aborted by the client ends with 499, and `BadHttpRequestException` keeps its own status code.
 - An exception raised after the response has started is passed on to the server instead of being swallowed.
 - Error responses carry `Cache-Control: no-cache, no-store`; earlier content headers such as `ETag` and `Content-Length` are removed.
+- If the result of `CustomExceptionMapper` has a `TraceId`, the response keeps it; it used to be overwritten with the id of the request.
 - `data` is now present for `new ReturnResult(Result.Ok(user))`, `UseReturnResponse` and custom mappers; it is `null` when an `IReturn<T>` holds no data.
 - Options passed to `UseReturnResponse` are now applied.
 - In minimal APIs `ReturnResult` returns the real response instead of `{}` with 200. No body is written for 204, 205 and 304.
@@ -184,7 +188,7 @@ IReturn result = Result.Ok(user).WithTraceId();
 - `LogWithTemplate`; `{TraceId}`, `{ErrorCode}` and alignment (`{Level,-8}`) in templates.
 - `new DataAnnotationsValidator<T>(recursive: true)` also validates nested objects, list items and record parameters.
 - Return.Map: `IReturnConverter<TSource, TDestination>` and `MapperConfiguration.Use` for your own conversion; `Use<User, UserDto>(u => (UserDto)u)` for your `explicit`/`implicit` operator.
-- Return.Map: `WithLogging` writes the start, duration and failure of each conversion to `ILogger`, never the content of the object. This adds a dependency on `Microsoft.Extensions.Logging.Abstractions`. If Return.Logging is also installed, a failed conversion appears in two entries: one for the conversion and one for the returned result.
+- Return.Map: `WithLogging` writes the start, duration and failure of each conversion to `ILogger`. It does not write the content of the object, but a failure entry contains the exception's message. This adds a dependency on `Microsoft.Extensions.Logging.Abstractions`. If Return.Logging is also installed, a failed conversion appears in two entries: one for the conversion and one for the returned result.
 - Return.Map: array and list mapping, pairs such as `int` -> `int?`, struct destinations, `Strict()` to report missing members, and `app.Services.UseReturnMapper()`.
 - Symbol packages (`snupkg`).
 

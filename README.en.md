@@ -116,7 +116,7 @@ IReturn<User> result = Result.Create()
     .WithError("You are not allowed to do this")
     .WithErrorCode(ReturnErrorCode.Forbidden)
     .WithTraceId("a1b2")
-    .WithContext("ip", "10.0.0.7")
+    .WithContext("page", "invoices")
     .WithData(user)
     .Build();
 ```
@@ -219,7 +219,7 @@ Console.WriteLine(text.Status); // False
 Console.WriteLine(text.Exception?.GetType().Name); // FileNotFoundException
 ```
 
-The lambda has to return an `IReturn`. If your method returns a plain value, wrap it in `Result.Ok` as above. `Result.TryAsync` does the same for async work. A cancelled operation comes back with `OperationCancelled` (5002), and one cancelled by a timeout with `Timeout` (4003).
+The lambda has to return an `IReturn`. If your method returns a plain value, wrap it in `Result.Ok` as above. `Message` holds the exception's own message, which can contain a file path or a server name. If the result goes to a client, give your own: `Result.Try(..., ex => Result.Fail<string>("Could not read the file", ex))`. `Result.TryAsync` does the same for async work. A cancelled operation comes back with `OperationCancelled` (5002), and one cancelled by a timeout with `Timeout` (4003).
 
 ## Error codes and languages
 
@@ -311,6 +311,10 @@ public class UsersController : ControllerBase
     public IReturn<User> Get(int id) => FindUser(id);
 }
 ```
+
+If an action returns `Ok(result)` or `NotFound(result)`, that code is used; a failed result does not change it.
+
+Whatever you attach with `WithContext` also goes to the client, in the `context` field of the response. Do not put anything there that should stay inside, such as an IP address or a SQL statement.
 
 If you want to build the body yourself, `result.ToResponse()` gives you the same fields as a dictionary: `Ok(result.ToResponse())`.
 
@@ -480,7 +484,7 @@ dbug: Mapping[0]
 Ada Lovelace
 ```
 
-A web project already has `AddConsole`; a console app needs the `Microsoft.Extensions.Logging.Console` package. The time shown belongs to the first conversion of the application, so it includes .NET compiling the code for the first time; the ones after it are much shorter. Only the type names are written to the log, never the content of the object. The started and finished entries use the `Debug` level, failures always use `Error`.
+A web project already has `AddConsole`; a console app needs the `Microsoft.Extensions.Logging.Console` package. The time shown belongs to the first conversion of the application, so it includes .NET compiling the code for the first time; the ones after it are much shorter. The log gets the names of the types, not the content of the object. When a conversion throws, the exception is written with its message, so data you put in that message ends up in the log. The started and finished entries use the `Debug` level, failures always use `Error`.
 
 An operator is not picked up by itself, the `Use` line is needed. A registered conversion also works for list items and for members whose types differ. For a one-off you do not need to register anything: `result.Map(user => (UserDto)user!)` (`using Return.Extensions`). That shortcut neither catches exceptions nor logs.
 

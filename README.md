@@ -116,7 +116,7 @@ IReturn<User> result = Result.Create()
     .WithError("Bu işlem için yetkin yok")
     .WithErrorCode(ReturnErrorCode.Forbidden)
     .WithTraceId("a1b2")
-    .WithContext("ip", "10.0.0.7")
+    .WithContext("sayfa", "faturalar")
     .WithData(user)
     .Build();
 ```
@@ -219,7 +219,7 @@ Console.WriteLine(text.Status); // False
 Console.WriteLine(text.Exception?.GetType().Name); // FileNotFoundException
 ```
 
-Lambda `IReturn` döndürmeli; elindeki metot düz değer döndürüyorsa örnekteki gibi `Result.Ok` ile sar. Async işler için `Result.TryAsync` var. İptal edilen iş `OperationCancelled` (5002), zaman aşımından gelen iptal `Timeout` (4003) koduyla döner.
+Lambda `IReturn` döndürmeli; elindeki metot düz değer döndürüyorsa örnekteki gibi `Result.Ok` ile sar. `Message` alanına istisnanın kendi iletisi yazılır ve bu ileti dosya yolu ya da sunucu adı içerebilir. Sonuç istemciye gidecekse kendi mesajını ver: `Result.Try(..., ex => Result.Fail<string>("Dosya okunamadı", ex))`. Async işler için `Result.TryAsync` var. İptal edilen iş `OperationCancelled` (5002), zaman aşımından gelen iptal `Timeout` (4003) koduyla döner.
 
 ## Hata kodları ve dil
 
@@ -313,6 +313,10 @@ public class UsersController : ControllerBase
     public IReturn<User> Get(int id) => FindUser(id);
 }
 ```
+
+Action'da `Ok(result)` ya da `NotFound(result)` yazarsan o kod kullanılır, sonucun başarısız olması kodu değiştirmez.
+
+`WithContext` ile eklediğin bilgiler de yanıtın `context` alanında istemciye gider. IP adresi ya da SQL gibi yalnız içeride kalması gereken bir şeyi oraya koyma.
 
 Gövdeyi kendin kurmak istersen `result.ToResponse()` aynı alanları bir sözlük olarak verir: `Ok(result.ToResponse())`.
 
@@ -483,7 +487,7 @@ dbug: Mapping[0]
 Ada Lovelace
 ```
 
-Web projesinde `AddConsole` hazır gelir, konsol uygulamasında `Microsoft.Extensions.Logging.Console` paketini eklersin. Süre uygulamanın ilk dönüşümüne ait, içinde .NET'in kodu ilk kez derlemesi de var; sonrakiler çok daha kısa sürer. Loga yalnız türlerin adı yazılır, nesnenin içeriği yazılmaz. Başladı ve bitti satırları `Debug` düzeyindedir, hata her zaman `Error` düzeyinde yazılır.
+Web projesinde `AddConsole` hazır gelir, konsol uygulamasında `Microsoft.Extensions.Logging.Console` paketini eklersin. Süre uygulamanın ilk dönüşümüne ait, içinde .NET'in kodu ilk kez derlemesi de var; sonrakiler çok daha kısa sürer. Loga nesnenin içeriği değil türlerin adı yazılır; dönüşüm patlarsa istisna da iletisiyle birlikte yazılır, yani iletiye koyduğun veri loga girer. Başladı ve bitti satırları `Debug` düzeyindedir, hata her zaman `Error` düzeyinde yazılır.
 
 Operatör kendiliğinden bulunmaz, `Use` satırı gerekir. Kaydettiğin dönüşüm liste öğelerinde ve türü tutmayan üyelerde de çalışır. Tek seferlik iş için kayda bile gerek yok: `result.Map(user => (UserDto)user!)` (`using Return.Extensions`). Bu kısa yol istisnayı yakalamaz ve loglamaz.
 
