@@ -1,4 +1,8 @@
-﻿# Return v2.0.0 — Kapsamlı Benchmark Sonuçları
+﻿# Return v2.0.0 — Benchmark Sonuçları
+
+Bu ölçümler 2.0.0 ile, tek bir makinede ve `Test/Blog.Benchmark` içindeki `Stopwatch` döngüsüyle alındı. 2.1.0'da eşleyici, zincir metotları, doğrulama ve loglama değişti; ölçüm yinelenmedi. Rakamları birbirine oranlamak için kullan, 2.1.0'ın süresi diye okuma.
+
+These figures were taken with 2.0.0, on one machine, with the `Stopwatch` loop in `Test/Blog.Benchmark`. The mapper, the chaining methods, validation and logging changed in 2.1.0 and nothing was measured again. Use them to compare one row with another, not as 2.1.0 timings.
 
 ## İçindekiler / Table of Contents
 
@@ -441,20 +445,18 @@ En çok bellek kullanan işlemler (bytes/op, azalan sırada).
 
 ## Sonuç
 
-- **En hızlı mapper:** Manuel mapping her zaman en hızlı, ancak en çok kod yazımını gerektirir
-- **Return.Map:** Expression tree cache ile AutoMapper'dan hızlı, manuele yakın performans
-- **Mapster:** AutoMapper ve Return.Map arasında performans sunar
-- **AutoMapper:** En esnek ancak en yavaş mapper
-- **Struct tipler:** Record tiplere göre heap allocation yok,boxing olmadığında en hızlı seçenek
-- **Pure Return:** Full Return'den hafif, daha az özellik ama daha düşük overhead
-- **Return.Map extension (IReturn.Map<>):** Extract→Map→Wrap pattern'ini tek çağrıda yapar
+- **Tek nesne eşleme:** Elle yazılan en hızlısı (25,9 ns). Sonra Mapster (85,1), Return.Map (130,1) ve AutoMapper (211,8) geliyor.
+- **100 öğelik liste:** Sıra değişiyor: elle 2650,7 ns, AutoMapper 2876,5, Mapster 3982,4, Return.Map 7973,9. Return.Map burada hem en yavaşı hem en çok bellek ayıranı (21728 bayt).
+- **`IReturn.Map<>()`:** Veriyi çıkarıp eşleyip yeniden sarmaktan yavaş: 97,4 ns yerine 216,0 ns ve 272 bayt yerine 1320 bayt. 2.0.0 ayar verilmemişken her çağrıda yeni bir eşleyici kuruyordu, 2.1.0 tek bir tane kullanıyor; yeni rakam ölçülmedi.
+- **Struct tipler:** `SuccessReturnStruct<T>` 7,9 ns ve sıfır bayt, `SuccessReturn<T>` 26,7 ns ve 64 bayt. `IReturn`'e atanan struct kutulanıyor: 35,0 ns ve 56 bayt.
+- **Return.Pure:** `Result.Ok(dto)` 18,0 ns ve 48 bayt, ana pakette 22,8 ns ve 64 bayt.
 
 ---
 
 
 # English
 
-# Return v2.0.0 — Comprehensive Benchmark Results
+# Return v2.0.0 — Benchmark Results
 
 **Date:** 2026-04-27 11:56:58  
 **Machine:** TAHA  
@@ -867,10 +869,8 @@ Top memory consumers (bytes/op, descending).
 
 ## Conclusion
 
-- **Fastest mapper:** Manual mapping is always fastest, but requires the most code
-- **Return.Map:** With expression tree caching, faster than AutoMapper, close to manual performance
-- **Mapster:** Offers performance between AutoMapper and Return.Map
-- **AutoMapper:** Most flexible but slowest mapper
-- **Struct types:** No heap allocation compared to record types, fastest option when no boxing occurs
-- **Pure Return:** Lighter than Full Return, fewer features but lower overhead
-- **Return.Map extension (IReturn.Map<>):** Combines extract→map→wrap pattern in a single call
+- **Mapping one object:** Code written by hand is the fastest (25.9 ns), followed by Mapster (85.1), Return.Map (130.1) and AutoMapper (211.8).
+- **A list of 100 items:** The order changes: by hand 2650.7 ns, AutoMapper 2876.5, Mapster 3982.4, Return.Map 7973.9. Here Return.Map is both the slowest and the one that allocates the most (21728 bytes).
+- **`IReturn.Map<>()`:** Slower than taking the data out, mapping it and wrapping it again: 216.0 ns instead of 97.4 ns, and 1320 bytes instead of 272. Without a configuration 2.0.0 created a new mapper on every call, 2.1.0 uses a single one; there is no new measurement.
+- **Struct types:** `SuccessReturnStruct<T>` takes 7.9 ns and no memory, `SuccessReturn<T>` 26.7 ns and 64 bytes. A struct assigned to an `IReturn` is boxed: 35.0 ns and 56 bytes.
+- **Return.Pure:** `Result.Ok(dto)` takes 18.0 ns and 48 bytes, 22.8 ns and 64 bytes in the main package.

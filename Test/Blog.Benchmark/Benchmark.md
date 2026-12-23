@@ -263,13 +263,7 @@ En çok bellek kullanan işlemler (bytes/op, azalan sırada).
 
 ## Sonuç
 
-- **En hızlı mapper:** Manuel mapping her zaman en hızlı, ancak en çok kod yazımını gerektirir
-- **Return.Map:** Expression tree cache ile AutoMapper'dan hızlı, manuele yakın performans
-- **Mapster:** AutoMapper ve Return.Map arasında performans sunar
-- **AutoMapper:** En esnek ancak en yavaş mapper
-- **Struct tipler:** Record tiplere göre heap allocation yok,boxing olmadığında en hızlı seçenek
-- **Pure Return:** Full Return'den hafif, daha az özellik ama daha düşük overhead
-- **Return.Map extension (IReturn.Map<>):** Extract→Map→Wrap pattern'ini tek çağrıda yapar
+Bu dosya 2.0.0'ın daha eski bir ölçümü. Değerlendirme, sonraki ölçümle birlikte kökteki [Benchmark.md](../../Benchmark.md) dosyasında.
 
 ---
 
@@ -538,10 +532,4 @@ Top memory consumers (bytes/op, descending).
 
 ## Conclusion
 
-- **Fastest mapper:** Manual mapping is always fastest, but requires the most code
-- **Return.Map:** With expression tree caching, faster than AutoMapper, close to manual performance
-- **Mapster:** Offers performance between AutoMapper and Return.Map
-- **AutoMapper:** Most flexible but slowest mapper
-- **Struct types:** No heap allocation compared to record types, fastest option when no boxing occurs
-- **Pure Return:** Lighter than Full Return, fewer features but lower overhead
-- **Return.Map extension (IReturn.Map<>):** Combines extract→map→wrap pattern in a single call
+This file is an earlier run of 2.0.0. The conclusions are in [Benchmark.md](../../Benchmark.md) at the root, together with the later run.

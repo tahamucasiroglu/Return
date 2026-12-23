@@ -93,6 +93,8 @@ public static class ReturnBenchmarks
     private const int ListSize = 100;
     private const int BatchCount = 7;
 
+    private static readonly string ReturnVersion = typeof(Result).Assembly.GetName().Version!.ToString(3);
+
     private static IMapper? _autoMapper;
     private static ReturnMapper? _returnMapper;
     private static BenchSource? _source;
@@ -111,7 +113,7 @@ public static class ReturnBenchmarks
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         Console.WriteLine("╔══════════════════════════════════════════════════════════════╗");
-        Console.WriteLine("║  Return v2.0.0 — Kapsamlı Micro-Benchmark                  ║");
+        Console.WriteLine($"║  {$"Return v{ReturnVersion} — Micro-Benchmark",-60}║");
         Console.WriteLine("╚══════════════════════════════════════════════════════════════╝");
         Console.WriteLine($"Tarih/Date:     {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         Console.WriteLine($"Makine/Machine: {Environment.MachineName}");
@@ -807,7 +809,7 @@ public static class ReturnBenchmarks
         var now = DateTime.Now;
 
         // ===== TURKISH SECTION =====
-        sb.AppendLine("# Return v2.0.0 — Kapsamlı Benchmark Sonuçları");
+        sb.AppendLine($"# Return v{ReturnVersion} — Benchmark Sonuçları");
         sb.AppendLine();
         sb.AppendLine("## İçindekiler / Table of Contents");
         sb.AppendLine();
@@ -821,7 +823,6 @@ public static class ReturnBenchmarks
         sb.AppendLine("  - [6. Pure vs Full Return](#6-pure-vs-full-return-karşılaştırması)");
         sb.AppendLine("  - [7. Birleşik Pipeline](#7-birleşik-pipeline-combined-pipeline)");
         sb.AppendLine("  - [Çapraz Analiz](#çapraz-analiz)");
-        sb.AppendLine("  - [Sonuç](#sonuç)");
         sb.AppendLine("- [English](#english)");
         sb.AppendLine("  - [Summary Comparison](#summary-comparison-table)");
         sb.AppendLine("  - [Object Creation](#1-object-creation)");
@@ -832,7 +833,6 @@ public static class ReturnBenchmarks
         sb.AppendLine("  - [Pure vs Full Return](#6-pure-vs-full-return-comparison)");
         sb.AppendLine("  - [Combined Pipeline](#7-combined-pipeline)");
         sb.AppendLine("  - [Cross Analysis](#cross-analysis)");
-        sb.AppendLine("  - [Conclusion](#conclusion)");
         sb.AppendLine();
         sb.AppendLine();
         sb.AppendLine("---");
@@ -1152,17 +1152,6 @@ public static class ReturnBenchmarks
             sb.AppendLine();
         }
 
-        // Conclusion
-        sb.AppendLine("## Sonuç");
-        sb.AppendLine();
-        sb.AppendLine("- **En hızlı mapper:** Manuel mapping her zaman en hızlı, ancak en çok kod yazımını gerektirir");
-        sb.AppendLine("- **Return.Map:** Expression tree cache ile AutoMapper'dan hızlı, manuele yakın performans");
-        sb.AppendLine("- **Mapster:** AutoMapper ve Return.Map arasında performans sunar");
-        sb.AppendLine("- **AutoMapper:** En esnek ancak en yavaş mapper");
-        sb.AppendLine("- **Struct tipler:** Record tiplere göre heap allocation yok,boxing olmadığında en hızlı seçenek");
-        sb.AppendLine("- **Pure Return:** Full Return'den hafif, daha az özellik ama daha düşük overhead");
-        sb.AppendLine("- **Return.Map extension (IReturn.Map<>):** Extract→Map→Wrap pattern'ini tek çağrıda yapar");
-        sb.AppendLine();
         sb.AppendLine("---");
         sb.AppendLine();
         sb.AppendLine();
@@ -1170,7 +1159,7 @@ public static class ReturnBenchmarks
         // ===== ENGLISH SECTION =====
         sb.AppendLine("# English");
         sb.AppendLine();
-        sb.AppendLine("# Return v2.0.0 — Comprehensive Benchmark Results");
+        sb.AppendLine($"# Return v{ReturnVersion} — Benchmark Results");
         sb.AppendLine();
         sb.AppendLine($"**Date:** {now:yyyy-MM-dd HH:mm:ss}  ");
         sb.AppendLine($"**Machine:** {Environment.MachineName}  ");
@@ -1459,17 +1448,6 @@ public static class ReturnBenchmarks
             }
             sb.AppendLine();
         }
-
-        // Conclusion
-        sb.AppendLine("## Conclusion");
-        sb.AppendLine();
-        sb.AppendLine("- **Fastest mapper:** Manual mapping is always fastest, but requires the most code");
-        sb.AppendLine("- **Return.Map:** With expression tree caching, faster than AutoMapper, close to manual performance");
-        sb.AppendLine("- **Mapster:** Offers performance between AutoMapper and Return.Map");
-        sb.AppendLine("- **AutoMapper:** Most flexible but slowest mapper");
-        sb.AppendLine("- **Struct types:** No heap allocation compared to record types, fastest option when no boxing occurs");
-        sb.AppendLine("- **Pure Return:** Lighter than Full Return, fewer features but lower overhead");
-        sb.AppendLine("- **Return.Map extension (IReturn.Map<>):** Combines extract→map→wrap pattern in a single call");
 
         return sb.ToString();
     }
