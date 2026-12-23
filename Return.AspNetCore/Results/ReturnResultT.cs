@@ -25,16 +25,19 @@ public class ReturnResult<T> : IActionResult, IResult
 		_statusCode = statusCode;
 	}
 
-	public Task ExecuteResultAsync(ActionContext context) => WriteAsync(context.HttpContext);
+	public Task ExecuteResultAsync(ActionContext context) => WriteAsync(context.HttpContext, isMvc: true);
 
-	public Task ExecuteAsync(HttpContext httpContext) => WriteAsync(httpContext);
+	public Task ExecuteAsync(HttpContext httpContext) => WriteAsync(httpContext, isMvc: false);
 
-	private Task WriteAsync(HttpContext context)
+	private Task WriteAsync(HttpContext context, bool isMvc)
 	{
 		if (context.Response.HasStarted)
 			return Task.CompletedTask;
 
+		var options = ReturnResponseWriter.ResolveOptions(context.RequestServices);
+		var statusCode = _statusCode ?? ReturnResponseWriter.GetStatusCode(_result, options);
+
 		// Verisi olmayan sonuçta da "data": null yazılır; istemci alanın hep var olduğuna güvenebilir.
-		return ReturnResponseWriter.WriteResultAsync(context, _result, _result.ToResponse(), new ReturnAspNetCoreOptions(), _statusCode);
+		return ReturnResponseWriter.WriteAsync(context, statusCode, _result.ToResponse(), options, isMvc);
 	}
 }

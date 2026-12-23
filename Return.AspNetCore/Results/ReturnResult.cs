@@ -25,15 +25,18 @@ public class ReturnResult : IActionResult, IResult
 		_statusCode = statusCode;
 	}
 
-	public Task ExecuteResultAsync(ActionContext context) => WriteAsync(context.HttpContext);
+	public Task ExecuteResultAsync(ActionContext context) => WriteAsync(context.HttpContext, isMvc: true);
 
-	public Task ExecuteAsync(HttpContext httpContext) => WriteAsync(httpContext);
+	public Task ExecuteAsync(HttpContext httpContext) => WriteAsync(httpContext, isMvc: false);
 
-	private Task WriteAsync(HttpContext context)
+	private Task WriteAsync(HttpContext context, bool isMvc)
 	{
 		if (context.Response.HasStarted)
 			return Task.CompletedTask;
 
-		return ReturnResponseWriter.WriteResultAsync(context, _result, ReturnResponseWriter.BuildBody(_result), new ReturnAspNetCoreOptions(), _statusCode);
+		var options = ReturnResponseWriter.ResolveOptions(context.RequestServices);
+		var statusCode = _statusCode ?? ReturnResponseWriter.GetStatusCode(_result, options);
+
+		return ReturnResponseWriter.WriteAsync(context, statusCode, ReturnResponseWriter.BuildBody(_result), options, isMvc);
 	}
 }

@@ -8,11 +8,11 @@ namespace Return.AspNetCore.Middleware;
 /// <summary>
 /// [TR] HttpContext.Items[ItemKey] icine konan IReturn'u JSON yanit olarak yazar ve
 /// HTTP durum kodunu severity'ye gore belirler. Items'i uygulama doldurur;
-/// denetleyiciden donen IReturn kendiliginden buraya gelmez.
+/// denetleyiciden donen IReturn icin AddReturnResults kullanin.
 /// <para></para>
 /// [EN] Writes the IReturn placed in HttpContext.Items[ItemKey] as a JSON response and
 /// sets the HTTP status code based on severity. The application fills Items;
-/// an IReturn returned from a controller does not get here by itself.
+/// for an IReturn returned from a controller use AddReturnResults.
 /// </summary>
 public class ReturnResponseMiddleware
 {
@@ -37,6 +37,7 @@ public class ReturnResponseMiddleware
 		await _next(context);
 
 		if (!context.Response.HasStarted && context.Items[ItemKey] is IReturn result)
-			await ReturnResponseWriter.WriteResultAsync(context, result, ReturnResponseWriter.BuildBody(result), _options);
+			await ReturnResponseWriter.WriteAsync(
+				context, ReturnResponseWriter.GetStatusCode(result, _options), ReturnResponseWriter.BuildBody(result), _options);
 	}
 }

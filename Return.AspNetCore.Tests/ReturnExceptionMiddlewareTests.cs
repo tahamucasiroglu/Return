@@ -167,6 +167,19 @@ public class ReturnExceptionMiddlewareTests
 		Assert.Equal(500, (await Run(new Exception(), new() { StatusCodeMapper = (_, _) => throw new FormatException() })).Response.StatusCode);
 	}
 
+	[Fact]
+	public async Task Mapped_ErrorCode_Is_Used_When_Enabled()
+	{
+		ReturnAspNetCoreOptions Options(bool map) => new()
+		{
+			CustomExceptionMapper = _ => Result.Fail(ReturnErrorCode.NotFound),
+			MapErrorCodeToStatusCode = map
+		};
+
+		Assert.Equal(404, (await Run(new Exception(), Options(true))).Response.StatusCode);
+		Assert.Equal(500, (await Run(new Exception(), Options(false))).Response.StatusCode);
+	}
+
 	// ---- Eşleyicinin verisi, TraceId ve eşleyici hataları ----
 
 	[Fact]

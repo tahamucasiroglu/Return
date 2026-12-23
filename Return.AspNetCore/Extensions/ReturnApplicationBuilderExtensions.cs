@@ -16,28 +16,36 @@ public static class ReturnApplicationBuilderExtensions
 	/// <summary>
 	/// [TR] Return exception handler middleware'ini ekler.
 	/// Tum exception'lari yakalar, IReturn formatinda JSON doner.
+	/// configure verilmezse AddReturnAspNetCore ile kaydedilen secenekler kullanilir.
 	/// <para></para>
 	/// [EN] Adds Return exception handler middleware.
 	/// Catches all exceptions and returns IReturn-formatted JSON.
+	/// Without configure, the options registered with AddReturnAspNetCore are used.
 	/// </summary>
 	public static IApplicationBuilder UseReturnExceptionHandler(this IApplicationBuilder app, Action<ReturnAspNetCoreOptions>? configure = null)
 	{
-		var options = new ReturnAspNetCoreOptions();
-		configure?.Invoke(options);
-
-		return app.UseMiddleware<ReturnExceptionMiddleware>(options);
+		return app.UseMiddleware<ReturnExceptionMiddleware>(CreateOptions(app, configure));
 	}
 
 	/// <summary>
 	/// [TR] Return response middleware'ini ekler.
+	/// configure verilmezse AddReturnAspNetCore ile kaydedilen secenekler kullanilir.
 	/// <para></para>
 	/// [EN] Adds Return response middleware.
+	/// Without configure, the options registered with AddReturnAspNetCore are used.
 	/// </summary>
 	public static IApplicationBuilder UseReturnResponse(this IApplicationBuilder app, Action<ReturnAspNetCoreOptions>? configure = null)
 	{
-		var options = new ReturnAspNetCoreOptions();
-		configure?.Invoke(options);
+		return app.UseMiddleware<ReturnResponseMiddleware>(CreateOptions(app, configure));
+	}
 
-		return app.UseMiddleware<ReturnResponseMiddleware>(options);
+	private static ReturnAspNetCoreOptions CreateOptions(IApplicationBuilder app, Action<ReturnAspNetCoreOptions>? configure)
+	{
+		if (configure is null)
+			return ReturnResponseWriter.ResolveOptions(app.ApplicationServices);
+
+		var options = new ReturnAspNetCoreOptions();
+		configure(options);
+		return options;
 	}
 }

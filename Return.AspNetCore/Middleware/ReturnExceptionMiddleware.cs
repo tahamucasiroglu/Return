@@ -64,6 +64,7 @@ public class ReturnExceptionMiddleware
 			?? Result.Critical(GetMessage(exception), exception);
 		var statusCode = Guard(() => _options.StatusCodeMapper?.Invoke(exception, result), logger)
 			?? (exception as BadHttpRequestException)?.StatusCode
+			?? ReturnResponseWriter.FromErrorCode(result, _options)
 			?? _options.DefaultErrorStatusCode;
 
 		var body = ReturnResponseWriter.BuildBody(result);
