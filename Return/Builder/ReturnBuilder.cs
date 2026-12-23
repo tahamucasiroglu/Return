@@ -3,6 +3,7 @@ using System;
 using Return.Abstract;
 using Return.Concrete;
 using Return.Context;
+using Return.Localization;
 
 namespace Return.Builder;
 
@@ -19,12 +20,13 @@ public class ReturnBuilder
 	internal int? _errorCode;
 	internal Severity _severity = Severity.Success;
 	internal ReturnContext? _context;
+	private bool _messageIsExplicit;
 
 	public ReturnBuilder WithSuccess(string? message = null)
 	{
 		_status = true;
 		_severity = Severity.Success;
-		_message = message;
+		SetStateMessage(message);
 		return this;
 	}
 
@@ -32,7 +34,7 @@ public class ReturnBuilder
 	{
 		_status = false;
 		_severity = Severity.Error;
-		_message = message;
+		SetStateMessage(message);
 		return this;
 	}
 
@@ -40,7 +42,7 @@ public class ReturnBuilder
 	{
 		_status = true;
 		_severity = Severity.Warning;
-		_message = message;
+		SetStateMessage(message);
 		return this;
 	}
 
@@ -48,19 +50,22 @@ public class ReturnBuilder
 	{
 		_status = false;
 		_severity = Severity.Critical;
-		_message = message;
+		SetStateMessage(message);
 		return this;
 	}
 
 	public ReturnBuilder WithStatus(bool status)
 	{
 		_status = status;
+		if (status != (_severity is Severity.Success or Severity.Warning))
+			_severity = status ? Severity.Success : Severity.Error;
 		return this;
 	}
 
 	public ReturnBuilder WithMessage(string message)
 	{
 		_message = message;
+		_messageIsExplicit = true;
 		return this;
 	}
 
@@ -119,11 +124,24 @@ public class ReturnBuilder
 	{
 		return _severity switch
 		{
-			Severity.Warning => new WarningReturn(_errorCode, _message, _exception) { Context = _context },
-			Severity.Critical => new CriticalReturn(_errorCode, _message, _exception) { Context = _context },
-			Severity.Error => new ErrorReturn(_errorCode, _message, _exception) { Context = _context },
-			_ => new SuccessReturn(_errorCode, _message, _exception) { Context = _context }
+			Severity.Warning => new WarningReturn(ResolvedMessage, _exception, _errorCode, _context, notify: true),
+			Severity.Critical => new CriticalReturn(ResolvedMessage, _exception, _errorCode, _context, notify: true),
+			Severity.Error => new ErrorReturn(ResolvedMessage, _exception, _errorCode, _context, notify: true),
+			_ => new SuccessReturn(_message, _exception, _errorCode, _context, notify: true)
 		};
+	}
+
+	internal string? ResolvedMessage => ErrorMessageResolver.Resolve(_message, _errorCode);
+
+	// WithMessage ile verilen mesaj, sonradan gelen parametresiz WithError() gibi çağrılarda korunur;
+	// önceki durumun kendi mesajı ise yeni duruma taşınmaz.
+	private void SetStateMessage(string? message)
+	{
+		if (message is null && _messageIsExplicit)
+			return;
+
+		_message = message;
+		_messageIsExplicit = false;
 	}
 }
 
@@ -231,10 +249,10 @@ public class ReturnBuilder<T>
 	{
 		return _inner._severity switch
 		{
-			Severity.Warning => new WarningReturn<T>(_data, _inner._message, _inner._exception) { ErrorCode = _inner._errorCode, Context = _inner._context },
-			Severity.Critical => new CriticalReturn<T>(_data, _inner._message, _inner._exception) { ErrorCode = _inner._errorCode, Context = _inner._context },
-			Severity.Error => new ErrorReturn<T>(_data, _inner._message, _inner._exception) { ErrorCode = _inner._errorCode, Context = _inner._context },
-			_ => new SuccessReturn<T>(_data, _inner._message) { ErrorCode = _inner._errorCode, Context = _inner._context }
+			Severity.Warning => new WarningReturn<T>(_data, _inner.ResolvedMessage, _inner._exception, _inner._errorCode, _inner._context, notify: true),
+			Severity.Critical => new CriticalReturn<T>(_data, _inner.ResolvedMessage, _inner._exception, _inner._errorCode, _inner._context, notify: true),
+			Severity.Error => new ErrorReturn<T>(_data, _inner.ResolvedMessage, _inner._exception, _inner._errorCode, _inner._context, notify: true),
+			_ => new SuccessReturn<T>(_data, _inner._message, _inner._exception, _inner._errorCode, _inner._context, notify: true)
 		};
 	}
 }

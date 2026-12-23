@@ -2,6 +2,7 @@
 using System;
 using Return.Abstract;
 using Return.Base;
+using Return.Context;
 using Return.Hooks;
 
 namespace Return.Concrete;
@@ -37,4 +38,15 @@ public sealed record SuccessReturn : Base.Return
 
 	public SuccessReturn(ReturnErrorCode errorCode, string? message = null, Exception? exception = null)
 		: this((int)errorCode, message, exception) { }
+
+	/// <summary>
+	/// [TR] Bütün alanları tek seferde alır, böylece hook sonucu eksiksiz görür.
+	/// notify false ise bu sonuç daha önce bildirilmiş bir sonucun devamıdır.
+	/// <para></para>
+	/// [EN] Takes every field at once so the hook sees the complete result.
+	/// notify is false when this result continues one that was already reported.
+	/// </summary>
+	internal SuccessReturn(string? message, Exception? exception, int? errorCode, ReturnContext? context, bool notify)
+		: base(true, message, exception, errorCode, context)
+	{ if (notify) ReturnHooks.NotifyCreated(this); }
 }

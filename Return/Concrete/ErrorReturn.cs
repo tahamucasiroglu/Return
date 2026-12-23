@@ -2,6 +2,7 @@
 using System;
 using Return.Abstract;
 using Return.Base;
+using Return.Context;
 using Return.Hooks;
 using Return.Localization;
 
@@ -41,4 +42,15 @@ public sealed record ErrorReturn : Base.Return
 
 	public ErrorReturn(ReturnErrorCode errorCode)
 		: this((int)errorCode, null, null) { }
+
+	/// <summary>
+	/// [TR] Bütün alanları tek seferde alır, böylece hook sonucu eksiksiz görür.
+	/// notify false ise bu sonuç daha önce bildirilmiş bir sonucun devamıdır.
+	/// <para></para>
+	/// [EN] Takes every field at once so the hook sees the complete result.
+	/// notify is false when this result continues one that was already reported.
+	/// </summary>
+	internal ErrorReturn(string? message, Exception? exception, int? errorCode, ReturnContext? context, bool notify)
+		: base(false, message, exception, errorCode, context)
+	{ if (notify) ReturnHooks.NotifyCreated(this); }
 }
