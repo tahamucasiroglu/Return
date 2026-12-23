@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 using Return.Pure.Abstract;
 
 namespace Return.Pure.Base;
@@ -8,4 +9,4 @@ namespace Return.Pure.Base;
 /// <para></para>
 /// [EN] Base implementation of IReturn. Contains Status, Message, Exception.
 /// </summary>
-public record Return(bool Status, string? Message, Exception? Exception) : IReturn;
+public record Return(bool Status, string? Message, [property: JsonIgnore] Exception? Exception) : IReturn;

@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 using Return.Abstract;
 using Return.Context;
 
@@ -19,7 +20,7 @@ namespace Return.Structs;
 public readonly record struct SuccessReturnStruct<T>(
 	T? Data = default,
 	string? Message = null,
-	Exception? Exception = null,
+	[property: JsonIgnore] Exception? Exception = null,
 	bool Status = true,
 	int? ErrorCode = null,
 	ReturnContext? Context = null) : IReturn<T>, IContextCarrier

@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 using Return.Context;
 
 namespace Return.Abstract;
@@ -36,6 +37,12 @@ public interface IReturn
 	/// <para></para>
 	/// [EN] Exception instance if an error occurred; otherwise null.
 	/// </summary>
+	/// <remarks>
+	/// [TR] JSON çıktısına yazılmaz: iç ayrıntıları sızdırır, fırlatılmış istisnayı System.Text.Json yazamaz.
+	/// <para></para>
+	/// [EN] Not written to JSON: it would leak internals, and System.Text.Json cannot write a thrown exception.
+	/// </remarks>
+	[JsonIgnore]
 	Exception? Exception { get; init; }
 
 	/// <summary>

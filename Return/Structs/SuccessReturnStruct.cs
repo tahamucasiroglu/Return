@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 using Return.Abstract;
 using Return.Context;
 
@@ -38,6 +39,7 @@ public readonly record struct SuccessReturnStruct : IReturn, IContextCarrier
 	/// <para></para>
 	/// [EN] Exception instance if an error occurred; otherwise null.
 	/// </summary>
+	[JsonIgnore]
 	public Exception? Exception { get; init; }
 
 	/// <summary>
