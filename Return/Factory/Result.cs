@@ -23,6 +23,13 @@ public static class Result
 
 	public static IReturn Ok() => new SuccessReturn();
 
+	/// <summary>
+	/// [TR] Mesajlı, verisiz başarı. Veri string ise bu metot seçilir ve değer mesaja yazılır;
+	/// veri olarak vermek için Result.Ok&lt;string&gt;(deger) ya da Result.Ok(data: deger) yazın.
+	/// <para></para>
+	/// [EN] Success with a message and no data. A string argument binds here and ends up in Message;
+	/// to pass it as data write Result.Ok&lt;string&gt;(value) or Result.Ok(data: value).
+	/// </summary>
 	public static IReturn Ok(string? message) => new SuccessReturn(message);
 
 	public static IReturn<T> Ok<T>(T? data) => new SuccessReturn<T>(data);
@@ -77,6 +84,8 @@ public static class Result
 
 	// ============================================================
 	// WARN — WARNING with ErrorCode
+	// int kodlu surum bilerek yok: Warn(5, "mesaj") veriyi 5 olan uyaridir.
+	// Kendi kodunuz icin Warn((ReturnErrorCode)6001, "mesaj") yazin.
 	// ============================================================
 
 	public static IReturn Warn(ReturnErrorCode code) => new WarningReturn(code);
@@ -222,6 +231,37 @@ public static class Result
 
 	public static IReturn<T> Fail<T>(int errorCode)
 		=> new ErrorReturn<T>((ReturnErrorCode)errorCode);
+
+	public static IReturn Fail(int errorCode, string? message, Exception? exception)
+		=> new ErrorReturn(errorCode, message, exception);
+
+	public static IReturn<T> Fail<T>(int errorCode, string? message)
+		=> new ErrorReturn<T>((ReturnErrorCode)errorCode, message);
+
+	public static IReturn<T> Fail<T>(int errorCode, string? message, Exception? exception)
+		=> new ErrorReturn<T>((ReturnErrorCode)errorCode, message, exception);
+
+	// ============================================================
+	// CRITICAL with int errorCode
+	// ============================================================
+
+	public static IReturn Critical(int errorCode)
+		=> new CriticalReturn(errorCode, null, null);
+
+	public static IReturn Critical(int errorCode, string? message)
+		=> new CriticalReturn(errorCode, message, null);
+
+	public static IReturn Critical(int errorCode, string? message, Exception? exception)
+		=> new CriticalReturn(errorCode, message, exception);
+
+	public static IReturn<T> Critical<T>(int errorCode)
+		=> new CriticalReturn<T>((ReturnErrorCode)errorCode);
+
+	public static IReturn<T> Critical<T>(int errorCode, string? message)
+		=> new CriticalReturn<T>((ReturnErrorCode)errorCode, message);
+
+	public static IReturn<T> Critical<T>(int errorCode, string? message, Exception? exception)
+		=> new CriticalReturn<T>((ReturnErrorCode)errorCode, message, exception);
 
 	// ============================================================
 	// TRY — Exception'ı otomatik IReturn'a sar
