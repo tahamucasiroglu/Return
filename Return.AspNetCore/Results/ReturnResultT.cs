@@ -1,5 +1,4 @@
 #pragma warning disable CS1591
-using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,13 +8,13 @@ using Return.Extensions;
 namespace Return.AspNetCore.Results;
 
 /// <summary>
-/// [TR] IReturn&lt;T&gt; donen controller action'larinin otomatik JSON serialization yapmasini saglar.
-/// Data alanini otomatik ekler.
+/// [TR] IReturn&lt;T&gt; sonucunu JSON yanit olarak yazar; controller action'larinda ve minimal API'de kullanilir.
+/// "data" alani her zaman bulunur, veri yoksa null olur.
 /// <para></para>
-/// [EN] Enables automatic JSON serialization for controller actions returning IReturn&lt;T&gt;.
-/// Automatically includes the data field.
+/// [EN] Writes an IReturn&lt;T&gt; as a JSON response; works in controller actions and in minimal APIs.
+/// The "data" field is always present and is null when there is no data.
 /// </summary>
-public class ReturnResult<T> : IActionResult
+public class ReturnResult<T> : IActionResult, IResult
 {
 	private readonly IReturn<T> _result;
 	private readonly int? _statusCode;
@@ -26,28 +25,16 @@ public class ReturnResult<T> : IActionResult
 		_statusCode = statusCode;
 	}
 
-	public Task ExecuteResultAsync(ActionContext context)
-	{
-		var response = context.HttpContext.Response;
+	public Task ExecuteResultAsync(ActionContext context) => WriteAsync(context.HttpContext);
 
-		if (response.HasStarted)
+	public Task ExecuteAsync(HttpContext httpContext) => WriteAsync(httpContext);
+
+	private Task WriteAsync(HttpContext context)
+	{
+		if (context.Response.HasStarted)
 			return Task.CompletedTask;
 
-		var statusCode = _statusCode ?? ReturnResult.GetStatusCode(_result);
-
-		var json = _result.ToResponse();
-		if (_result.IsDataNotNull)
-			json["data"] = _result.Data;
-
-		response.StatusCode = statusCode;
-		response.ContentType = "application/json";
-
-		var jsonOpts = new JsonSerializerOptions
-		{
-			PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-			WriteIndented = false
-		};
-
-		return response.WriteAsync(JsonSerializer.Serialize(json, jsonOpts));
+		// Verisi olmayan sonuçta da "data": null yazılır; istemci alanın hep var olduğuna güvenebilir.
+		return ReturnResponseWriter.WriteResultAsync(context, _result, _result.ToResponse(), new ReturnAspNetCoreOptions(), _statusCode);
 	}
 }
