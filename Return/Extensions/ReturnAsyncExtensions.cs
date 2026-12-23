@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Return.Abstract;
-using Return.Concrete;
 using Return.Factory;
 
 namespace Return.Extensions;
@@ -143,16 +142,16 @@ public static class ReturnAsyncExtensions
 	public static async Task<IReturn<TResult>> MapAsync<T, TResult>(this Task<IReturn<T>> task, Func<T?, Task<TResult?>> mapper)
 	{
 		var result = await task.ConfigureAwait(false);
-		if (!result.Status) return Result.Fail<TResult>(result.Message, result.Exception);
+		if (!result.Status) return ResultCarrier.Failure<T, TResult>(result);
 		var mapped = await mapper(result.Data).ConfigureAwait(false);
-		return Result.Ok(mapped);
+		return ResultCarrier.Success(result, mapped);
 	}
 
 	public static async Task<IReturn<TResult>> MapAsync<T, TResult>(this Task<IReturn<T>> task, Func<T?, TResult?> mapper)
 	{
 		var result = await task.ConfigureAwait(false);
-		if (!result.Status) return Result.Fail<TResult>(result.Message, result.Exception);
-		return Result.Ok(mapper(result.Data));
+		if (!result.Status) return ResultCarrier.Failure<T, TResult>(result);
+		return ResultCarrier.Success(result, mapper(result.Data));
 	}
 
 	// ============================================================
@@ -162,14 +161,14 @@ public static class ReturnAsyncExtensions
 	public static async Task<IReturn<TResult>> BindAsync<T, TResult>(this Task<IReturn<T>> task, Func<T?, Task<IReturn<TResult>>> bind)
 	{
 		var result = await task.ConfigureAwait(false);
-		if (!result.Status) return Result.Fail<TResult>(result.Message, result.Exception);
+		if (!result.Status) return ResultCarrier.Failure<T, TResult>(result);
 		return await bind(result.Data).ConfigureAwait(false);
 	}
 
 	public static async Task<IReturn<TResult>> BindAsync<T, TResult>(this Task<IReturn<T>> task, Func<T?, IReturn<TResult>> bind)
 	{
 		var result = await task.ConfigureAwait(false);
-		if (!result.Status) return Result.Fail<TResult>(result.Message, result.Exception);
+		if (!result.Status) return ResultCarrier.Failure<T, TResult>(result);
 		return bind(result.Data);
 	}
 
@@ -214,7 +213,7 @@ public static class ReturnAsyncExtensions
 		var result = await task.ConfigureAwait(false);
 		if (!result.Status) return result;
 		var valid = await predicate(result.Data).ConfigureAwait(false);
-		return valid ? result : Result.Fail<T>(errorMessage ?? "Condition not met");
+		return valid ? result : ResultCarrier.ConditionFailed(result, errorMessage, null);
 	}
 
 	public static async Task<IReturn<T>> EnsureAsync<T>(this Task<IReturn<T>> task, Func<T?, Task<bool>> predicate, int errorCode, string? errorMessage = null)
@@ -222,7 +221,7 @@ public static class ReturnAsyncExtensions
 		var result = await task.ConfigureAwait(false);
 		if (!result.Status) return result;
 		var valid = await predicate(result.Data).ConfigureAwait(false);
-		return valid ? result : new ErrorReturn<T>((ReturnErrorCode)errorCode, errorMessage ?? "Condition not met");
+		return valid ? result : ResultCarrier.ConditionFailed(result, errorMessage, errorCode);
 	}
 
 	// ============================================================

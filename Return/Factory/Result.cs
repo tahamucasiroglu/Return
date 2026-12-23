@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Return.Abstract;
 using Return.Builder;
 using Return.Concrete;
+using Return.Localization;
 
 namespace Return.Factory;
 
@@ -127,25 +128,14 @@ public static class Result
 		if (results is null || results.Length == 0)
 			return new SuccessReturn();
 
-		var errors = new List<IReturn>();
-		foreach (var r in results)
+		var summary = Summarize(results);
+		return summary.Severity switch
 		{
-			if (!r.Status)
-				errors.Add(r);
-		}
-
-		if (errors.Count == 0)
-			return new SuccessReturn();
-
-		var messages = errors
-			.Where(e => !string.IsNullOrEmpty(e.Message))
-			.Select(e => e.Message);
-		var combinedMessage = messages.Any() ? string.Join(" | ", messages) : null;
-
-		var firstException = errors.FirstOrDefault(e => e.Exception is not null)?.Exception;
-		var firstErrorCode = errors.FirstOrDefault(e => e.ErrorCode.HasValue)?.ErrorCode;
-
-		return new ErrorReturn(firstErrorCode, combinedMessage, firstException);
+			Severity.Critical => new CriticalReturn(summary.Message, summary.Exception, summary.ErrorCode, null, notify: true),
+			Severity.Error => new ErrorReturn(summary.Message, summary.Exception, summary.ErrorCode, null, notify: true),
+			Severity.Warning => new WarningReturn(summary.Message, summary.Exception, summary.ErrorCode, null, notify: true),
+			_ => new SuccessReturn()
+		};
 	}
 
 	public static IReturn Combine(IEnumerable<IReturn> results) => Combine(results.ToArray());
@@ -155,29 +145,47 @@ public static class Result
 		if (results is null || results.Length == 0)
 			return new SuccessReturn<List<T>>(new List<T>());
 
-		var errors = new List<IReturn>();
-		foreach (var r in results)
-		{
-			if (!r.Status)
-				errors.Add(r);
-		}
-
-		if (errors.Count > 0)
-		{
-			var messages = errors
-				.Where(e => !string.IsNullOrEmpty(e.Message))
-				.Select(e => e.Message);
-			var combinedMessage = messages.Any() ? string.Join(" | ", messages) : null;
-			var firstException = errors.FirstOrDefault(e => e.Exception is not null)?.Exception;
-
-			return new ErrorReturn<List<T>>(message: combinedMessage, exception: firstException);
-		}
+		var summary = Summarize(results);
+		if (summary.Severity == Severity.Critical)
+			return new CriticalReturn<List<T>>(null, summary.Message, summary.Exception, summary.ErrorCode, null, notify: true);
+		if (summary.Severity == Severity.Error)
+			return new ErrorReturn<List<T>>(null, summary.Message, summary.Exception, summary.ErrorCode, null, notify: true);
 
 		var dataList = results.Select(r => r.Data).Cast<T>().ToList();
-		return new SuccessReturn<List<T>>(dataList);
+		return summary.Severity == Severity.Warning
+			? new WarningReturn<List<T>>(dataList, summary.Message, summary.Exception, summary.ErrorCode, null, notify: true)
+			: new SuccessReturn<List<T>>(dataList);
 	}
 
 	public static IReturn<List<T>> CombineAll<T>(IEnumerable<IReturn<T>> results) => CombineAll(results.ToArray());
+
+	// Hata varsa yalnız hatalar, yoksa yalnız uyarılar özetlenir. Mesajlar birleşir; istisna ve hata kodu
+	// ilk dolu olandan gelir. Bağlam taşınmaz, çünkü hangi TraceId'nin geçerli olduğu belirsizdir.
+	private static (Severity Severity, string? Message, Exception? Exception, int? ErrorCode) Summarize(IReturn[] results)
+	{
+		var highest = Severity.Success;
+		foreach (var r in results)
+		{
+			var severity = r.Status
+				? (r.Severity == Severity.Warning ? Severity.Warning : Severity.Success)
+				: (r.Severity == Severity.Critical ? Severity.Critical : Severity.Error);
+			if (severity > highest)
+				highest = severity;
+		}
+
+		if (highest == Severity.Success)
+			return (highest, null, null, null);
+
+		var relevant = results.Where(r => highest == Severity.Warning ? r.Severity == Severity.Warning : !r.Status).ToList();
+		var messages = relevant.Select(r => r.Message).Where(m => !string.IsNullOrEmpty(m));
+		var errorCode = relevant.FirstOrDefault(r => r.ErrorCode.HasValue)?.ErrorCode;
+
+		return (
+			highest,
+			ErrorMessageResolver.Resolve(string.Join(" | ", messages), errorCode),
+			relevant.FirstOrDefault(r => r.Exception is not null)?.Exception,
+			errorCode);
+	}
 
 	public static bool AllSuccess(params IReturn[] results)
 	{

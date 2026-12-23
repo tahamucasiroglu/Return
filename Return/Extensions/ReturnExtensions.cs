@@ -1,8 +1,6 @@
 #pragma warning disable CS1591
 using System;
 using Return.Abstract;
-using Return.Concrete;
-using Return.Factory;
 
 namespace Return.Extensions;
 
@@ -72,12 +70,13 @@ public static class ReturnExtensions
 
 	// ============================================================
 	// MAP — Data'yi donusturur. Basarisizsa aynen gecer.
+	// Mesaj, hata kodu, onem seviyesi ve baglam her iki durumda da tasinir.
 	// ============================================================
 
 	public static IReturn<TResult> Map<T, TResult>(this IReturn<T> result, Func<T?, TResult?> mapper)
 	{
-		if (!result.Status) return Result.Fail<TResult>(result.Message, result.Exception);
-		return Result.Ok(mapper(result.Data));
+		if (!result.Status) return ResultCarrier.Failure<T, TResult>(result);
+		return ResultCarrier.Success(result, mapper(result.Data));
 	}
 
 	// ============================================================
@@ -86,7 +85,7 @@ public static class ReturnExtensions
 
 	public static IReturn<TResult> Bind<T, TResult>(this IReturn<T> result, Func<T?, IReturn<TResult>> bind)
 	{
-		if (!result.Status) return Result.Fail<TResult>(result.Message, result.Exception);
+		if (!result.Status) return ResultCarrier.Failure<T, TResult>(result);
 		return bind(result.Data);
 	}
 
@@ -113,13 +112,13 @@ public static class ReturnExtensions
 	public static IReturn<T> Ensure<T>(this IReturn<T> result, Func<T?, bool> predicate, string? errorMessage = null)
 	{
 		if (!result.Status) return result;
-		return predicate(result.Data) ? result : Result.Fail<T>(errorMessage ?? "Condition not met");
+		return predicate(result.Data) ? result : ResultCarrier.ConditionFailed(result, errorMessage, null);
 	}
 
 	public static IReturn<T> Ensure<T>(this IReturn<T> result, Func<T?, bool> predicate, int errorCode, string? errorMessage = null)
 	{
 		if (!result.Status) return result;
-		return predicate(result.Data) ? result : new ErrorReturn<T>((ReturnErrorCode)errorCode, errorMessage ?? "Condition not met");
+		return predicate(result.Data) ? result : ResultCarrier.ConditionFailed(result, errorMessage, errorCode);
 	}
 
 	// ============================================================
