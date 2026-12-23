@@ -53,6 +53,30 @@ public static class ReturnContextExtensions
 	}
 
 	/// <summary>
+	/// [TR] Trace ID ekler. Null verilirse otomatik GUID oluşturur. Sonuç IReturn&lt;T&gt; olarak kalır, veri zincirde kaybolmaz.
+	/// <para></para>
+	/// [EN] Adds a trace ID. Auto-generates a GUID if null. The result stays IReturn&lt;T&gt;, so the data is not lost along the chain.
+	/// </summary>
+	public static IReturn<T> WithTraceId<T>(this IReturn<T> result, string? traceId = null)
+		=> (IReturn<T>)WithTraceId((IReturn)result, traceId);
+
+	/// <summary>
+	/// [TR] Timestamp ekler. Null verilirse DateTime.UtcNow kullanılır. Sonuç IReturn&lt;T&gt; olarak kalır, veri zincirde kaybolmaz.
+	/// <para></para>
+	/// [EN] Adds a timestamp. Uses DateTime.UtcNow if null. The result stays IReturn&lt;T&gt;, so the data is not lost along the chain.
+	/// </summary>
+	public static IReturn<T> WithTimestamp<T>(this IReturn<T> result, DateTime? timestamp = null)
+		=> (IReturn<T>)WithTimestamp((IReturn)result, timestamp);
+
+	/// <summary>
+	/// [TR] Key-value metadata ekler. Sonuç IReturn&lt;T&gt; olarak kalır, veri zincirde kaybolmaz.
+	/// <para></para>
+	/// [EN] Adds key-value metadata. The result stays IReturn&lt;T&gt;, so the data is not lost along the chain.
+	/// </summary>
+	public static IReturn<T> WithContext<T>(this IReturn<T> result, string key, object value)
+		=> (IReturn<T>)WithContext((IReturn)result, key, value);
+
+	/// <summary>
 	/// [TR] Trace ID'yi dondurur. Yoksa null.
 	/// <para></para>
 	/// [EN] Returns the trace ID. Null if not set.
