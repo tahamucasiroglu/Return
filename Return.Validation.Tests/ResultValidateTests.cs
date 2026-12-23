@@ -396,7 +396,7 @@ public class ResultValidateTests
 			if (data.Name.EndsWith("@company.com"))
 				return new SuccessReturn<TestUser>(data);
 
-			return new ErrorReturn<TestUser>(default, "Only company emails allowed", null);
+			return new ErrorReturn<TestUser>(default(TestUser), "Only company emails allowed", null);
 		}
 	}
 }
