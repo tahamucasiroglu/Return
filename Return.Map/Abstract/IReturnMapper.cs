@@ -1,14 +1,16 @@
 namespace Return.Map.Abstract;
 
 /// <summary>
-/// [TR] Mapper provider interface. AutoMapper, Mapster ve yerlesik mapper bu interface'i uygular.
+/// [TR] Bütün tür çiftlerini dönüştüren eşleyici. Yerleşik ReturnMapper bunu uygular; Mapster gibi bir kütüphane de
+/// birkaç satırlık bir adaptörle bu arayüzden takılır. Tek bir çift için <see cref="IReturnConverter{TSource,TDestination}"/> yeter.
 /// <para></para>
-/// [EN] Mapper provider interface. AutoMapper, Mapster and built-in mapper implement this.
+/// [EN] A mapper that converts every pair of types. The built-in ReturnMapper implements it; a library such as Mapster can be
+/// plugged in through this interface with an adapter of a few lines. For a single pair <see cref="IReturnConverter{TSource,TDestination}"/> is enough.
 /// </summary>
 public interface IReturnMapper
 {
 	/// <summary>
-	/// [TR] Source nesnesini TDestination tipine donusturur.
+	/// [TR] Kaynak nesneyi TDestination tipine dönüştürür.
 	/// <para></para>
 	/// [EN] Maps source object to TDestination type.
 	/// </summary>
