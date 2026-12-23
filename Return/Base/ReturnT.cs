@@ -1,5 +1,6 @@
 #pragma warning disable CS1591
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Return.Abstract;
 using Return.Context;
 
@@ -20,9 +21,12 @@ public record Return<T> : Return, IReturn<T>
 
 	public T? Data { get; init; }
 
+	[MemberNotNullWhen(false, nameof(Data))]
 	public bool IsDataNull => Data is null;
 
+	[MemberNotNullWhen(true, nameof(Data))]
 	public bool IsDataNotNull => Data is not null;
 
+	[MemberNotNullWhen(true, nameof(Data))]
 	public bool CheckStatusAndData => Status && IsDataNotNull;
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Return.Abstract;
 
@@ -21,6 +22,7 @@ public interface IReturn<T> : IReturn
 	/// <para></para>
 	/// [EN] Returns true if Data is null.
 	/// </summary>
+	[MemberNotNullWhen(false, nameof(Data))]
 	bool IsDataNull { get; }
 
 	/// <summary>
@@ -28,6 +30,7 @@ public interface IReturn<T> : IReturn
 	/// <para></para>
 	/// [EN] Returns true if Data is not null.
 	/// </summary>
+	[MemberNotNullWhen(true, nameof(Data))]
 	bool IsDataNotNull { get; }
 
 	/// <summary>
@@ -35,5 +38,6 @@ public interface IReturn<T> : IReturn
 	/// <para></para>
 	/// [EN] Returns true if both Status is true and Data is not null.
 	/// </summary>
+	[MemberNotNullWhen(true, nameof(Data))]
 	bool CheckStatusAndData { get; }
 }

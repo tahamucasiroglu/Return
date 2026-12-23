@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Return.Pure.Abstract;
 
 namespace Return.Pure.Base;
@@ -38,6 +39,7 @@ public record Return<T> : Return, IReturn<T>
 	/// <para></para>
 	/// [EN] Returns true if Data is null.
 	/// </summary>
+	[MemberNotNullWhen(false, nameof(Data))]
 	public bool IsDataNull => Data is null;
 
 	/// <summary>
@@ -45,6 +47,7 @@ public record Return<T> : Return, IReturn<T>
 	/// <para></para>
 	/// [EN] Returns true if Data is not null.
 	/// </summary>
+	[MemberNotNullWhen(true, nameof(Data))]
 	public bool IsDataNotNull => Data is not null;
 
 	/// <summary>
@@ -52,5 +55,6 @@ public record Return<T> : Return, IReturn<T>
 	/// <para></para>
 	/// [EN] Returns true if Status is true and Data is not null.
 	/// </summary>
+	[MemberNotNullWhen(true, nameof(Data))]
 	public bool CheckStatusAndData => Status && IsDataNotNull;
 }

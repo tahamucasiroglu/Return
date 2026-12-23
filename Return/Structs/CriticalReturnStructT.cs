@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 using Return.Abstract;
 using Return.Context;
@@ -37,6 +38,7 @@ public readonly record struct CriticalReturnStruct<T>(
 	/// <para></para>
 	/// [EN] Returns true if Data is null.
 	/// </summary>
+	[MemberNotNullWhen(false, nameof(Data))]
 	public bool IsDataNull => Data is null;
 
 	/// <summary>
@@ -44,6 +46,7 @@ public readonly record struct CriticalReturnStruct<T>(
 	/// <para></para>
 	/// [EN] Returns true if Data is not null.
 	/// </summary>
+	[MemberNotNullWhen(true, nameof(Data))]
 	public bool IsDataNotNull => Data is not null;
 
 	/// <summary>
@@ -51,6 +54,7 @@ public readonly record struct CriticalReturnStruct<T>(
 	/// <para></para>
 	/// [EN] Returns true if Status is true and Data is not null.
 	/// </summary>
+	[MemberNotNullWhen(true, nameof(Data))]
 	public bool CheckStatusAndData => Status && IsDataNotNull;
 
 	IReturn IContextCarrier.WithContextCore(ReturnContext context) => this with { Context = context };
