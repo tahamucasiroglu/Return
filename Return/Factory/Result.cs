@@ -225,6 +225,7 @@ public static class Result
 
 	// ============================================================
 	// TRY — Exception'ı otomatik IReturn'a sar
+	// İptal OperationCancelled, zaman aşımından gelen iptal Timeout kodu alır.
 	// ============================================================
 
 	public static IReturn Try(Func<IReturn> action)
@@ -233,7 +234,7 @@ public static class Result
 	public static IReturn Try(Func<IReturn> action, Func<Exception, IReturn>? onError)
 	{
 		try { return action(); }
-		catch (Exception ex) { return onError?.Invoke(ex) ?? new ErrorReturn(ex.Message, ex); }
+		catch (Exception ex) { return onError?.Invoke(ex) ?? FromException(ex); }
 	}
 
 	public static IReturn<T> Try<T>(Func<IReturn<T>> action)
@@ -242,7 +243,7 @@ public static class Result
 	public static IReturn<T> Try<T>(Func<IReturn<T>> action, Func<Exception, IReturn<T>>? onError)
 	{
 		try { return action(); }
-		catch (Exception ex) { return onError?.Invoke(ex) ?? new ErrorReturn<T>(default(T), ex.Message, ex); }
+		catch (Exception ex) { return onError?.Invoke(ex) ?? FromException<T>(ex); }
 	}
 
 	public static Task<IReturn> TryAsync(Func<Task<IReturn>> action)
@@ -254,7 +255,7 @@ public static class Result
 	public static async Task<IReturn> TryAsync(Func<Task<IReturn>> action, Func<Exception, Task<IReturn>>? onError)
 	{
 		try { return await action().ConfigureAwait(false); }
-		catch (Exception ex) { return onError != null ? await onError(ex).ConfigureAwait(false) : new ErrorReturn(ex.Message, ex); }
+		catch (Exception ex) { return (onError != null ? await onError(ex).ConfigureAwait(false) : null) ?? FromException(ex); }
 	}
 
 	public static Task<IReturn<T>> TryAsync<T>(Func<Task<IReturn<T>>> action)
@@ -266,8 +267,22 @@ public static class Result
 	public static async Task<IReturn<T>> TryAsync<T>(Func<Task<IReturn<T>>> action, Func<Exception, Task<IReturn<T>>>? onError)
 	{
 		try { return await action().ConfigureAwait(false); }
-		catch (Exception ex) { return onError != null ? await onError(ex).ConfigureAwait(false) : new ErrorReturn<T>(default(T), ex.Message, ex); }
+		catch (Exception ex) { return (onError != null ? await onError(ex).ConfigureAwait(false) : null) ?? FromException<T>(ex); }
 	}
+
+	private static IReturn FromException(Exception ex) =>
+		new ErrorReturn(ex.Message, ex, ErrorCodeFor(ex), null, notify: true);
+
+	private static IReturn<T> FromException<T>(Exception ex) =>
+		new ErrorReturn<T>(default, ex.Message, ex, ErrorCodeFor(ex), null, notify: true);
+
+	// HttpClient zaman aşımını da TaskCanceledException ile bildirir; içindeki TimeoutException ayırt eder.
+	private static int? ErrorCodeFor(Exception ex) => ex switch
+	{
+		OperationCanceledException { InnerException: TimeoutException } => (int)ReturnErrorCode.Timeout,
+		OperationCanceledException => (int)ReturnErrorCode.OperationCancelled,
+		_ => null
+	};
 
 	// ============================================================
 	// CREATE — Fluent Builder başlangıcı
