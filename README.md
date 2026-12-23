@@ -65,7 +65,7 @@ dotnet add package TahaMucasiroglu.Return
 
 Paketler .NET 6, 7, 8, 9 ve 10 için derlenir.
 
-Bu sayfa 2.1.0'ı anlatıyor. Baştaki rozet hâlâ 2.0.0 gösteriyorsa 2.1.0 henüz NuGet'e çıkmamıştır ve buradaki bazı parçalar indirdiğin pakette bulunmaz. 2.0'dan geçiyorsan önce [sürüm notlarına](./CHANGELOG.md) bak: imzalar aynı kaldı ama bazı davranışlar değişti.
+Bu sayfa 2.1.0'ı anlatıyor. 2.0'dan geçiyorsan önce [sürüm notlarına](./CHANGELOG.md) bak: imzalar aynı kaldı ama bazı davranışlar değişti.
 
 ## Sonuç üretmek
 

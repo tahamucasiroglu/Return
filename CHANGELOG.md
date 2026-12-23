@@ -2,7 +2,7 @@
 
 [English](#release-notes)
 
-## 2.1.0 (yayınlanmadı)
+## 2.1.0 (23 Aralık 2026)
 
 2.0'daki hiçbir imza kaldırılmadı ya da değişmedi; 2.0 ile derlenmiş kod yeniden derlenmeden çalışır. Hataları düzeltmek için bazı davranışlar değişti. Yükseltmeden önce aşağıdaki bölümü oku.
 
@@ -103,7 +103,7 @@ IReturn result = Result.Ok(user).WithTraceId();
 
 # Release Notes
 
-## 2.1.0 (unreleased)
+## 2.1.0 (23 December 2026)
 
 No 2.0 signature was removed or changed; code compiled against 2.0 keeps running without a rebuild. Some behaviour changed in order to fix bugs. Read this section before upgrading.
 

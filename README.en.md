@@ -65,7 +65,7 @@ That is the core. Add the others when you need them:
 
 The packages are built for .NET 6, 7, 8, 9 and 10.
 
-This page describes 2.1.0. If the badge at the top still says 2.0.0, then 2.1.0 is not on NuGet yet and some of what you read here is missing from the package you download. If you are coming from 2.0, read the [release notes](./CHANGELOG.md#release-notes) first: the signatures are the same, but some behaviour changed.
+This page describes 2.1.0. If you are coming from 2.0, read the [release notes](./CHANGELOG.md#release-notes) first: the signatures are the same, but some behaviour changed.
 
 ## Creating a result
 
