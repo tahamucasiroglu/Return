@@ -4,7 +4,7 @@
 
 ## 2.1.0 (yayınlanmadı)
 
-2.0'daki hiçbir imza kaldırılmadı ya da değişmedi; 2.0 ile derlenmiş kod yeniden derlenmeden çalışır. Hataları düzeltmek için bazı davranışlar değişti. Yükseltmeden önce aşağıdaki bölümü okuyun.
+2.0'daki hiçbir imza kaldırılmadı ya da değişmedi; 2.0 ile derlenmiş kod yeniden derlenmeden çalışır. Hataları düzeltmek için bazı davranışlar değişti. Yükseltmeden önce aşağıdaki bölümü oku.
 
 ### Davranışı değişen yerler
 
@@ -14,7 +14,7 @@
 - `Map` başarı yolunda uyarı düzeyini, mesajı, kodu ve bağlamı koruyor.
 - `Combine` ve `CombineAll`, girdilerde varsa `Critical` ya da `Warning` döndürüyor. `CombineAll` hata kodunu da taşıyor.
 - `Ensure`, verilen hata kodunun hazır mesajını kullanıyor ve bağlamı koruyor.
-- `GetDataOrDefault`, `int` ve `Guid` gibi değer tiplerinde başarısız sonuç için verdiğiniz varsayılanı döndürüyor. Eskiden tipin sıfır değeri dönüyordu.
+- `GetDataOrDefault`, `int` ve `Guid` gibi değer tiplerinde başarısız sonuç için verdiğin varsayılanı döndürüyor. Eskiden tipin sıfır değeri dönüyordu.
 - `Try` ve `TryAsync`: iptal 5002, zaman aşımından gelen iptal 4003 kodu taşıyor.
 - `ReturnBuilder`: `WithStatus` artık etkili. `WithMessage` ile verilen mesaj, sonradan çağrılan `WithError()` ile silinmiyor. Generic builder hata kodunun mesajını çözüyor ve istisnayı koruyor.
 - `ReturnHooks.OnCreated` içinde fırlayan istisna sonucu üreten koda ulaşmıyor; `ReturnHooks.OnHookError`'a, o boşsa `Trace`'e gidiyor. Hook içinde aynı iş parçacığında üretilen sonuçlar yeniden bildirilmiyor.
@@ -27,23 +27,23 @@
 
 **Return.AspNetCore**
 
-- `UseReturnExceptionHandler`, `IncludeExceptionDetails` kapalıyken istisna iletisini istemciye göndermiyor; `message` alanında genel bir hata mesajı var. Özel mesaj için `CustomExceptionMapper` kullanın.
+- `UseReturnExceptionHandler`, `IncludeExceptionDetails` kapalıyken istisna iletisini istemciye göndermiyor; `message` alanında genel bir hata mesajı var. Kendi mesajın için `CustomExceptionMapper` kullan.
 - Yakalanan istisna `ILogger`'a yazılıyor. Return.Logging de kuruluysa aynı hata iki kayıtta görünür.
 - İstemcinin iptal ettiği istek 499 ile bitiyor, `BadHttpRequestException` kendi kodunu koruyor.
 - Yanıt başladıktan sonra gelen istisna yutulmuyor, sunucuya iletiliyor.
 - Hata yanıtı `Cache-Control: no-cache, no-store` taşıyor; önceki `ETag` ve `Content-Length` gibi içerik başlıkları siliniyor.
 - `new ReturnResult(Result.Ok(user))`, `UseReturnResponse` ve özel eşleyici yanıtlarında `data` alanı artık var.
-- `UseReturnResponse`'a verdiğiniz seçenekler artık uygulanıyor.
+- `UseReturnResponse`'a verdiğin seçenekler artık uygulanıyor.
 - `ReturnResult` minimal API'de `{}` ve 200 yerine gerçek yanıtı döndürüyor. 204, 205 ve 304'te gövde yazılmıyor.
 
 **Return.Logging**
 
 - İstisna varsayılan ayarla da loga yazılıyor: satır sonuna türü ve iletisi ekleniyor.
-- `IncludeData = true` ve kalıpta `{Data}` varsa veri artık gerçekten yazılıyor. **Kişisel veri loga geçebilir**, bu ayarı açtıysanız gözden geçirin.
+- `IncludeData = true` ve kalıpta `{Data}` varsa veri artık gerçekten yazılıyor. **Kişisel veri loga geçebilir**, bu ayarı açtıysan gözden geçir.
 - Zaman, `TraceId` ve veri, yazım anında değil `Log` çağrısında alınıyor.
 - `ILogger`'a giden kayıt yapısal: `ReturnMessage`, `ReturnSeverity`, `ReturnErrorCode`, `ReturnTraceId`, `ReturnType`. Bu, konsolda görünen metni etkilemiyor.
 - Otomatik loglama, `ReturnHooks.OnCreated`'da var olan aboneyi silmiyor. Aynı süreçte iki host çalışıyorsa sonuçlar ikisinde de loglanır.
-- `AddReturnLogging`, daha önce kaydettiğiniz `ILogger` ve `IReturnLogger`'ı koruyor.
+- `AddReturnLogging`, daha önce kaydettiğin `ILogger` ve `IReturnLogger`'ı koruyor.
 
 **Return.Validation**
 
@@ -57,7 +57,7 @@
 
 - `AddReturnMapper` kaydından sonra `IReturnMapper` istemek uygulamayı kilitlemiyor. `AddReturnMapper(c => ...)` ile verilen kurallar artık `result.Map<,>()` için de geçerli; eskiden sessizce uygulanmıyordu.
 - `result.Map<,>()`, `Critical` ve `Warning` düzeyini, hata kodunu ve bağlamı koruyor.
-- Dönüşüm sırasında fırlayan istisna `result.Map<,>()`'ten çağırana ulaşmıyor: mesajı `Mapping failed.` olan, istisnayı `Exception` alanında taşıyan başarısız sonuç dönüyor. `IReturnMapper.Map`'i doğrudan çağırırsanız istisna yine fırlar.
+- Dönüşüm sırasında fırlayan istisna `result.Map<,>()`'ten çağırana ulaşmıyor: mesajı `Mapping failed.` olan, istisnayı `Exception` alanında taşıyan başarısız sonuç dönüyor. `IReturnMapper.Map`'i doğrudan çağırırsan istisna yine fırlar.
 - Veri null ise başarı mesajı hata mesajı olarak dönmüyor; mesaj `Source data is null.` oluyor.
 - Kaynakta karşılığı olmayan ya da türü uyuşmayan üyeye dokunulmuyor. Eskiden `null` ya da 0 yazılıyordu; şimdi hedefin başlangıç değeri ve kurucu parametresinin varsayılanı kalıyor.
 - Salt okunur özellikler kurucu üzerinden doluyor. Birden çok kurucu varsa kaynağı en çok kullanan seçiliyor, eskiden ilk yazılan seçiliyordu.
@@ -66,9 +66,9 @@
 - `d => d.Address.City` gibi iç içe seçiciler ve alan seçicileri `ArgumentException` veriyor. Eskiden kural yanlış üyeye uygulanıyor ya da kayboluyordu.
 - `int` -> `decimal` gibi basit tür çiftleri 0 yerine, `HashSet` gibi desteklenmeyen koleksiyonlar boş dönmek yerine hata veriyor.
 
-### Derleme sırasında görebileceğiniz fark
+### Derleme sırasında görebileceğin fark
 
-`WithTraceId`, `WithTimestamp` ve `WithContext` artık `IReturn<T>` tipini koruyor. `var` ile alınan sonuca sonradan `IReturn` atıyorsanız ya da `Task.FromResult(...)` sonucunu `Task<IReturn>` olarak döndürüyorsanız tipi açık yazın:
+`WithTraceId`, `WithTimestamp` ve `WithContext` artık `IReturn<T>` tipini koruyor. `var` ile alınan sonuca sonradan `IReturn` atıyorsan ya da `Task.FromResult(...)` sonucunu `Task<IReturn>` olarak döndürüyorsan tipi açık yaz:
 
 ```csharp
 IReturn result = Result.Ok(user).WithTraceId();
@@ -84,10 +84,18 @@ IReturn result = Result.Ok(user).WithTraceId();
 - `services.AddReturnAspNetCore(...)`, `AddControllers().AddReturnResults()`; `StatusCodeMapper`, `MapErrorCodeToStatusCode` ve `UseApplicationJsonOptions` seçenekleri. Hepsi varsayılan olarak kapalı.
 - `LogWithTemplate`; kalıplarda `{TraceId}`, `{ErrorCode}` ve hizalama (`{Level,-8}`).
 - `new DataAnnotationsValidator<T>(recursive: true)`: iç içe nesneleri, liste öğelerini ve record parametrelerini de doğrular.
-- Return.Map: kendi dönüşümünüz için `IReturnConverter<TSource, TDestination>` ve `MapperConfiguration.Use`; `explicit`/`implicit` operatörünüz için `Use<User, UserDto>(u => (UserDto)u)`.
-- Return.Map: `WithLogging` her dönüşümün başını, süresini ve hatasını `ILogger`'a yazar; nesnenin içeriğini yazmaz. Bunun için `Microsoft.Extensions.Logging.Abstractions` bağımlılığı eklendi.
+- Return.Map: kendi dönüşümün için `IReturnConverter<TSource, TDestination>` ve `MapperConfiguration.Use`; `explicit`/`implicit` operatörün için `Use<User, UserDto>(u => (UserDto)u)`.
+- Return.Map: `WithLogging` her dönüşümün başını, süresini ve hatasını `ILogger`'a yazar; nesnenin içeriğini yazmaz. Bunun için `Microsoft.Extensions.Logging.Abstractions` bağımlılığı eklendi. Return.Logging de kuruluysa başarısız dönüşüm iki kayıtta görünür: biri dönüşümün, biri dönen sonucun.
 - Return.Map: dizi ve liste eşleme, `int` -> `int?` gibi çiftler, struct hedefler, eksik üyeleri bildiren `Strict()` ve `app.Services.UseReturnMapper()`.
 - Sembol paketleri (`snupkg`).
+
+### Belgeler
+
+- README Türkçe (`README.md`) ve İngilizce (`README.en.md`) olarak ikiye ayrıldı ve baştan yazıldı. Eskisindeki birçok örnek derlenmiyordu: `Result.Ok("metin")`, `Match`, `Tap`, `Ensure`, `WhenAllReturn` ve ASP.NET Core kurulumu. Return.Validation'ın hiç bölümü yoktu.
+- `ROADMAP.md` ve kod görselleri eklendi.
+- `Benchmark.md`'nin sonuç bölümü kendi tablolarıyla çelişiyordu, tablolara göre düzeltildi. Ölçümler 2.0.0'a ait, 2.1.0 ile yinelenmedi.
+- Return.Map'in paket açıklaması, pakette olmayan AutoMapper ve Mapster adaptörlerinden söz etmiyor.
+- Return.Pure'un README'si ve açıklaması yeniden yazıldı; "sıfır overhead" ve "en hızlı" iddiaları kaldırıldı.
 
 ---
 
@@ -176,6 +184,14 @@ IReturn result = Result.Ok(user).WithTraceId();
 - `LogWithTemplate`; `{TraceId}`, `{ErrorCode}` and alignment (`{Level,-8}`) in templates.
 - `new DataAnnotationsValidator<T>(recursive: true)` also validates nested objects, list items and record parameters.
 - Return.Map: `IReturnConverter<TSource, TDestination>` and `MapperConfiguration.Use` for your own conversion; `Use<User, UserDto>(u => (UserDto)u)` for your `explicit`/`implicit` operator.
-- Return.Map: `WithLogging` writes the start, duration and failure of each conversion to `ILogger`, never the content of the object. This adds a dependency on `Microsoft.Extensions.Logging.Abstractions`.
+- Return.Map: `WithLogging` writes the start, duration and failure of each conversion to `ILogger`, never the content of the object. This adds a dependency on `Microsoft.Extensions.Logging.Abstractions`. If Return.Logging is also installed, a failed conversion appears in two entries: one for the conversion and one for the returned result.
 - Return.Map: array and list mapping, pairs such as `int` -> `int?`, struct destinations, `Strict()` to report missing members, and `app.Services.UseReturnMapper()`.
 - Symbol packages (`snupkg`).
+
+### Documentation
+
+- The README is now two files, Turkish (`README.md`) and English (`README.en.md`), both rewritten. Many examples in the old one did not compile: `Result.Ok("text")`, `Match`, `Tap`, `Ensure`, `WhenAllReturn` and the ASP.NET Core setup. Return.Validation had no section at all.
+- Added `ROADMAP.md` and code images.
+- The conclusions in `Benchmark.md` contradicted its own tables and now follow them. The measurements are from 2.0.0 and were not repeated with 2.1.0.
+- The package description of Return.Map no longer mentions AutoMapper and Mapster adapters that were never in the package.
+- The README and description of Return.Pure were rewritten; the "zero-overhead" and "fastest" claims are gone.
