@@ -42,6 +42,16 @@ public static class ReturnLocalization
 	private static readonly ResourceManager _manager = new(
 		"Return.Resources.ErrorMessages", typeof(ReturnLocalization).Assembly);
 
+	// Kültür belirtilmeden yapılan kayıtların anahtarı; hiçbir dilde karşılık yoksa son çare olarak bakılır.
+	private const string AnyCulture = "";
+
+	// InvariantGlobalization açıkken kültür nesnesi kurulamaz ve Türkçe uydu derlemesi yüklenemez.
+	private static readonly Lazy<CultureInfo?> _turkish = new(() =>
+	{
+		try { return CultureInfo.GetCultureInfo("tr"); }
+		catch (CultureNotFoundException) { return null; }
+	});
+
 	private static ReturnLanguage _language = ReturnLanguage.Auto;
 
 	/// <summary>
@@ -76,14 +86,25 @@ public static class ReturnLocalization
 		};
 
 	/// <summary>
-	/// [TR] Hata kodu icin kullanici mesaji kaydeder.
+	/// [TR] Hata kodu icin kullanici mesaji kaydeder. Kültür adı büyük/küçük harfe duyarsızdır;
+	/// "tr-TR" gibi bölgesel kayıt, "tr" için ayrı kayıt yoksa orada da kullanılır.
+	/// Kültür verilmezse mesaj o anki dile ve ayrıca karşılığı olmayan bütün dillere kaydedilir.
 	/// <para></para>
-	/// [EN] Registers a user message for an error code.
+	/// [EN] Registers a user message for an error code. The culture name is case-insensitive;
+	/// a regional registration such as "tr-TR" also serves "tr" when that has none of its own.
+	/// Without a culture the message is registered for the current language and as the fallback for every other one.
 	/// </summary>
 	public static void RegisterMessage(int code, string message, string? cultureName = null)
 	{
-		var culture = cultureName ?? CurrentCultureName ?? "en";
+		var culture = Normalize(cultureName ?? CurrentCultureName);
 		_overrides[(code, culture)] = message;
+
+		if (cultureName is null)
+			_overrides[(code, AnyCulture)] = message;
+
+		var parent = ParentOf(culture);
+		if (parent != culture)
+			_overrides[(code, RegionalKey(parent))] = message;
 	}
 
 	/// <summary>
@@ -119,30 +140,68 @@ public static class ReturnLocalization
 	public static void ClearOverrides() => _overrides.Clear();
 
 	/// <summary>
-	/// [TR] Hata koduna karsilik gelen mesaji cozer.
-	/// Oncelik: CustomResolver > kullanici override > .resx > null.
+	/// [TR] Hata koduna karsilik gelen mesaji cozer. Sira:
+	/// CustomResolver, istenen dilin kaydı, istenen dilin hazır mesajı (en/tr), İngilizce kayıt,
+	/// kültürsüz kayıt, hazır İngilizce mesaj. Hiçbiri yoksa null.
 	/// <para></para>
-	/// [EN] Resolves the message for an error code.
-	/// Priority: CustomResolver > user override > .resx > null.
+	/// [EN] Resolves the message for an error code. Order:
+	/// CustomResolver, registration for the requested language, built-in message of that language (en/tr),
+	/// English registration, registration without a culture, built-in English message. Null when none exists.
 	/// </summary>
 	public static string? Resolve(int code, string? cultureName = null)
 	{
 		var custom = CustomResolver?.Invoke(code);
 		if (custom is not null) return custom;
 
-		var culture = cultureName ?? CurrentCultureName ?? "en";
+		var culture = Normalize(cultureName ?? CurrentCultureName);
 
-		if (_overrides.TryGetValue((code, culture), out var registered))
-			return registered;
+		return FindRegistered(code, culture)
+			?? FindBuiltIn(code, ParentOf(culture))
+			?? FindRegistered(code, "en")
+			?? FindRegistered(code, AnyCulture)
+			?? ReadResource(code, CultureInfo.InvariantCulture);
+	}
 
+	private static string? FindRegistered(int code, string culture)
+	{
+		if (_overrides.TryGetValue((code, culture), out var message))
+			return message;
+
+		var parent = ParentOf(culture);
+		if (_overrides.TryGetValue((code, parent), out message))
+			return message;
+
+		return _overrides.TryGetValue((code, RegionalKey(parent)), out message) ? message : null;
+	}
+
+	private static string? FindBuiltIn(int code, string language) => language switch
+	{
+		"en" => ReadResource(code, CultureInfo.InvariantCulture),
+		"tr" when _turkish.Value is { } turkish => ReadResource(code, turkish),
+		_ => null
+	};
+
+	// Ana derlemedeki kaynak İngilizcedir, değişmez kültürle okunur.
+	private static string? ReadResource(int code, CultureInfo culture)
+	{
 		try
 		{
-			var ci = new CultureInfo(culture);
-			return _manager.GetString(code.ToString(), ci);
+			return _manager.GetString(code.ToString(CultureInfo.InvariantCulture), culture);
 		}
 		catch
 		{
+			// Mesaj bulunamaması, hata sonucunun üretilmesini engellememeli.
 			return null;
 		}
 	}
+
+	private static string Normalize(string culture) => culture.ToLowerInvariant();
+
+	private static string ParentOf(string culture)
+	{
+		var separator = culture.IndexOf('-');
+		return separator < 0 ? culture : culture[..separator];
+	}
+
+	private static string RegionalKey(string language) => language + "-*";
 }
