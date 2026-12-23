@@ -34,6 +34,18 @@ public class ReturnResultTests
 		Assert.False((await Execute(new ReturnResult(Result.Ok()))).BodyJson().TryGetProperty("data", out _));
 	}
 
+	// Aynı sonuç ReturnResult<User> ile dönünce "data": null yazılıyor; istemci iki biçim görmemeli.
+	[Fact]
+	public async Task Generic_Result_Has_The_Same_Body_In_Both_ReturnResult_Types()
+	{
+		var error = Result.Fail<User>("yok");
+
+		var nonGeneric = (await Execute(new ReturnResult(error))).BodyText();
+
+		Assert.Contains("\"data\":null", nonGeneric);
+		Assert.Equal((await Execute(new ReturnResult<User>(error))).BodyText(), nonGeneric);
+	}
+
 	// ---- Minimal API ----
 
 	[Fact]

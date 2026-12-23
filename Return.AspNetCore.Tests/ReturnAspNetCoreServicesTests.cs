@@ -132,6 +132,7 @@ public class ReturnAspNetCoreServicesTests
 			Assert.Equal(500, (int)error.StatusCode);
 			Assert.Equal("yok", body.GetProperty("message").GetString());
 			Assert.False(body.TryGetProperty("exception", out _));
+			Assert.Equal(JsonValueKind.Null, body.GetProperty("data").ValueKind);
 
 			Assert.Equal(404, (int)(await client.GetAsync("/test/yok")).StatusCode);
 			Assert.Contains("\"data\":{\"name\":\"a\"}", await client.GetStringAsync("/test/tamam"));

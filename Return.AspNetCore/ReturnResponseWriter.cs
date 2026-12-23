@@ -28,7 +28,9 @@ internal static class ReturnResponseWriter
 	public static Dictionary<string, object?> BuildBody(IReturn result)
 	{
 		var body = result.ToResponse();
-		if (result.TryGetData(out var data) && data is not null)
+
+		// ReturnResult<T> ile aynı biçim: IReturn<T>'nin verisi yoksa "data": null yazılır.
+		if (result.TryGetData(out var data))
 			body["data"] = data;
 		return body;
 	}

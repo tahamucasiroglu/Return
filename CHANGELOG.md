@@ -32,7 +32,7 @@
 - İstemcinin iptal ettiği istek 499 ile bitiyor, `BadHttpRequestException` kendi kodunu koruyor.
 - Yanıt başladıktan sonra gelen istisna yutulmuyor, sunucuya iletiliyor.
 - Hata yanıtı `Cache-Control: no-cache, no-store` taşıyor; önceki `ETag` ve `Content-Length` gibi içerik başlıkları siliniyor.
-- `new ReturnResult(Result.Ok(user))`, `UseReturnResponse` ve özel eşleyici yanıtlarında `data` alanı artık var.
+- `new ReturnResult(Result.Ok(user))`, `UseReturnResponse` ve özel eşleyici yanıtlarında `data` alanı artık var; `IReturn<T>`'nin verisi yoksa değeri `null`.
 - `UseReturnResponse`'a verdiğin seçenekler artık uygulanıyor.
 - `ReturnResult` minimal API'de `{}` ve 200 yerine gerçek yanıtı döndürüyor. 204, 205 ve 304'te gövde yazılmıyor.
 
@@ -131,7 +131,7 @@ No 2.0 signature was removed or changed; code compiled against 2.0 keeps running
 - A request aborted by the client ends with 499, and `BadHttpRequestException` keeps its own status code.
 - An exception raised after the response has started is passed on to the server instead of being swallowed.
 - Error responses carry `Cache-Control: no-cache, no-store`; earlier content headers such as `ETag` and `Content-Length` are removed.
-- `data` is now present for `new ReturnResult(Result.Ok(user))`, `UseReturnResponse` and custom mappers.
+- `data` is now present for `new ReturnResult(Result.Ok(user))`, `UseReturnResponse` and custom mappers; it is `null` when an `IReturn<T>` holds no data.
 - Options passed to `UseReturnResponse` are now applied.
 - In minimal APIs `ReturnResult` returns the real response instead of `{}` with 200. No body is written for 204, 205 and 304.
 
