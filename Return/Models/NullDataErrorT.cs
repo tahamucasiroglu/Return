@@ -2,7 +2,6 @@
 using System;
 using Return.Abstract;
 using Return.Concrete;
-using Return.Hooks;
 
 namespace Return.Models;
 
@@ -17,9 +16,9 @@ public sealed record NullDataError<T> : ErrorReturn<T>
 
 	public NullDataError(string message = "", Exception? exception = null)
 		: base(default(T), message, exception)
-	{ ReturnHooks.NotifyCreated(this); }
+	{ }
 
 	public NullDataError(IReturn ret)
-		: base(ret.Message, ret.Exception)
-	{ ReturnHooks.NotifyCreated(this); }
+		: base(default, ret.Message, ret.Exception, ret.ErrorCode, ret.Context, notify: true)
+	{ }
 }

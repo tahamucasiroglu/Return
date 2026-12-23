@@ -1,7 +1,6 @@
 using System;
 using Return.Abstract;
 using Return.Concrete;
-using Return.Hooks;
 
 namespace Return.Models;
 
@@ -37,5 +36,5 @@ public sealed record NullDataSuccess<T> : SuccessReturn<T>
 		string message = "",
 		Exception? exception = null)
 		: base(default, message, exception)
-	{ ReturnHooks.NotifyCreated(this); }
+	{ }
 }
