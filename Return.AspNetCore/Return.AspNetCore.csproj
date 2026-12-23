@@ -8,7 +8,6 @@
     <PackageId>TahaMucasiroglu.Return.AspNetCore</PackageId>
     <Title>Return ASP.NET Core Integration</Title>
     <PackageTags>IReturn;Return;AspNetCore;Middleware;MinimalApi;ErrorHandling;TahaMucasiroglu;</PackageTags>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
     <Authors>Taha Mucasiroglu</Authors>
     <Description>
       <![CDATA[
@@ -23,9 +22,6 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
-  <ItemGroup>
-    <None Include="..\README.md" Pack="true" PackagePath="\" />
-  </ItemGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

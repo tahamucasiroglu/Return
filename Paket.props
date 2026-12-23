@@ -7,6 +7,7 @@
 		<GeneratePackageOnBuild Condition="'$(_IsPacking)' != 'true'">true</GeneratePackageOnBuild>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageReleaseNotes>https://github.com/tahamucasiroglu/Return/blob/main/CHANGELOG.md</PackageReleaseNotes>
 	</PropertyGroup>
 
@@ -16,4 +17,19 @@
 		<EnablePackageValidation>true</EnablePackageValidation>
 		<PackageValidationBaselineVersion>2.0.0</PackageValidationBaselineVersion>
 	</PropertyGroup>
+
+	<!-- README'deki bağlantılar depoda görelidir: hangi dala bakarsan görseller o daldan gelir. NuGet göreli
+	     bağlantı açmaz; pakete giren kopyada "./" ve "../" ile başlayanlar main dalının tam adresine döner. -->
+	<Target Name="PaketReadme" BeforeTargets="_GetPackageFiles">
+		<PropertyGroup>
+			<_ReadmeKaynagi>$(MSBuildThisFileDirectory)README.md</_ReadmeKaynagi>
+			<_ReadmeKaynagi Condition="Exists('$(MSBuildProjectDirectory)/README.md')">$(MSBuildProjectDirectory)/README.md</_ReadmeKaynagi>
+			<_ReadmeKopyasi>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)paket/README.md</_ReadmeKopyasi>
+			<_ReadmeMetni>$([System.IO.File]::ReadAllText($(_ReadmeKaynagi)).Replace('](./docs/', '](https://raw.githubusercontent.com/tahamucasiroglu/Return/main/docs/').Replace('](./', '](https://github.com/tahamucasiroglu/Return/blob/main/').Replace('](../', '](https://github.com/tahamucasiroglu/Return/blob/main/'))</_ReadmeMetni>
+		</PropertyGroup>
+		<WriteLinesToFile File="$(_ReadmeKopyasi)" Lines="$([MSBuild]::Escape($(_ReadmeMetni)))" Overwrite="true" Encoding="utf-8" />
+		<ItemGroup>
+			<None Include="$(_ReadmeKopyasi)" Pack="true" PackagePath="\" />
+		</ItemGroup>
+	</Target>
 </Project>

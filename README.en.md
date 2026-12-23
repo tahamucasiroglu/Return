@@ -1,9 +1,9 @@
 # Return
 
 [![NuGet](https://img.shields.io/nuget/v/TahaMucasiroglu.Return.svg)](https://www.nuget.org/packages/TahaMucasiroglu.Return)
-[![License](https://img.shields.io/github/license/tahamucasiroglu/Return.svg)](https://github.com/tahamucasiroglu/Return/blob/main/LICENSE)
+[![License](https://img.shields.io/github/license/tahamucasiroglu/Return.svg)](./LICENSE)
 
-[Türkçe](https://github.com/tahamucasiroglu/Return/blob/main/README.md) · [Release notes](https://github.com/tahamucasiroglu/Return/blob/main/CHANGELOG.md#release-notes) · [Roadmap](https://github.com/tahamucasiroglu/Return/blob/main/ROADMAP.md#roadmap)
+[Türkçe](./README.md) · [Release notes](./CHANGELOG.md#release-notes) · [Roadmap](./ROADMAP.md#roadmap)
 
 A service method could not find the record it was asked for. What should it return?
 
@@ -11,7 +11,7 @@ If it returns `null`, the caller cannot tell why, and if they forget to check, t
 
 With Return, a method always returns `IReturn` or `IReturn<T>`. Whether it worked, the data, the message, the error code and the exception, if there was one, are all on the same object. Your controller, your log and your tests look at one shape.
 
-![Code in a VS Code style window: the Find method returns Result.Ok when the record exists and Result.Fail when it does not. The terminal shows two lines: "1: Ada" and "99: Resource not found (1001)".](https://raw.githubusercontent.com/tahamucasiroglu/Return/main/docs/gorsel/ilk-ornek.en.png)
+![Code in a VS Code style window: the Find method returns Result.Ok when the record exists and Result.Fail when it does not. The terminal shows two lines: "1: Ada" and "99: Resource not found (1001)".](./docs/gorsel/ilk-ornek.en.png)
 
 ```csharp
 using Return.Abstract;
@@ -65,7 +65,7 @@ That is the core. Add the others when you need them:
 
 The packages are built for .NET 6, 7, 8, 9 and 10.
 
-This page describes 2.1.0. If the badge at the top still says 2.0.0, then 2.1.0 is not on NuGet yet and some of what you read here is missing from the package you download. If you are coming from 2.0, read the [release notes](https://github.com/tahamucasiroglu/Return/blob/main/CHANGELOG.md#release-notes) first: the signatures are the same, but some behaviour changed.
+This page describes 2.1.0. If the badge at the top still says 2.0.0, then 2.1.0 is not on NuGet yet and some of what you read here is missing from the package you download. If you are coming from 2.0, read the [release notes](./CHANGELOG.md#release-notes) first: the signatures are the same, but some behaviour changed.
 
 ## Creating a result
 
@@ -150,7 +150,7 @@ Once you have checked `CheckStatusAndData`, the compiler no longer warns that `D
 
 Most work goes "find it, check it, charge it, return the number", and every step can fail. In a chain nothing runs after the first failed step, and its message, code and severity are carried to the end.
 
-![Code in a VS Code style window: the Pay method finds the order, checks the total with Ensure, charges it with Bind and returns the receipt number with Map. The terminal shows the result of three orders: "1: R-1", "2: Cart is empty" and "3: Resource not found".](https://raw.githubusercontent.com/tahamucasiroglu/Return/main/docs/gorsel/zincir.en.png)
+![Code in a VS Code style window: the Pay method finds the order, checks the total with Ensure, charges it with Bind and returns the receipt number with Map. The terminal shows the result of three orders: "1: R-1", "2: Cart is empty" and "3: Resource not found".](./docs/gorsel/zincir.en.png)
 
 ```csharp
 using Return.Abstract;
@@ -256,7 +256,7 @@ A message that does not exist in the requested language falls back to English. W
 
 You return the result in a `ReturnResult` and it writes the status code and the JSON body. It works in minimal APIs and in controllers.
 
-![Code in a VS Code style window: a minimal API returns the user with ReturnResult. The terminal shows curl output: 200 for an existing user, 404 with error code 1001 for a missing one.](https://raw.githubusercontent.com/tahamucasiroglu/Return/main/docs/gorsel/minimal-api.en.png)
+![Code in a VS Code style window: a minimal API returns the user with ReturnResult. The terminal shows curl output: 200 for an existing user, 404 with error code 1001 for a missing one.](./docs/gorsel/minimal-api.en.png)
 
 ```csharp
 using Return.AspNetCore.Extensions;
@@ -450,7 +450,7 @@ builder.Services.AddReturnMapper(c => c
 
 If you like writing conversions by hand, the library stays out of your way. Tell it about the `explicit` or `implicit` operator on your class with `Use`. Add `WithLogging` and the log shows when each conversion started, how long it took and, if it blew up, why.
 
-![Code in a VS Code style window: the explicit operator on the User class is registered with Use, and WithLogging logs the conversion. The terminal shows two log entries, one for the start and one for the duration in milliseconds, followed by "Ada Lovelace".](https://raw.githubusercontent.com/tahamucasiroglu/Return/main/docs/gorsel/kendi-donusumun.png)
+![Code in a VS Code style window: the explicit operator on the User class is registered with Use, and WithLogging logs the conversion. The terminal shows two log entries, one for the start and one for the duration in milliseconds, followed by "Ada Lovelace".](./docs/gorsel/kendi-donusumun.png)
 
 ```csharp
 using Microsoft.Extensions.Logging;
@@ -563,9 +563,9 @@ Chaining and `Try` are not part of it, and `Result` only has `Ok` and `Fail`.
 
 ## Samples and measurements
 
-The [Test](https://github.com/tahamucasiroglu/Return/tree/main/Test) folder has 18 versions of the same small blog application: AutoMapper, Mapster or the built-in mapper; Serilog, Microsoft.Extensions.Logging or no logging; Return or Return.Pure. Running them needs SQL Server LocalDB. The AutoMapper samples are still on 13.0.1, a version with known security issues, so choose your own version if you copy from them.
+The [Test](./Test) folder has 18 versions of the same small blog application: AutoMapper, Mapster or the built-in mapper; Serilog, Microsoft.Extensions.Logging or no logging; Return or Return.Pure. Running them needs SQL Server LocalDB. The AutoMapper samples are still on 13.0.1, a version with known security issues, so choose your own version if you copy from them.
 
-The times in [Benchmark.md](https://github.com/tahamucasiroglu/Return/blob/main/Benchmark.md) were measured with 2.0.0. The mapper, the chaining methods and logging changed in 2.1 and nothing has been measured again. They give you an idea, but do not read them as 2.1 figures.
+The times in [Benchmark.md](./Benchmark.md) were measured with 2.0.0. The mapper, the chaining methods and logging changed in 2.1 and nothing has been measured again. They give you an idea, but do not read them as 2.1 figures.
 
 The tests need the .NET 10 SDK and the .NET 8 runtime:
 
@@ -575,4 +575,4 @@ dotnet test Return.sln
 
 ## License
 
-[MIT](https://github.com/tahamucasiroglu/Return/blob/main/LICENSE)
+[MIT](./LICENSE)

@@ -1,9 +1,9 @@
 # Return
 
 [![NuGet](https://img.shields.io/nuget/v/TahaMucasiroglu.Return.svg)](https://www.nuget.org/packages/TahaMucasiroglu.Return)
-[![Lisans](https://img.shields.io/github/license/tahamucasiroglu/Return.svg)](https://github.com/tahamucasiroglu/Return/blob/main/LICENSE)
+[![Lisans](https://img.shields.io/github/license/tahamucasiroglu/Return.svg)](./LICENSE)
 
-[English](https://github.com/tahamucasiroglu/Return/blob/main/README.en.md) · [Sürüm notları](https://github.com/tahamucasiroglu/Return/blob/main/CHANGELOG.md) · [Yol haritası](https://github.com/tahamucasiroglu/Return/blob/main/ROADMAP.md)
+[English](./README.en.md) · [Sürüm notları](./CHANGELOG.md) · [Yol haritası](./ROADMAP.md)
 
 Bir servis metodu aradığı kaydı bulamadı. Ne döndürsün?
 
@@ -11,7 +11,7 @@ Bir servis metodu aradığı kaydı bulamadı. Ne döndürsün?
 
 Return'de metot her zaman `IReturn` ya da `IReturn<T>` döndürür. İşin olup olmadığı, veri, mesaj, hata kodu ve varsa istisna aynı nesnenin içindedir. Controller, log ve test hep aynı şekle bakar.
 
-![VS Code görünümünde kod: Find metodu kayıt varsa Result.Ok, yoksa Result.Fail döndürüyor. Terminalde iki satır var: "1: Ada" ve "99: Kaynak bulunamadı (1001)".](https://raw.githubusercontent.com/tahamucasiroglu/Return/main/docs/gorsel/ilk-ornek.png)
+![VS Code görünümünde kod: Find metodu kayıt varsa Result.Ok, yoksa Result.Fail döndürüyor. Terminalde iki satır var: "1: Ada" ve "99: Kaynak bulunamadı (1001)".](./docs/gorsel/ilk-ornek.png)
 
 ```csharp
 using Return.Abstract;
@@ -65,7 +65,7 @@ dotnet add package TahaMucasiroglu.Return
 
 Paketler .NET 6, 7, 8, 9 ve 10 için derlenir.
 
-Bu sayfa 2.1.0'ı anlatıyor. Baştaki rozet hâlâ 2.0.0 gösteriyorsa 2.1.0 henüz NuGet'e çıkmamıştır ve buradaki bazı parçalar indirdiğin pakette bulunmaz. 2.0'dan geçiyorsan önce [sürüm notlarına](https://github.com/tahamucasiroglu/Return/blob/main/CHANGELOG.md) bak: imzalar aynı kaldı ama bazı davranışlar değişti.
+Bu sayfa 2.1.0'ı anlatıyor. Baştaki rozet hâlâ 2.0.0 gösteriyorsa 2.1.0 henüz NuGet'e çıkmamıştır ve buradaki bazı parçalar indirdiğin pakette bulunmaz. 2.0'dan geçiyorsan önce [sürüm notlarına](./CHANGELOG.md) bak: imzalar aynı kaldı ama bazı davranışlar değişti.
 
 ## Sonuç üretmek
 
@@ -150,7 +150,7 @@ Console.WriteLine(age); // 18
 
 Çoğu iş "bul, denetle, öde, numarasını ver" diye gider ve her adım başarısız olabilir. Zincirde ilk başarısız adımdan sonrası çalışmaz; hatanın mesajı, kodu ve önem düzeyi sona kadar taşınır.
 
-![VS Code görünümünde kod: Pay metodu siparişi buluyor, Ensure ile tutarı denetliyor, Bind ile ödemeyi alıyor ve Map ile makbuz numarasını döndürüyor. Terminalde üç siparişin sonucu var: "1: R-1", "2: Sepet boş" ve "3: Kaynak bulunamadı".](https://raw.githubusercontent.com/tahamucasiroglu/Return/main/docs/gorsel/zincir.png)
+![VS Code görünümünde kod: Pay metodu siparişi buluyor, Ensure ile tutarı denetliyor, Bind ile ödemeyi alıyor ve Map ile makbuz numarasını döndürüyor. Terminalde üç siparişin sonucu var: "1: R-1", "2: Sepet boş" ve "3: Kaynak bulunamadı".](./docs/gorsel/zincir.png)
 
 ```csharp
 using Return.Abstract;
@@ -256,7 +256,7 @@ Console.WriteLine(Result.Fail(6002).Message); // Bakiye yetersiz
 
 Sonucu `ReturnResult` ile döndürürsün, durum kodunu ve JSON gövdesini o yazar. Hem minimal API'de hem controller'da çalışır.
 
-![VS Code görünümünde kod: minimal API, kullanıcıyı ReturnResult ile döndürüyor. Terminalde curl çıktısı var: var olan kullanıcı için 200, olmayan için 404 ve hata kodu 1001.](https://raw.githubusercontent.com/tahamucasiroglu/Return/main/docs/gorsel/minimal-api.png)
+![VS Code görünümünde kod: minimal API, kullanıcıyı ReturnResult ile döndürüyor. Terminalde curl çıktısı var: var olan kullanıcı için 200, olmayan için 404 ve hata kodu 1001.](./docs/gorsel/minimal-api.png)
 
 ```csharp
 using Return.AspNetCore.Extensions;
@@ -453,7 +453,7 @@ builder.Services.AddReturnMapper(c => c
 
 Dönüşümü elle yazmayı seviyorsan kütüphane yolundan çekilir. Sınıfındaki `explicit` ya da `implicit` operatörü `Use` ile tanıtman yeter. Üstüne `WithLogging` eklersen her dönüşümün ne zaman başladığı, ne kadar sürdüğü ve patladıysa neden patladığı loga düşer.
 
-![VS Code görünümünde kod: User sınıfındaki explicit operatör Use ile kaydediliyor, WithLogging dönüşümü logluyor. Terminalde dönüşümün başladığını ve kaç milisaniye sürdüğünü gösteren iki log kaydı, altında "Ada Lovelace" yazısı var.](https://raw.githubusercontent.com/tahamucasiroglu/Return/main/docs/gorsel/kendi-donusumun.png)
+![VS Code görünümünde kod: User sınıfındaki explicit operatör Use ile kaydediliyor, WithLogging dönüşümü logluyor. Terminalde dönüşümün başladığını ve kaç milisaniye sürdüğünü gösteren iki log kaydı, altında "Ada Lovelace" yazısı var.](./docs/gorsel/kendi-donusumun.png)
 
 ```csharp
 using Microsoft.Extensions.Logging;
@@ -566,9 +566,9 @@ Zincir metotları ve `Try` burada yok, `Result` yalnız `Ok` ve `Fail` sunar.
 
 ## Örnekler ve ölçümler
 
-[Test](https://github.com/tahamucasiroglu/Return/tree/main/Test) klasöründe aynı küçük blog uygulamasının 18 hâli var: AutoMapper, Mapster ya da yerleşik eşleyici; Serilog, Microsoft.Extensions.Logging ya da logsuz; Return ya da Return.Pure. Çalıştırmak için SQL Server LocalDB gerekir. AutoMapper kullanan örnekler, bilinen güvenlik açıkları olan 13.0.1 sürümünde duruyor; oradan kopyalarken sürümü kendin seç.
+[Test](./Test) klasöründe aynı küçük blog uygulamasının 18 hâli var: AutoMapper, Mapster ya da yerleşik eşleyici; Serilog, Microsoft.Extensions.Logging ya da logsuz; Return ya da Return.Pure. Çalıştırmak için SQL Server LocalDB gerekir. AutoMapper kullanan örnekler, bilinen güvenlik açıkları olan 13.0.1 sürümünde duruyor; oradan kopyalarken sürümü kendin seç.
 
-[Benchmark.md](https://github.com/tahamucasiroglu/Return/blob/main/Benchmark.md) içindeki süreler 2.0.0 ile ölçüldü. 2.1'de eşleyici, zincir metotları ve loglama değişti, ölçümler yinelenmedi. Fikir verir ama 2.1'in rakamı diye okuma.
+[Benchmark.md](./Benchmark.md) içindeki süreler 2.0.0 ile ölçüldü. 2.1'de eşleyici, zincir metotları ve loglama değişti, ölçümler yinelenmedi. Fikir verir ama 2.1'in rakamı diye okuma.
 
 Testler için .NET 10 SDK ve .NET 8 çalışma zamanı gerekir:
 
@@ -578,4 +578,4 @@ dotnet test Return.sln
 
 ## Lisans
 
-[MIT](https://github.com/tahamucasiroglu/Return/blob/main/LICENSE)
+[MIT](./LICENSE)

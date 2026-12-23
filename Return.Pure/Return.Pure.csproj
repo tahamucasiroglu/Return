@@ -3,7 +3,6 @@
 	<PropertyGroup>
 		<Nullable>enable</Nullable>
 		<AssemblyName>Return.Pure</AssemblyName>
-		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 		<TargetFrameworks>net6.0;net7.0;net8.0;net9.0;net10.0</TargetFrameworks>
 		<PackageId>TahaMucasiroglu.Return.Pure</PackageId>
@@ -28,7 +27,4 @@ It does not depend on any other package.
 		<RepositoryType>git</RepositoryType>
 		<ImplicitUsings>enable</ImplicitUsings>
 	</PropertyGroup>
-	<ItemGroup>
-		<None Include="README.md" Pack="true" PackagePath="\" />
-	</ItemGroup>
 </Project>

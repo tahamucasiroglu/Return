@@ -1,6 +1,6 @@
 # Return.Pure
 
-[English](https://github.com/tahamucasiroglu/Return/blob/main/README.en.md#returnpure) · [Ana paket](https://github.com/tahamucasiroglu/Return) · [Sürüm notları](https://github.com/tahamucasiroglu/Return/blob/main/CHANGELOG.md)
+[English](../README.en.md#returnpure) · [Ana paket](https://github.com/tahamucasiroglu/Return) · [Sürüm notları](../CHANGELOG.md)
 
 Bir metodun "oldu" ya da "olmadı" dediğini istisna fırlatmadan döndürmek için dört alan: `Status`, `Message`, `Exception` ve `Data`. Başka paket istemez. .NET 6, 7, 8, 9 ve 10 için derlenir.
 

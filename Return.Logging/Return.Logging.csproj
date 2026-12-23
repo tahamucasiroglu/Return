@@ -4,7 +4,6 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<AssemblyName>Return.Logging</AssemblyName>
-		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
 		<!-- Multi-target: .NET 6, 7, 8, 9, 10 -->
@@ -43,9 +42,6 @@ severity-based filtering, and customizable log templates.
 		<RepositoryType>git</RepositoryType>
 
 	</PropertyGroup>
-	<ItemGroup>
-		<None Include="..\README.md" Pack="true" PackagePath="\" />
-	</ItemGroup>
 	<ItemGroup>
 		<InternalsVisibleTo Include="Return.Logging.Tests" />
 	</ItemGroup>
