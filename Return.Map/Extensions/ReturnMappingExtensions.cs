@@ -12,6 +12,7 @@ namespace Return.Map.Extensions;
 /// </summary>
 public static class ReturnMappingExtensions
 {
+	private static readonly IReturnMapper _defaultMapper = new Mapping.ReturnMapper();
 	private static IReturnMapper? _mapper;
 
 	/// <summary>
@@ -24,10 +25,7 @@ public static class ReturnMappingExtensions
 		_mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
 	}
 
-	internal static IReturnMapper GetMapper()
-	{
-		return _mapper ?? new Mapping.ReturnMapper();
-	}
+	internal static IReturnMapper GetMapper() => _mapper ?? _defaultMapper;
 
 	/// <summary>
 	/// [TR] Basarili sonucun datasini TDestination tipine donusturur.

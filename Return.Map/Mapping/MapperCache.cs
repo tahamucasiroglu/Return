@@ -22,7 +22,8 @@ public static class MapperCache
 	{
 		return (Func<TSource, TDestination>)_cache.GetOrAdd(
 			(typeof(TSource), typeof(TDestination)),
-			_ => compileFactory());
+			static (_, factory) => factory(),
+			compileFactory);
 	}
 
 	/// <summary>

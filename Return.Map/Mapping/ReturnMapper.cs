@@ -51,12 +51,13 @@ public sealed class ReturnMapper : Abstract.IReturnMapper
 		{
 			var compiled = (Func<TSource, TDestination>)_localCache.GetOrAdd(
 				(typeof(TSource), typeof(TDestination)),
-				_ => ExpressionMapperBuilder.Build<TSource, TDestination>(_configuration));
+				static (_, configuration) => ExpressionMapperBuilder.Build<TSource, TDestination>(configuration),
+				_configuration);
 			return compiled(source);
 		}
 
-		var globalCompiled = MapperCache.GetOrCompile<TSource, TDestination>(() =>
-			ExpressionMapperBuilder.Build<TSource, TDestination>(_configuration));
+		var globalCompiled = MapperCache.GetOrCompile(static () =>
+			ExpressionMapperBuilder.Build<TSource, TDestination>());
 
 		return globalCompiled(source);
 	}

@@ -8,35 +8,37 @@ using Return.Map.Mapping;
 namespace Return.Map.DependencyInjection;
 
 /// <summary>
-/// [TR] DI konteynerine Return mapper servisini ekleyen genisleme metotlari.
+/// [TR] DI konteynerine Return mapper servisini ekleyen genişleme metotları.
+/// result.Map&lt;,&gt;() süreç genelinde tek eşleyici kullanır: aynı süreçte iki host varsa son yapılandırılan geçerlidir.
 /// <para></para>
 /// [EN] Extension methods for registering Return mapper service into DI container.
+/// result.Map&lt;,&gt;() uses one process-wide mapper: with two hosts in one process, the last one configured wins.
 /// </summary>
 public static class ReturnMappingServiceExtensions
 {
 	/// <summary>
-	/// [TR] IReturnMapper servisini DI konteynerine singleton olarak ekler.
+	/// [TR] Kendi eşleyicinizi (Mapster adaptörü gibi) singleton olarak ekler. Kurucusundaki servisler DI'dan gelir.
+	/// result.Map&lt;,&gt;() bu eşleyiciyi ancak <see cref="UseReturnMapper"/> çağrıldıktan sonra kullanır.
 	/// <para></para>
-	/// [EN] Registers IReturnMapper service as singleton in DI container.
+	/// [EN] Registers your own mapper (a Mapster adapter for example) as a singleton. Its constructor arguments come from DI.
+	/// result.Map&lt;,&gt;() uses this mapper only after <see cref="UseReturnMapper"/> has been called.
 	/// </summary>
 	public static IServiceCollection AddReturnMapper<TMapper>(
 		this IServiceCollection services)
 		where TMapper : class, IReturnMapper
 	{
-		services.AddSingleton<IReturnMapper, TMapper>();
-		services.AddSingleton(sp =>
+		return services.AddSingleton<IReturnMapper>(sp =>
 		{
-			var mapper = sp.GetRequiredService<IReturnMapper>();
+			var mapper = ActivatorUtilities.CreateInstance<TMapper>(sp);
 			ReturnMappingExtensions.Configure(mapper);
 			return mapper;
 		});
-		return services;
 	}
 
 	/// <summary>
-	/// [TR] Yerlesik ReturnMapper servisini ozel yapilandirma ile DI konteynerine ekler.
+	/// [TR] Yerleşik ReturnMapper'ı verilen kurallarla ekler. Kurallar result.Map&lt;,&gt;() için hemen geçerlidir.
 	/// <para></para>
-	/// [EN] Registers built-in ReturnMapper with custom configuration into DI container.
+	/// [EN] Registers built-in ReturnMapper with the given rules. The rules apply to result.Map&lt;,&gt;() immediately.
 	/// </summary>
 	public static IServiceCollection AddReturnMapper(
 		this IServiceCollection services,
@@ -45,30 +47,26 @@ public static class ReturnMappingServiceExtensions
 		var config = new MapperConfiguration();
 		configure(config);
 
-		services.AddSingleton<IReturnMapper>(new ReturnMapper(config));
-		services.AddSingleton(sp =>
-		{
-			var mapper = sp.GetRequiredService<IReturnMapper>();
-			ReturnMappingExtensions.Configure(mapper);
-			return mapper;
-		});
-		return services;
+		var mapper = new ReturnMapper(config);
+		ReturnMappingExtensions.Configure(mapper);
+		return services.AddSingleton<IReturnMapper>(mapper);
 	}
 
 	/// <summary>
-	/// [TR] Yerlesik ReturnMapper servisini varsayilan ayarlarla DI konteynerine ekler.
+	/// [TR] Yerleşik ReturnMapper'ı varsayılan ayarlarla ekler.
+	/// Daha önce ReturnMappingExtensions.Configure ile verilen eşleyiciye dokunmaz.
 	/// <para></para>
-	/// [EN] Registers built-in ReturnMapper with default settings into DI container.
+	/// [EN] Registers built-in ReturnMapper with default settings.
+	/// A mapper set earlier with ReturnMappingExtensions.Configure is left alone.
 	/// </summary>
-	public static IServiceCollection AddReturnMapper(this IServiceCollection services)
-	{
-		services.AddSingleton<IReturnMapper, ReturnMapper>();
-		services.AddSingleton(sp =>
-		{
-			var mapper = sp.GetRequiredService<IReturnMapper>();
-			ReturnMappingExtensions.Configure(mapper);
-			return mapper;
-		});
-		return services;
-	}
+	public static IServiceCollection AddReturnMapper(this IServiceCollection services) =>
+		services.AddSingleton<IReturnMapper>(_ => new ReturnMapper());
+
+	/// <summary>
+	/// [TR] DI'daki IReturnMapper'ı result.Map&lt;,&gt;() için etkinleştirir. Açılışta bir kez çağırın: app.Services.UseReturnMapper();
+	/// <para></para>
+	/// [EN] Activates the IReturnMapper from DI for result.Map&lt;,&gt;(). Call once at startup: app.Services.UseReturnMapper();
+	/// </summary>
+	public static void UseReturnMapper(this IServiceProvider provider) =>
+		ReturnMappingExtensions.Configure(provider.GetRequiredService<IReturnMapper>());
 }
