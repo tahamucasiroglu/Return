@@ -13,8 +13,10 @@ public class ReturnAspNetCoreOptions
 {
 	/// <summary>
 	/// [TR] Exception detaylarini JSON response'a dahil et. Prod'da false onerilir.
+	/// Kapaliyken "message" alaninda da exception iletisi degil genel bir hata mesaji bulunur.
 	/// <para></para>
 	/// [EN] Include exception details in JSON response. Recommended false in production.
+	/// When off, the "message" field also carries a generic error message instead of the exception's own.
 	/// </summary>
 	public bool IncludeExceptionDetails { get; set; } = false;
 
@@ -45,6 +47,15 @@ public class ReturnAspNetCoreOptions
 	/// [EN] Custom exception mapper. Customizes how exceptions are converted to IReturn.
 	/// </summary>
 	public Func<Exception, IReturn>? CustomExceptionMapper { get; set; }
+
+	/// <summary>
+	/// [TR] Yakalanan exception icin HTTP durum kodunu secer; ikinci parametre istemciye yazilacak sonuctur.
+	/// Null donerse BadHttpRequestException kendi kodunu, digerleri DefaultErrorStatusCode'u kullanir.
+	/// <para></para>
+	/// [EN] Chooses the HTTP status code for a caught exception; the second argument is the result written to the client.
+	/// When it returns null, BadHttpRequestException keeps its own code and the rest use DefaultErrorStatusCode.
+	/// </summary>
+	public Func<Exception, IReturn, int?>? StatusCodeMapper { get; set; }
 
 	/// <summary>
 	/// [TR] Response'a traceId eklensin mi?

@@ -1,28 +1,35 @@
 #pragma warning disable CS1591
 using System;
-using System.Text.Json;
+using System.IO;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Return.Abstract;
-using Return.Extensions;
 using Return.Factory;
+using Return.Localization;
 
 namespace Return.AspNetCore.Middleware;
 
 /// <summary>
-/// [TR] Pipeline'daki exception'lari yakalar, IReturn formatinda JSON doner.
+/// [TR] Pipeline'daki exception'lari yakalar, loglar ve IReturn formatinda JSON doner.
+/// Istemcinin iptal ettigi istek hata sayilmaz (499). Yanit baslamissa exception'a dokunmaz.
 /// <para></para>
-/// [EN] Catches exceptions in the pipeline, returns IReturn-formatted JSON.
+/// [EN] Catches exceptions in the pipeline, logs them and returns IReturn-formatted JSON.
+/// A request aborted by the client is not treated as an error (499). Leaves the exception alone once the response has started.
 /// </summary>
 public class ReturnExceptionMiddleware
 {
+	private const int ClientClosedRequest = 499;
+
+	// İçeriğe ve önbelleğe ait başlıklar. Güvenlik ve CORS başlıkları hata yanıtında da kalmalı.
+	private static readonly string[] _contentHeaders =
+	{
+		"Content-Length", "Content-Encoding", "Content-Range", "Content-Disposition",
+		"ETag", "Last-Modified", "Expires", "Cache-Control"
+	};
+
 	private readonly RequestDelegate _next;
 	private readonly ReturnAspNetCoreOptions _options;
-	private static readonly JsonSerializerOptions _jsonOpts = new()
-	{
-		PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-		WriteIndented = false
-	};
 
 	public ReturnExceptionMiddleware(RequestDelegate next, ReturnAspNetCoreOptions options)
 	{
@@ -36,45 +43,71 @@ public class ReturnExceptionMiddleware
 		{
 			await _next(context);
 		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is OperationCanceledException or IOException && context.RequestAborted.IsCancellationRequested)
+		{
+			if (!context.Response.HasStarted)
+				context.Response.StatusCode = ClientClosedRequest;
+		}
+		catch (Exception ex) when (!context.Response.HasStarted)
 		{
 			await HandleExceptionAsync(context, ex);
 		}
 	}
 
-	private async Task HandleExceptionAsync(HttpContext context, Exception exception)
+	private Task HandleExceptionAsync(HttpContext context, Exception exception)
 	{
-		IReturn result;
+		var logger = (context.RequestServices?.GetService(typeof(ILoggerFactory)) as ILoggerFactory)
+			?.CreateLogger(typeof(ReturnExceptionMiddleware).FullName!);
+		logger?.LogError(exception, "Unhandled exception: {Method} {Path}", context.Request.Method, context.Request.Path);
 
-		if (_options.CustomExceptionMapper != null)
-		{
-			result = _options.CustomExceptionMapper(exception);
-		}
-		else
-		{
-			result = Result.Critical(exception.Message);
-		}
+		var result = Guard(() => _options.CustomExceptionMapper?.Invoke(exception), logger)
+			?? Result.Critical(GetMessage(exception), exception);
+		var statusCode = Guard(() => _options.StatusCodeMapper?.Invoke(exception, result), logger)
+			?? (exception as BadHttpRequestException)?.StatusCode
+			?? _options.DefaultErrorStatusCode;
 
-		if (_options.AddTraceIdToResponse)
-		{
-			var traceId = context.TraceIdentifier;
-			if (!string.IsNullOrEmpty(traceId))
-				result = result.WithTraceId(traceId);
-		}
+		var body = ReturnResponseWriter.BuildBody(result);
 
-		var response = result.ToResponse();
+		if (_options.AddTraceIdToResponse && !string.IsNullOrEmpty(context.TraceIdentifier))
+			body.TryAdd("traceId", context.TraceIdentifier);
 
-		if (_options.IncludeExceptionDetails && exception != null)
+		if (_options.IncludeExceptionDetails)
 		{
-			response["exception"] = exception.Message;
+			body["exception"] = exception.Message;
 			if (_options.IncludeStackTrace)
-				response["stackTrace"] = exception.StackTrace;
+				body["stackTrace"] = exception.StackTrace;
 		}
 
-		context.Response.StatusCode = _options.DefaultErrorStatusCode;
-		context.Response.ContentType = "application/json";
+		ResetResponse(context.Response);
+		return ReturnResponseWriter.WriteAsync(context, statusCode, body, _options);
+	}
 
-		var json = JsonSerializer.Serialize(response, _jsonOpts);
-		await context.Response.WriteAsync(json);
+	// Exception iletisi sunucu, tablo ya da dosya yolu içerebilir; istenmedikçe istemciye gitmez.
+	private string GetMessage(Exception exception) => _options.IncludeExceptionDetails
+		? exception.Message
+		: ReturnLocalization.Resolve((int)ReturnErrorCode.Unknown) ?? "An unknown error occurred";
+
+	// Kullanıcı kodundaki hata asıl exception'ın yanıtını engellemesin.
+	private static T? Guard<T>(Func<T?> mapper, ILogger? logger)
+	{
+		try
+		{
+			return mapper();
+		}
+		catch (Exception ex)
+		{
+			logger?.LogError(ex, "A mapper configured in ReturnAspNetCoreOptions threw; the default response is used");
+			return default;
+		}
+	}
+
+	private static void ResetResponse(HttpResponse response)
+	{
+		foreach (var header in _contentHeaders)
+			response.Headers.Remove(header);
+		response.Headers["Cache-Control"] = "no-cache, no-store";
+
+		if (response.Body.CanSeek)
+			response.Body.SetLength(0);
 	}
 }
