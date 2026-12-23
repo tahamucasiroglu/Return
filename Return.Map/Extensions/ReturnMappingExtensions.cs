@@ -1,4 +1,5 @@
 using System;
+using Microsoft.Extensions.Logging;
 using Return.Abstract;
 using Return.Extensions;
 using Return.Factory;
@@ -25,6 +26,38 @@ public static class ReturnMappingExtensions
 	{
 		_mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
 	}
+
+	/// <summary>
+	/// [TR] Eşleyiciyi her dönüşümü loglayan bir sarmalayıcıya koyar: başladı, bitti (süresiyle) ve hata. Kaynak ve hedef türün adı
+	/// yazılır, nesnenin içeriği yazılmaz; ancak dönüşümün fırlattığı istisna kendi iletisiyle birlikte loglanır.
+	/// Yerleşik eşleyiciyle de Mapster gibi bir kütüphanenin adaptörüyle de çalışır.
+	/// Bir listenin tamamı tek dönüşüm sayılır.
+	/// <para></para>
+	/// [EN] Wraps the mapper so that each conversion is logged: started, finished (with its duration) and failed. The source and
+	/// destination type names are written, the object's content is not; an exception thrown by the conversion is logged with its own message.
+	/// Works with the built-in mapper as well as an adapter for a library such as Mapster.
+	/// A whole list counts as one conversion.
+	/// </summary>
+	/// <param name="mapper">
+	/// [TR] Loglanacak eşleyici.
+	/// <para></para>
+	/// [EN] The mapper to log.
+	/// </param>
+	/// <param name="logger">
+	/// [TR] Kayıtların yazılacağı ILogger.
+	/// <para></para>
+	/// [EN] The ILogger to write to.
+	/// </param>
+	/// <param name="level">
+	/// [TR] Başladı ve bitti kayıtlarının düzeyi. Hata her zaman Error düzeyindedir.
+	/// <para></para>
+	/// [EN] Level of the started and finished entries. Failures are always logged as Error.
+	/// </param>
+	public static IReturnMapper WithLogging(this IReturnMapper mapper, ILogger logger, LogLevel level = LogLevel.Debug) =>
+		new Mapping.LoggingReturnMapper(
+			mapper ?? throw new ArgumentNullException(nameof(mapper)),
+			logger ?? throw new ArgumentNullException(nameof(logger)),
+			level);
 
 	internal static IReturnMapper GetMapper() => _mapper ?? _defaultMapper;
 
