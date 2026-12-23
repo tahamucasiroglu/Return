@@ -58,8 +58,10 @@ public static class Validation
 
 	/// <summary>
 	/// [TR] Listedeki her ogeyi ayri ayri dogrular. Gecerli ve gecersiz ogeleri ayirir.
+	/// ReturnHooks'a yalniz toplu sonuc bildirilir; kendi yazdiginiz IValidator'un urettigi sonuclar ayrica bildirilir.
 	/// <para></para>
 	/// [EN] Validates each item in the list separately. Separates valid and invalid items.
+	/// Only the summary is reported to ReturnHooks; results created by your own IValidator are reported as well.
 	/// </summary>
 	public static IReturn<ListValidationResult<T>> ValidateList<T>(IEnumerable<T>? items, IValidator<T> validator)
 	{
@@ -72,29 +74,40 @@ public static class Validation
 		var itemList = items as IList<T> ?? items.ToList();
 		var validItems = new List<T>(itemList.Count);
 		var invalidItems = new List<InvalidItem<T>>();
+		Exception? firstException = null;
 
 		foreach (var item in itemList)
 		{
-			var result = validator.Validate(item);
-			if (result.Status)
+			var failure = Check(item, validator);
+			if (failure is null)
+			{
 				validItems.Add(item);
-			else
-				invalidItems.Add(new InvalidItem<T>(item, result.Message ?? "Validation failed"));
+				continue;
+			}
+
+			invalidItems.Add(new InvalidItem<T>(item, failure.Message));
+			firstException ??= failure.Exception;
 		}
 
-		var validationResult = new ListValidationResult<T>
-		{
-			ValidItems = validItems,
-			InvalidItems = invalidItems
-		};
+		return CreateListResult(validItems, invalidItems, firstException);
+	}
 
-		if (invalidItems.Count > 0)
-		{
-			var combined = string.Join(" | ", invalidItems.Select(i => i.Errors));
-			return new ErrorReturn<ListValidationResult<T>>(validationResult, combined, null);
-		}
+	private static ValidationFailure? Check<T>(T item, IValidator<T> validator)
+	{
+		if (validator is IFailureSource<T> source)
+			return source.Check(item);
 
-		return new SuccessReturn<ListValidationResult<T>>(validationResult);
+		var result = validator.Validate(item);
+		return result.Status ? null : new ValidationFailure(result.Message ?? ValidationFailure.DefaultMessage, result.Exception);
+	}
+
+	private static IReturn<ListValidationResult<T>> CreateListResult<T>(List<T> validItems, List<InvalidItem<T>> invalidItems, Exception? firstException = null)
+	{
+		var result = new ListValidationResult<T> { ValidItems = validItems, InvalidItems = invalidItems };
+		if (result.AllValid)
+			return new SuccessReturn<ListValidationResult<T>>(result);
+
+		return new ValidationFailure(string.Join(" | ", invalidItems.Select(i => i.Errors)), firstException).ToResult(result);
 	}
 
 	/// <summary>
@@ -124,22 +137,22 @@ public static class Validation
 	// ============================================================
 
 	/// <summary>
-	/// [TR] Enum degerinin tanimli olup olmadigini kontrol eder.
+	/// [TR] Enum degerinin tanimli olup olmadigini kontrol eder. [Flags] enum'da tanimli bitlerin birlesimi de gecerlidir.
 	/// <para></para>
-	/// [EN] Checks if the enum value is defined.
+	/// [EN] Checks if the enum value is defined. For a [Flags] enum a combination of defined bits is valid too.
 	/// </summary>
 	public static IReturn<TEnum> ValidateEnum<TEnum>(TEnum value) where TEnum : struct, Enum
 	{
-		if (EnumValidator.IsDefined(value))
+		if (EnumValidator.IsValid(value))
 			return new SuccessReturn<TEnum>(value);
 
-		return new ErrorReturn<TEnum>(default(TEnum), $"Enum value '{value}' is not defined in {typeof(TEnum).Name}", null);
+		return new ValidationFailure($"Enum value '{value}' is not defined in {typeof(TEnum).Name}").ToResult<TEnum>();
 	}
 
 	/// <summary>
-	/// [TR] Enum listesindeki her degerin tanimli olup olmadigini kontrol eder.
+	/// [TR] Enum listesindeki her degerin tanimli olup olmadigini kontrol eder. [Flags] enum'da tanimli bitlerin birlesimi de gecerlidir.
 	/// <para></para>
-	/// [EN] Checks if each value in the enum list is defined.
+	/// [EN] Checks if each value in the enum list is defined. For a [Flags] enum a combination of defined bits is valid too.
 	/// </summary>
 	public static IReturn<ListValidationResult<TEnum>> ValidateEnumList<TEnum>(IEnumerable<TEnum>? values) where TEnum : struct, Enum
 	{
@@ -152,24 +165,12 @@ public static class Validation
 
 		foreach (var value in valueList)
 		{
-			if (EnumValidator.IsDefined(value))
+			if (EnumValidator.IsValid(value))
 				validItems.Add(value);
 			else
 				invalidItems.Add(new InvalidItem<TEnum>(value, $"'{value}' is not defined in {typeof(TEnum).Name}"));
 		}
 
-		var result = new ListValidationResult<TEnum>
-		{
-			ValidItems = validItems,
-			InvalidItems = invalidItems
-		};
-
-		if (invalidItems.Count > 0)
-		{
-			var combined = string.Join(" | ", invalidItems.Select(i => i.Errors));
-			return new ErrorReturn<ListValidationResult<TEnum>>(result, combined, null);
-		}
-
-		return new SuccessReturn<ListValidationResult<TEnum>>(result);
+		return CreateListResult(validItems, invalidItems);
 	}
 }
