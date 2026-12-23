@@ -49,7 +49,7 @@
 
 - Doğrulama hataları `ErrorCode = 2001` taşıyor.
 - Null üyeye bakan kural istisna fırlatmak yerine sağlanmamış sayılıyor; istisna sonuca ekleniyor.
-- `ValidateEnum` ve `ValidateEnumList`, tanımlı bitlerden oluşan `[Flags]` değerlerini kabul ediyor.
+- `ValidateEnum` ve `ValidateEnumList`, tanımlı üyelerin birleşimi olan `[Flags]` değerlerini kabul ediyor.
 - Zincirde geçen doğrulama özgün sonucu döndürüyor; uyarı, mesaj ve bağlam korunuyor.
 - `ValidateList`, hook'a öğe başına değil bir kez bildirim yapıyor.
 
@@ -148,7 +148,7 @@ No 2.0 signature was removed or changed; code compiled against 2.0 keeps running
 
 - Validation failures carry `ErrorCode = 2001`.
 - A rule that touches a null member counts as failed instead of throwing; the exception is attached to the result.
-- `ValidateEnum` and `ValidateEnumList` accept `[Flags]` values made of defined bits.
+- `ValidateEnum` and `ValidateEnumList` accept `[Flags]` values that combine defined members.
 - A passing validation in a chain returns the original result, so its warning, message and context are kept.
 - `ValidateList` reports to the hook once, not once per item.
 

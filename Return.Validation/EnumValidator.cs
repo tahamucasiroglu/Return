@@ -21,9 +21,9 @@ public static class EnumValidator
 	public static bool IsDefined<TEnum>(TEnum value) where TEnum : struct, Enum => Enum.IsDefined(value);
 
 	/// <summary>
-	/// [TR] Deger tanimliysa ya da [Flags] enum'da yalniz tanimli bitlerden olusuyorsa true doner.
+	/// [TR] Deger tanimliysa ya da [Flags] enum'da tanimli uyelerin birlesimiyse true doner.
 	/// <para></para>
-	/// [EN] True when the value is defined or, for a [Flags] enum, consists of defined bits only.
+	/// [EN] True when the value is defined or, for a [Flags] enum, is a combination of defined members.
 	/// </summary>
 	internal static bool IsValid<TEnum>(TEnum value) where TEnum : struct, Enum =>
 		Enum.IsDefined(value) || Flags<TEnum>.IsCombination(value);
@@ -31,12 +31,23 @@ public static class EnumValidator
 	private static class Flags<TEnum> where TEnum : struct, Enum
 	{
 		private static readonly bool _isFlags = typeof(TEnum).IsDefined(typeof(FlagsAttribute), inherit: false);
-		private static readonly ulong _definedBits = Enum.GetValues<TEnum>().Aggregate(0UL, (bits, value) => bits | ToBits(value));
+		private static readonly ulong[] _members = Enum.GetValues<TEnum>().Select(ToBits).ToArray();
 
 		public static bool IsCombination(TEnum value)
 		{
 			var bits = ToBits(value);
-			return _isFlags && bits != 0 && (bits & ~_definedBits) == 0;
+			if (!_isFlags || bits == 0)
+				return false;
+
+			// Butun bitleri tek maskede toplamak yetmez: All = ~0 tanimliysa her sayi gecerli gorunurdu.
+			var covered = 0UL;
+			foreach (var member in _members)
+			{
+				if ((member & ~bits) == 0)
+					covered |= member;
+			}
+
+			return covered == bits;
 		}
 
 		// Convert.ToUInt64 negatif degerde OverflowException verir.

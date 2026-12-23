@@ -137,9 +137,9 @@ public static class Validation
 	// ============================================================
 
 	/// <summary>
-	/// [TR] Enum degerinin tanimli olup olmadigini kontrol eder. [Flags] enum'da tanimli bitlerin birlesimi de gecerlidir.
+	/// [TR] Enum degerinin tanimli olup olmadigini kontrol eder. [Flags] enum'da tanimli uyelerin birlesimi de gecerlidir.
 	/// <para></para>
-	/// [EN] Checks if the enum value is defined. For a [Flags] enum a combination of defined bits is valid too.
+	/// [EN] Checks if the enum value is defined. For a [Flags] enum a combination of defined members is valid too.
 	/// </summary>
 	public static IReturn<TEnum> ValidateEnum<TEnum>(TEnum value) where TEnum : struct, Enum
 	{
@@ -150,9 +150,9 @@ public static class Validation
 	}
 
 	/// <summary>
-	/// [TR] Enum listesindeki her degerin tanimli olup olmadigini kontrol eder. [Flags] enum'da tanimli bitlerin birlesimi de gecerlidir.
+	/// [TR] Enum listesindeki her degerin tanimli olup olmadigini kontrol eder. [Flags] enum'da tanimli uyelerin birlesimi de gecerlidir.
 	/// <para></para>
-	/// [EN] Checks if each value in the enum list is defined. For a [Flags] enum a combination of defined bits is valid too.
+	/// [EN] Checks if each value in the enum list is defined. For a [Flags] enum a combination of defined members is valid too.
 	/// </summary>
 	public static IReturn<ListValidationResult<TEnum>> ValidateEnumList<TEnum>(IEnumerable<TEnum>? values) where TEnum : struct, Enum
 	{

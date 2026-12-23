@@ -9,6 +9,8 @@ public class EnumValidatorTests
 	[Flags] private enum AccessWithNone { None = 0, Read = 1 }
 	[Flags] private enum Signed : sbyte { Low = 1, High = -128 }
 	[Flags] private enum Wide : ulong { Top = 1UL << 63, Low = 1 }
+	[Flags] private enum AccessWithAll { None = 0, Read = 1, Write = 2, All = ~0 }
+	[Flags] private enum Composite { Read = 1, ReadWrite = 3, Admin = 12 }
 
 	[Fact]
 	public void Undefined_Values_Are_Not_Kept_In_Memory()
@@ -47,5 +49,19 @@ public class EnumValidatorTests
 		Assert.False(Validation.ValidateEnum((Signed)2).Status);
 		Assert.False(Validation.ValidateEnum((Plain)3).Status);
 		Assert.False(EnumValidator.IsDefined(Access.Read | Access.Write));
+	}
+
+	// All = ~0 yazan enum'da bütün bitler tanımlı sayılırsa her sayı geçerli olur.
+	[Fact]
+	public void Only_Combinations_Of_Defined_Members_Are_Valid()
+	{
+		Assert.True(Validation.ValidateEnum(AccessWithAll.All).Status);
+		Assert.True(Validation.ValidateEnum(AccessWithAll.Read | AccessWithAll.Write).Status);
+		Assert.False(Validation.ValidateEnum((AccessWithAll)64).Status);
+		Assert.False(Validation.ValidateEnum((AccessWithAll)65).Status);
+
+		Assert.True(Validation.ValidateEnum(Composite.Read | Composite.Admin).Status);
+		Assert.False(Validation.ValidateEnum((Composite)2).Status);
+		Assert.False(Validation.ValidateEnum((Composite)4).Status);
 	}
 }
