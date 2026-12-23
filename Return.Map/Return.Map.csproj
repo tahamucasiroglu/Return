@@ -14,7 +14,7 @@
 		<PackageTags>IReturn;Return;Mapper;Mapping;Mapster;TahaMucasiroglu;</PackageTags>
 		<Description><![CDATA[
 [TR] Return kütüphanesi için tür dönüştürme desteği.
-Yerleşik ifade ağacı eşleyici; Mapster gibi bir kütüphane IReturnMapper ile, kendi dönüşümünüz ya da operatörünüz
+Yerleşik ifade ağacı eşleyici; Mapster gibi bir kütüphane IReturnMapper ile, kendi dönüşümün ya da operatörün
 IReturnConverter ve Use ile takılır. Dönüşümler ILogger'a loglanabilir.
 
 [EN] Type mapping support for the Return library.

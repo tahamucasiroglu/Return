@@ -20,13 +20,11 @@
 		<PackageTags>IReturn;Return;Validation;FluentValidation;DataAnnotations;TahaMucasiroglu;</PackageTags>
 		<Description>
 			<![CDATA[
-[TR] Return kutuphanesi icin dogrulama destegi.
-Fluent kural tanimlama, Data Annotations, liste dogrulama, enum kontrolu.
-Gecerli ve gecersiz ogeleri ayirma, zincirleme dogrulama destegi.
+[TR] Return kütüphanesi için doğrulama desteği.
+Kural tanımlama, Data Annotations, liste ve enum doğrulama. Sonuç IReturn olarak döner, zincire eklenebilir.
 
 [EN] Validation support for the Return library.
-Fluent rule definition, Data Annotations, list validation, enum checking.
-Valid/invalid item separation, chaining validation support.
+Rule definitions, Data Annotations, list and enum validation. The outcome is an IReturn and can be part of a chain.
 ]]>
 		</Description>
 

@@ -27,13 +27,12 @@
 		<Description>
 			<![CDATA[
 [TR]
-IReturn ve IReturn<T> temel hata/success kontrol altyapisi saglayan bu paket,
-uygulama katmanlarinizda tek tip sonuc nesneleri kullanarak kod tekrarini azaltmanizi
-ve merkezi bir hata/yonetim stratejisi olusturmanizi amacla.
+Bir metodun sonucunu istisna fırlatmadan döndürmek için IReturn ve IReturn<T>.
+Başarı, uyarı, hata ve kritik düzeyleri; hata kodları, Türkçe ve İngilizce mesajlar, zincir metotları ve Try.
 
 [EN]
-This package provides the fundamental error/success handling infrastructure via IReturn and IReturn<T>
-interfaces, aiming to reduce code repetition and establish a centralized result management strategy.
+IReturn and IReturn<T> for returning the outcome of a method without throwing.
+Success, warning, error and critical levels; error codes, English and Turkish messages, chaining methods and Try.
 ]]>
 		</Description>
 

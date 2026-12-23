@@ -14,17 +14,17 @@
 		<PackageTags>IReturn;Return;ErrorHandling;Pure;Performance;TahaMucasiroglu;</PackageTags>
 		<Description>
 			<![CDATA[
-[TR] Return.Pure — Sıfır overhead IReturn kütüphanesi. Hooks, Severity, logging yok.
-Sadece Status/Message/Exception. En hızlı Return deneyimi.
+[TR] Return'ün küçük hâli: yalnız Status, Message, Exception ve Data. Hata kodu, önem düzeyi, kanca ve log yok.
+Başka pakete bağlı değildir.
 
-[EN] Return.Pure — Zero-overhead IReturn library. No hooks, no Severity, no logging.
-Just Status/Message/Exception. The fastest Return experience.
+[EN] The small version of Return: only Status, Message, Exception and Data. No error codes, severity, hooks or logging.
+It does not depend on any other package.
 ]]>
 		</Description>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
 		<NuGetAuditMode>direct</NuGetAuditMode>
-		<Title>Return.Pure — Minimal High-Performance Return Library</Title>
+		<Title>Return.Pure</Title>
 		<RepositoryUrl>https://github.com/tahamucasiroglu/Return</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<ImplicitUsings>enable</ImplicitUsings>
