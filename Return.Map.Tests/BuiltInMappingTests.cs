@@ -168,6 +168,7 @@ public class BuiltInMappingTests
 
 	public struct PointDto { public int X { get; set; } public int Y { get; set; } }
 	public readonly record struct PointRecord(int X, int Y);
+	public class Counted { public int Count { get; set; } }
 	public class Point { public int X { get; set; } public int Y { get; set; } }
 
 	[Fact]
@@ -186,6 +187,8 @@ public class BuiltInMappingTests
 		Assert.Throws<InvalidOperationException>(() => _mapper.Map<int, long>(5));
 		Assert.Throws<InvalidOperationException>(() => _mapper.Map<int, decimal>(5));
 		Assert.Throws<InvalidOperationException>(() => _mapper.Map<int, string>(5));
+		// new string(char c, int count) kurucusu yalnız adı tuttuğu için seçilmemeli.
+		Assert.Throws<InvalidOperationException>(() => _mapper.Map<Counted, string>(new Counted { Count = 3 }));
 	}
 
 	// ---------- Aynı tür ----------

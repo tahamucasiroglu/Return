@@ -150,9 +150,9 @@ public static class ExpressionMapperBuilder
 
 		var matches = best.Arguments?.Count(a => a.Value is not null) ?? 0;
 
-		// Yazılabilir üyesi olmayan basit bir hedefe (long, decimal, string) hiçbir şey taşınamıyorsa
-		// sonuç sessizce 0 ya da "" olurdu.
-		if (matches == 0 && !hasWritableMember && (destType.IsValueType || destType == typeof(string)))
+		// Yazılabilir üyesi olmayan basit bir hedefe (long, decimal) hiçbir şey taşınamıyorsa sonuç sessizce 0 olurdu.
+		// string'in kurucuları (char c, int count) ise ad eşleşmesiyle anlamsız metin üretir.
+		if (destType == typeof(string) || (matches == 0 && !hasWritableMember && destType.IsValueType))
 			throw new InvalidOperationException(
 				$"Cannot map {sourceType} to {destType}. Register your own conversion with MapperConfiguration.Use.");
 
