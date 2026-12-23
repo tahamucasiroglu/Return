@@ -39,6 +39,9 @@ public static class ExpressionMapperBuilder
 		var sourceType = typeof(TSource);
 		var destType = typeof(TDestination);
 
+		if (configuration?.GetConverter(sourceType, destType) is { } converter)
+			return (Func<TSource, TDestination>)converter;
+
 		PropertyMapper<TSource, TDestination>? propertyMapper = null;
 		configuration?.TryGetPropertyMapper(out propertyMapper);
 
@@ -53,9 +56,10 @@ public static class ExpressionMapperBuilder
 
 		if (CollectionMapping.IsUnsupported(destType))
 			throw new NotSupportedException(
-				$"Cannot map {sourceType} to the collection type {destType}. Only arrays, List<T> and its interfaces are supported.");
+				$"Cannot map {sourceType} to the collection type {destType}. Only arrays, List<T> and its interfaces are supported; "
+				+ "register your own conversion with MapperConfiguration.Use for others.");
 
-		var body = BuildObject(source, destType, propertyMapper?.Rules ?? new List<PropertyMappingRule>());
+		var body = BuildObject(source, destType, propertyMapper?.Rules ?? new List<PropertyMappingRule>(), configuration);
 		return Expression.Lambda<Func<TSource, TDestination>>(body, source).Compile();
 	}
 
@@ -65,7 +69,8 @@ public static class ExpressionMapperBuilder
 			.MakeGenericMethod(source, destination)
 			.Invoke(null, BindingFlags.DoNotWrapExceptions, null, new object?[] { configuration }, null)!;
 
-	private static Expression BuildObject(ParameterExpression source, Type destType, List<PropertyMappingRule> rules)
+	private static Expression BuildObject(
+		ParameterExpression source, Type destType, List<PropertyMappingRule> rules, MapperConfiguration? configuration)
 	{
 		var sourceProps = GetProperties(source.Type, p => p.CanRead);
 		var destProps = GetProperties(destType, p => p.CanWrite);
@@ -77,31 +82,62 @@ public static class ExpressionMapperBuilder
 			if (memberRules.Count > 0)
 				return memberRules.Exists(r => r.IsIgnored) ? null : GetRuleValue(memberRules[0], source, type);
 
-			var sourceProp = sourceProps.Find(p => p.Name == name)
-				?? sourceProps.Find(p => string.Equals(p.Name, name, comparison));
-			return sourceProp is null ? null : ConvertTo(Expression.Property(source, sourceProp), type);
+			return FindSourceProperty(name, comparison) is { } sourceProp
+				? ConvertMember(Expression.Property(source, sourceProp), type, configuration)
+				: null;
 		}
 
-		var (creation, filledByConstructor) = BuildCreation(source.Type, destType, destProps.Count > 0, Resolve);
+		PropertyInfo? FindSourceProperty(string name, StringComparison comparison) =>
+			sourceProps.Find(p => p.Name == name) ?? sourceProps.Find(p => string.Equals(p.Name, name, comparison));
+
+		var (creation, filled, missing) = BuildCreation(source.Type, destType, destProps.Count > 0, Resolve);
 
 		var bindings = new List<MemberBinding>();
 		foreach (var destProp in destProps)
 		{
-			if (!filledByConstructor.Contains(destProp.Name)
-				&& Resolve(destProp.Name, destProp.PropertyType, StringComparison.Ordinal) is { } value)
+			if (filled.Contains(destProp.Name))
+				continue;
+
+			if (Resolve(destProp.Name, destProp.PropertyType, StringComparison.Ordinal) is { } value)
+			{
 				bindings.Add(Expression.Bind(destProp, value));
+				missing.Remove(destProp.Name);
+			}
+			else
+			{
+				missing[destProp.Name] = destProp.PropertyType;
+			}
 		}
 
+		if (configuration?.IsStrict == true)
+			ThrowIfMissing();
+
 		return Expression.MemberInit(creation, bindings);
+
+		void ThrowIfMissing()
+		{
+			var members = missing
+				.Where(m => !rules.Exists(r => string.Equals(r.DestinationPropertyName, m.Key, StringComparison.OrdinalIgnoreCase)))
+				.Select(m => FindSourceProperty(m.Key, StringComparison.OrdinalIgnoreCase) is { } sourceProp
+					? $"{m.Key} ({sourceProp.PropertyType} -> {m.Value})"
+					: m.Key)
+				.ToList();
+
+			if (members.Count > 0)
+				throw new InvalidOperationException(
+					$"Strict mapping {source.Type} -> {destType} has members without a source: {string.Join(", ", members)}. "
+					+ "Add a Map, Default or Ignore rule, or a converter with Use.");
+		}
 	}
 
-	private static (NewExpression Creation, HashSet<string> FilledMembers) BuildCreation(
+	private static (NewExpression Creation, HashSet<string> Filled, Dictionary<string, Type> Missing) BuildCreation(
 		Type sourceType, Type destType, bool hasWritableMember, Func<string, Type, StringComparison, Expression?> resolve)
 	{
 		var filled = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		var missing = new Dictionary<string, Type>(StringComparer.OrdinalIgnoreCase);
 
 		if (destType.GetConstructor(Type.EmptyTypes) is { } parameterless)
-			return (Expression.New(parameterless), filled);
+			return (Expression.New(parameterless), filled, missing);
 
 		// Kaynağı en çok kullanan kurucu; eşitlikte boşta kalan parametresi az olan, sonra ilk bildirilen.
 		var best = destType.GetConstructors()
@@ -117,13 +153,14 @@ public static class ExpressionMapperBuilder
 		// Yazılabilir üyesi olmayan basit bir hedefe (long, decimal, string) hiçbir şey taşınamıyorsa
 		// sonuç sessizce 0 ya da "" olurdu.
 		if (matches == 0 && !hasWritableMember && (destType.IsValueType || destType == typeof(string)))
-			throw new InvalidOperationException($"Cannot map {sourceType} to {destType}.");
+			throw new InvalidOperationException(
+				$"Cannot map {sourceType} to {destType}. Register your own conversion with MapperConfiguration.Use.");
 
 		if (best.Ctor is null)
 		{
 			// Kurucusu yazılmamış struct'ın örtük kurucusu yansımada görünmez.
 			return destType.IsValueType
-				? (Expression.New(destType), filled)
+				? (Expression.New(destType), filled, missing)
 				: throw new InvalidOperationException($"Type {destType.Name} has no public constructor.");
 		}
 
@@ -131,9 +168,11 @@ public static class ExpressionMapperBuilder
 		{
 			if (argument.Value is not null)
 				filled.Add(argument.Parameter.Name!);
+			else if (argument.Parameter.Name is { } name)
+				missing[name] = argument.Parameter.ParameterType;
 		}
 
-		return (Expression.New(best.Ctor, best.Arguments.Select(a => a.Value ?? GetDefault(a.Parameter))), filled);
+		return (Expression.New(best.Ctor, best.Arguments.Select(a => a.Value ?? GetDefault(a.Parameter))), filled, missing);
 	}
 
 	private static Expression? ResolveParameter(
@@ -161,6 +200,25 @@ public static class ExpressionMapperBuilder
 
 		return ConvertTo(value, type) ?? value;
 	}
+
+	// Türler doğrudan uyuşmuyorsa Use ile verilen dönüşüm; liste çiftinde öğelerin dönüşümü.
+	private static Expression? ConvertMember(Expression value, Type type, MapperConfiguration? configuration)
+	{
+		if (ConvertTo(value, type) is { } direct)
+			return direct;
+
+		var converter = configuration?.GetConverter(value.Type, type)
+			?? (configuration is null ? null : CollectionMapping.TryBuild(value.Type, type, configuration.GetConverter));
+		if (converter is null)
+			return null;
+
+		return Expression.Call(
+			typeof(ExpressionMapperBuilder), nameof(ConvertOrDefault), new[] { value.Type, type },
+			Expression.Constant(converter, typeof(Func<,>).MakeGenericType(value.Type, type)), value);
+	}
+
+	private static TDestination ConvertOrDefault<TSource, TDestination>(Func<TSource, TDestination> converter, TSource source) =>
+		source is null ? default! : converter(source);
 
 	// int -> int? gibi çiftler atanabilir sayılır ama ifade ağacı dönüşümü kendiliğinden eklemez.
 	private static Expression? ConvertTo(Expression value, Type type)
