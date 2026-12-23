@@ -2,6 +2,7 @@ using Return.Abstract;
 using Return.Concrete;
 using Return.Extensions;
 using Return.Factory;
+using Return.Structs;
 using Xunit;
 
 namespace Return.Tests;
@@ -28,5 +29,28 @@ public class ReturnGetDataTests
 		Assert.Equal(5, partial.GetDataOrDefault(-1));
 		Assert.Equal(0, await Task.FromResult(Result.Ok(0)).GetDataOrDefaultAsync(-1));
 		Assert.Equal(5, await Task.FromResult(partial).GetDataOrDefaultAsync(-1));
+	}
+
+	public static TheoryData<IReturn, object?> TypedResults => new()
+	{
+		{ Result.Ok(42), 42 },
+		{ Result.Ok<string>("a"), "a" },
+		{ Result.Fail<string>("x"), null },
+		{ new SuccessReturnStruct<int>(5), 5 }
+	};
+
+	[Theory]
+	[MemberData(nameof(TypedResults))]
+	public void TryGetData_Reads_Data_Without_Knowing_The_Type(IReturn result, object? expected)
+	{
+		Assert.True(result.TryGetData(out var data));
+		Assert.Equal(expected, data);
+	}
+
+	[Fact]
+	public void TryGetData_Is_False_For_Results_Without_Data()
+	{
+		Assert.False(Result.Ok("mesaj").TryGetData(out var data));
+		Assert.Null(data);
 	}
 }

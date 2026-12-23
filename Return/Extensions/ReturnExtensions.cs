@@ -1,6 +1,9 @@
 #pragma warning disable CS1591
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using Return.Abstract;
 
 namespace Return.Extensions;
@@ -194,4 +197,39 @@ public static class ReturnExtensions
 			_ => onError(result)
 		};
 	}
+
+	// ============================================================
+	// TRY GET DATA — T bilinmeden veriyi okur
+	// ============================================================
+
+	private static readonly ConcurrentDictionary<Type, Func<IReturn, object?>?> _dataReaders = new();
+
+	/// <summary>
+	/// [TR] Sonuç IReturn&lt;T&gt; ise veriyi T bilinmeden okur ve true döner; veri null olabilir.
+	/// IReturn&lt;T&gt; değişmez (invariant) olduğu için "is IReturn&lt;object&gt;" bu işi görmez.
+	/// <para></para>
+	/// [EN] When the result is an IReturn&lt;T&gt;, reads the data without knowing T and returns true; the data may be null.
+	/// "is IReturn&lt;object&gt;" does not work for this because IReturn&lt;T&gt; is invariant.
+	/// </summary>
+	public static bool TryGetData(this IReturn result, out object? data)
+	{
+		var reader = _dataReaders.GetOrAdd(result.GetType(), CreateDataReader);
+		data = reader?.Invoke(result);
+		return reader is not null;
+	}
+
+	private static Func<IReturn, object?>? CreateDataReader(Type type)
+	{
+		var contract = type.GetInterfaces()
+			.FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IReturn<>));
+		if (contract is null)
+			return null;
+
+		return (Func<IReturn, object?>)typeof(ReturnExtensions)
+			.GetMethod(nameof(ReadData), BindingFlags.NonPublic | BindingFlags.Static)!
+			.MakeGenericMethod(contract.GenericTypeArguments)
+			.CreateDelegate(typeof(Func<IReturn, object?>));
+	}
+
+	private static object? ReadData<T>(IReturn result) => ((IReturn<T>)result).Data;
 }
