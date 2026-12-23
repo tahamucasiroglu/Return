@@ -73,9 +73,9 @@ public static class ExpressionMapperBuilder
 		// Üyeye verilecek değer. null: karşılığı yok ya da Ignore edilmiş, hedefin kendi değeri kalır.
 		Expression? Resolve(string name, Type type, StringComparison comparison)
 		{
-			var rule = rules.Find(r => string.Equals(r.DestinationPropertyName, name, comparison));
-			if (rule is not null)
-				return rule.IsIgnored ? null : GetRuleValue(rule, source, type);
+			var memberRules = rules.FindAll(r => string.Equals(r.DestinationPropertyName, name, comparison));
+			if (memberRules.Count > 0)
+				return memberRules.Exists(r => r.IsIgnored) ? null : GetRuleValue(memberRules[0], source, type);
 
 			var sourceProp = sourceProps.Find(p => p.Name == name)
 				?? sourceProps.Find(p => string.Equals(p.Name, name, comparison));
