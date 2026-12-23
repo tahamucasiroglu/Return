@@ -590,47 +590,115 @@ public class BlogService : IBlogService
 
 ## Mapping Destegi
 
-Return.Map, expression tree tabanli yuksek performansli mapping saglar.
+`Return.Map`, başarılı sonucun içindeki veriyi başka bir türe dönüştürür. Mesaj, uyarı, hata kodu ve bağlam yeni sonuca taşınır; hatalı sonuç dönüştürülmeden geçer.
 
-### Program.cs
+```csharp
+using Return.Map.Extensions;
 
-> Ornek: `Test/Default_None_Return/Api/Program.cs`
+IReturn<BlogDto> dto = Result.Ok(blog).Map<Blog, BlogDto>();
+IReturn<List<BlogDto>> list = Result.Ok(blogs).Map<List<Blog>, List<BlogDto>>();
+```
+
+> Ornek: `Test/Default_None_Return/Api/Services/BlogService.cs`
+
+Üyeler ada göre eşlenir. Karşılığı bulunmayan ya da türü uyuşmayan üyeye (`int` -> `long`, `Address` -> `AddressDto`) dokunulmaz, başlangıç değerinde kalır. Böyle bir üyenin gözden kaçmasını istemiyorsanız `Strict()` ekleyin: eşleme, eksik üyelerin adını sayan bir hata verir.
+
+Dönüşüm sırasında istisna çıkarsa `Map` onu fırlatmaz. `Exception` alanı dolu, başarısız bir sonuç döner.
+
+### Kurallar
 
 ```csharp
 using Return.Map.DependencyInjection;
 
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddControllers();
-builder.Services.AddScoped<IBlogRepository, BlogRepository>();
-
-// Return.Map - dahili mapping destegi
-builder.Services.AddReturnMapper();
-
-builder.Services.AddScoped<IBlogService, BlogService>();
-
-var app = builder.Build();
-app.MapControllers();
-app.Run();
+builder.Services.AddReturnMapper(c => c
+    .For<User, UserDto>(m => m
+        .Map(d => d.FullName, s => s.FirstName + " " + s.LastName)
+        .Map(d => d.City, s => s.Address.City)
+        .Default(d => d.Role, "User")
+        .Ignore(d => d.InternalNote)));
 ```
 
-### Service ile Kullanim
+`Default` verdiğiniz nesneyi bütün sonuçlarda paylaşır. Liste gibi değiştirilebilir bir varsayılan için `.Map(d => d.Tags, s => new List<string>())` yazın.
 
-> Ornek: `Test/Default_None_Return/Api/Services/BlogService.cs`
+### Kendi Dönüşümünüz
+
+Dönüşümü kendiniz yazmak istiyorsanız iki yol var: sınıfınızdaki `explicit`/`implicit` operatör ya da `IReturnConverter` uygulayan ayrı bir sınıf. İkisini de `Use` ile kaydedersiniz.
 
 ```csharp
-public IReturn<List<BlogDto>> GetAll()
+public class User
 {
-    var blogs = _repo.GetAll();
-    var dtos = blogs.Select(b => new BlogDto
-    {
-        Id = b.Id, Title = b.Title,
-        Content = b.Content, Author = b.Author,
-        CreatedAt = b.CreatedAt
-    }).ToList();
-    return Result.Ok(dtos);
+    public string Name { get; set; } = "";
+
+    public static explicit operator UserDto(User user) => new() { Name = user.Name };
 }
+
+public class OrderConverter : IReturnConverter<Order, OrderDto>
+{
+    public OrderDto Convert(Order order) => new() { Number = $"TR-{order.Id}" };
+}
+
+builder.Services.AddReturnMapper(c => c
+    .Use<User, UserDto>(user => (UserDto)user)
+    .Use(new OrderConverter()));
+
+IReturn<UserDto> dto = Result.Ok(user).Map<User, UserDto>();
 ```
+
+Operatör kendiliğinden kullanılmaz, `Use` satırı gerekir. Kaydettiğiniz dönüşüm liste öğelerinde ve türü uyuşmayan üyelerde de çalışır. Tek seferlik iş için kayıt da gerekmez: `result.Map(user => (UserDto)user)` yeter (`using Return.Extensions`). Bu kısa yol istisnayı yakalamaz ve loglamaz.
+
+### Dönüşümü Loglamak
+
+`WithLogging`, eşleyiciyi sarar ve her dönüşümün başladığını, ne kadar sürdüğünü ve hata verdiyse hatayı `ILogger`'a yazar. Kaynak ve hedef türün adı yazılır, nesnenin içeriği yazılmaz.
+
+```csharp
+builder.Services.AddSingleton<OrderConverter>();
+builder.Services.AddSingleton<IReturnMapper>(sp =>
+    new ReturnMapper(new MapperConfiguration()
+            .Use<User, UserDto>(user => (UserDto)user)
+            .Use(sp.GetRequiredService<OrderConverter>()))
+        .WithLogging(sp.GetRequiredService<ILogger<ReturnMapper>>()));
+
+var app = builder.Build();
+app.Services.UseReturnMapper();
+```
+
+```text
+dbug: Return.Map.Mapping.ReturnMapper[0]
+      Mapping Shop.User -> Shop.UserDto started
+dbug: Return.Map.Mapping.ReturnMapper[0]
+      Mapping Shop.User -> Shop.UserDto finished in 0.042 ms
+```
+
+Başladı ve bitti kayıtları `Debug` düzeyindedir, görmek için `Return.Map` kategorisini `Debug`'a açın ya da `WithLogging(logger, LogLevel.Information)` yazın. Hata her zaman `Error` düzeyindedir ve istisnayı kendi iletisiyle taşır.
+
+DI kullanmıyorsanız açılışta bir kez:
+
+```csharp
+ReturnMappingExtensions.Configure(
+    new ReturnMapper(new MapperConfiguration().Use(new OrderConverter())).WithLogging(logger));
+```
+
+### Mapster ile Kullanım
+
+Bütün dönüşümleri bir kütüphaneye bırakacaksanız [Mapster](https://github.com/MapsterMapper/Mapster) öneririz. `Return.Map` ona bağımlı değildir; paketi siz ekler, şu kısa adaptörü yazarsınız:
+
+```csharp
+using Mapster;
+
+public sealed class MapsterReturnMapper : IReturnMapper
+{
+    public TDestination Map<TSource, TDestination>(TSource source) => source.Adapt<TDestination>();
+}
+
+builder.Services.AddReturnMapper<MapsterReturnMapper>();
+
+var app = builder.Build();
+app.Services.UseReturnMapper();   // result.Map<,>() artık Mapster kullanır
+```
+
+AutoMapper da aynı yolla takılır (`_mapper.Map<TSource, TDestination>(source)`). 15.0 sürümünden beri MIT lisanslı değildir, projenize eklemeden önce lisansına bakın.
+
+`result.Map<,>()` süreç genelinde tek eşleyici kullanır. Eşleyiciyi `AddReturnMapper<T>()` ya da kendi `AddSingleton<IReturnMapper>` kaydınızla verdiyseniz `UseReturnMapper()` satırını unutmayın.
 
 ---
 
@@ -847,9 +915,9 @@ app.Run();
 | Mapster x Serilog x Return/Pure | 2 | Code-gen mapping + structed logging |
 | Mapster x MEL x Return/Pure | 2 | Code-gen mapping + Microsoft logging |
 | Mapster x None x Return/Pure | 2 | Code-gen mapping, log yok |
-| Default x Serilog x Return/Pure | 2 | Return.Map + structed logging |
-| Default x MEL x Return/Pure | 2 | Return.Map + Microsoft logging |
-| Default x None x Return/Pure | 2 | Return.Map, log yok |
+| Default x Serilog x Return/Pure | 2 | Return'de Return.Map, Pure'da elle dönüşüm + structed logging |
+| Default x MEL x Return/Pure | 2 | Return'de Return.Map, Pure'da elle dönüşüm + Microsoft logging |
+| Default x None x Return/Pure | 2 | Return'de Return.Map, Pure'da elle dönüşüm, log yok |
 
 Her proje ayri port ve ayri veritabani kullanir. Tumu build ve CRUD testlerinden gecmistir.
 
@@ -1422,29 +1490,115 @@ public class BlogService : IBlogService
 
 ## Mapping Support
 
-Return.Map provides expression tree-based high-performance mapping.
+`Return.Map` converts the data inside a successful result to another type. The message, warning, error code and context move to the new result; a failed result passes through without being converted.
 
-### Program.cs
+```csharp
+using Return.Map.Extensions;
 
-> Reference: `Test/Default_None_Return/Api/Program.cs`
+IReturn<BlogDto> dto = Result.Ok(blog).Map<Blog, BlogDto>();
+IReturn<List<BlogDto>> list = Result.Ok(blogs).Map<List<Blog>, List<BlogDto>>();
+```
+
+> Reference: `Test/Default_None_Return/Api/Services/BlogService.cs`
+
+Members are matched by name. A member with no counterpart, or with a different type (`int` -> `long`, `Address` -> `AddressDto`), is left alone and keeps its initial value. If you do not want to miss such a member, add `Strict()`: mapping then fails with an error naming the missing members.
+
+When the conversion throws, `Map` does not. It returns a failed result with `Exception` set.
+
+### Rules
 
 ```csharp
 using Return.Map.DependencyInjection;
 
-var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddReturnMapper(c => c
+    .For<User, UserDto>(m => m
+        .Map(d => d.FullName, s => s.FirstName + " " + s.LastName)
+        .Map(d => d.City, s => s.Address.City)
+        .Default(d => d.Role, "User")
+        .Ignore(d => d.InternalNote)));
+```
 
-builder.Services.AddControllers();
-builder.Services.AddScoped<IBlogRepository, BlogRepository>();
+`Default` shares the object you pass between all results. For a mutable default such as a list, write `.Map(d => d.Tags, s => new List<string>())`.
 
-// Return.Map - built-in mapping support
-builder.Services.AddReturnMapper();
+### Your Own Conversion
 
-builder.Services.AddScoped<IBlogService, BlogService>();
+There are two ways to write the conversion yourself: an `explicit`/`implicit` operator on your class, or a separate class implementing `IReturnConverter`. Register either one with `Use`.
+
+```csharp
+public class User
+{
+    public string Name { get; set; } = "";
+
+    public static explicit operator UserDto(User user) => new() { Name = user.Name };
+}
+
+public class OrderConverter : IReturnConverter<Order, OrderDto>
+{
+    public OrderDto Convert(Order order) => new() { Number = $"TR-{order.Id}" };
+}
+
+builder.Services.AddReturnMapper(c => c
+    .Use<User, UserDto>(user => (UserDto)user)
+    .Use(new OrderConverter()));
+
+IReturn<UserDto> dto = Result.Ok(user).Map<User, UserDto>();
+```
+
+An operator is not picked up by itself, the `Use` line is needed. A registered conversion also works for list items and for members whose types differ. For a one-off you do not need to register anything: `result.Map(user => (UserDto)user)` is enough (`using Return.Extensions`). That shortcut neither catches exceptions nor logs.
+
+### Logging Conversions
+
+`WithLogging` wraps the mapper and writes to `ILogger` when each conversion starts, how long it took, and the error if it failed. The source and destination type names are written, the content of the object is not.
+
+```csharp
+builder.Services.AddSingleton<OrderConverter>();
+builder.Services.AddSingleton<IReturnMapper>(sp =>
+    new ReturnMapper(new MapperConfiguration()
+            .Use<User, UserDto>(user => (UserDto)user)
+            .Use(sp.GetRequiredService<OrderConverter>()))
+        .WithLogging(sp.GetRequiredService<ILogger<ReturnMapper>>()));
 
 var app = builder.Build();
-app.MapControllers();
-app.Run();
+app.Services.UseReturnMapper();
 ```
+
+```text
+dbug: Return.Map.Mapping.ReturnMapper[0]
+      Mapping Shop.User -> Shop.UserDto started
+dbug: Return.Map.Mapping.ReturnMapper[0]
+      Mapping Shop.User -> Shop.UserDto finished in 0.042 ms
+```
+
+The started and finished entries use the `Debug` level. To see them, set the `Return.Map` category to `Debug` or write `WithLogging(logger, LogLevel.Information)`. Failures always use `Error` and carry the exception with its own message.
+
+Without DI, once at startup:
+
+```csharp
+ReturnMappingExtensions.Configure(
+    new ReturnMapper(new MapperConfiguration().Use(new OrderConverter())).WithLogging(logger));
+```
+
+### Using Mapster
+
+To hand every conversion over to a library we recommend [Mapster](https://github.com/MapsterMapper/Mapster). `Return.Map` does not depend on it; you add the package and write this short adapter:
+
+```csharp
+using Mapster;
+
+public sealed class MapsterReturnMapper : IReturnMapper
+{
+    public TDestination Map<TSource, TDestination>(TSource source) => source.Adapt<TDestination>();
+}
+
+builder.Services.AddReturnMapper<MapsterReturnMapper>();
+
+var app = builder.Build();
+app.Services.UseReturnMapper();   // result.Map<,>() now uses Mapster
+```
+
+AutoMapper plugs in the same way (`_mapper.Map<TSource, TDestination>(source)`). It has not been MIT licensed since version 15.0, so check its license before adding it to your project.
+
+`result.Map<,>()` uses one process-wide mapper. If you supply the mapper with `AddReturnMapper<T>()` or your own `AddSingleton<IReturnMapper>` registration, do not forget the `UseReturnMapper()` line.
 
 ---
 
@@ -1661,9 +1815,9 @@ The `Test/` directory contains 18 Blog CRUD applications with different combinat
 | Mapster x Serilog x Return/Pure | 2 | Code-gen mapping + structured logging |
 | Mapster x MEL x Return/Pure | 2 | Code-gen mapping + Microsoft logging |
 | Mapster x None x Return/Pure | 2 | Code-gen mapping, no logging |
-| Default x Serilog x Return/Pure | 2 | Return.Map + structured logging |
-| Default x MEL x Return/Pure | 2 | Return.Map + Microsoft logging |
-| Default x None x Return/Pure | 2 | Return.Map, no logging |
+| Default x Serilog x Return/Pure | 2 | Return.Map in Return, manual conversion in Pure + structured logging |
+| Default x MEL x Return/Pure | 2 | Return.Map in Return, manual conversion in Pure + Microsoft logging |
+| Default x None x Return/Pure | 2 | Return.Map in Return, manual conversion in Pure, no logging |
 
 Each project uses a separate port and database. All have passed build and CRUD live tests (18/18).
 

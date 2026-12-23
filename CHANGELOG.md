@@ -53,6 +53,19 @@
 - Zincirde geçen doğrulama özgün sonucu döndürüyor; uyarı, mesaj ve bağlam korunuyor.
 - `ValidateList`, hook'a öğe başına değil bir kez bildirim yapıyor.
 
+**Return.Map**
+
+- `AddReturnMapper` kaydından sonra `IReturnMapper` istemek uygulamayı kilitlemiyor. `AddReturnMapper(c => ...)` ile verilen kurallar artık `result.Map<,>()` için de geçerli; eskiden sessizce uygulanmıyordu.
+- `result.Map<,>()`, `Critical` ve `Warning` düzeyini, hata kodunu ve bağlamı koruyor.
+- Dönüşüm sırasında fırlayan istisna `result.Map<,>()`'ten çağırana ulaşmıyor: mesajı `Mapping failed.` olan, istisnayı `Exception` alanında taşıyan başarısız sonuç dönüyor. `IReturnMapper.Map`'i doğrudan çağırırsanız istisna yine fırlar.
+- Veri null ise başarı mesajı hata mesajı olarak dönmüyor; mesaj `Source data is null.` oluyor.
+- Kaynakta karşılığı olmayan ya da türü uyuşmayan üyeye dokunulmuyor. Eskiden `null` ya da 0 yazılıyordu; şimdi hedefin başlangıç değeri ve kurucu parametresinin varsayılanı kalıyor.
+- Salt okunur özellikler kurucu üzerinden doluyor. Birden çok kurucu varsa kaynağı en çok kullanan seçiliyor, eskiden ilk yazılan seçiliyordu.
+- `Default(d => d.X, null)` kuralı uygulanıyor. Eskiden yok sayılıyor ve kaynaktaki değer kopyalanıyordu.
+- Aynı çift için ikinci `For`, dokunmadığı kuralları silmiyor. `Ignore` aynı `For` içindeki diğer kurallara üstün.
+- `d => d.Address.City` gibi iç içe seçiciler ve alan seçicileri `ArgumentException` veriyor. Eskiden kural yanlış üyeye uygulanıyor ya da kayboluyordu.
+- `int` -> `decimal` gibi basit tür çiftleri 0 yerine, `HashSet` gibi desteklenmeyen koleksiyonlar boş dönmek yerine hata veriyor.
+
 ### Derleme sırasında görebileceğiniz fark
 
 `WithTraceId`, `WithTimestamp` ve `WithContext` artık `IReturn<T>` tipini koruyor. `var` ile alınan sonuca sonradan `IReturn` atıyorsanız ya da `Task.FromResult(...)` sonucunu `Task<IReturn>` olarak döndürüyorsanız tipi açık yazın:
@@ -71,6 +84,9 @@ IReturn result = Result.Ok(user).WithTraceId();
 - `services.AddReturnAspNetCore(...)`, `AddControllers().AddReturnResults()`; `StatusCodeMapper`, `MapErrorCodeToStatusCode` ve `UseApplicationJsonOptions` seçenekleri. Hepsi varsayılan olarak kapalı.
 - `LogWithTemplate`; kalıplarda `{TraceId}`, `{ErrorCode}` ve hizalama (`{Level,-8}`).
 - `new DataAnnotationsValidator<T>(recursive: true)`: iç içe nesneleri, liste öğelerini ve record parametrelerini de doğrular.
+- Return.Map: kendi dönüşümünüz için `IReturnConverter<TSource, TDestination>` ve `MapperConfiguration.Use`; `explicit`/`implicit` operatörünüz için `Use<User, UserDto>(u => (UserDto)u)`.
+- Return.Map: `WithLogging` her dönüşümün başını, süresini ve hatasını `ILogger`'a yazar; nesnenin içeriğini yazmaz. Bunun için `Microsoft.Extensions.Logging.Abstractions` bağımlılığı eklendi.
+- Return.Map: dizi ve liste eşleme, `int` -> `int?` gibi çiftler, struct hedefler, eksik üyeleri bildiren `Strict()` ve `app.Services.UseReturnMapper()`.
 - Sembol paketleri (`snupkg`).
 
 ---
@@ -128,6 +144,19 @@ No 2.0 signature was removed or changed; code compiled against 2.0 keeps running
 - A passing validation in a chain returns the original result, so its warning, message and context are kept.
 - `ValidateList` reports to the hook once, not once per item.
 
+**Return.Map**
+
+- Asking for `IReturnMapper` after `AddReturnMapper` no longer hangs the application. Rules given with `AddReturnMapper(c => ...)` now apply to `result.Map<,>()` as well; they used to be skipped silently.
+- `result.Map<,>()` keeps the `Critical` and `Warning` severity, the error code and the context.
+- An exception thrown by the conversion does not leave `result.Map<,>()`: you get a failed result with the message `Mapping failed.` and the exception in `Exception`. Calling `IReturnMapper.Map` directly still throws.
+- When the data is null, the success message is no longer returned as the error message; the message is `Source data is null.`
+- A member with no counterpart in the source, or with a different type, is left alone. It used to be overwritten with `null` or 0; now the destination's initial value and the default of a constructor parameter are kept.
+- Read-only properties are filled through the constructor. With several constructors, the one that uses the source most is chosen instead of the first one declared.
+- The rule `Default(d => d.X, null)` is applied. It used to be ignored and the source value was copied.
+- A second `For` for the same pair keeps the rules it does not touch. `Ignore` wins over the other rules in the same `For`.
+- Nested selectors such as `d => d.Address.City` and field selectors throw `ArgumentException`. The rule used to be applied to the wrong member or lost.
+- Pairs of simple types such as `int` -> `decimal` throw instead of giving 0, and unsupported collections such as `HashSet` throw instead of coming back empty.
+
 ### A difference you may see when compiling
 
 `WithTraceId`, `WithTimestamp` and `WithContext` now keep the `IReturn<T>` type. If you assign an `IReturn` later to a `var` result, or return `Task.FromResult(...)` as `Task<IReturn>`, write the type explicitly:
@@ -146,4 +175,7 @@ IReturn result = Result.Ok(user).WithTraceId();
 - `services.AddReturnAspNetCore(...)`, `AddControllers().AddReturnResults()`, and the options `StatusCodeMapper`, `MapErrorCodeToStatusCode` and `UseApplicationJsonOptions`. All off by default.
 - `LogWithTemplate`; `{TraceId}`, `{ErrorCode}` and alignment (`{Level,-8}`) in templates.
 - `new DataAnnotationsValidator<T>(recursive: true)` also validates nested objects, list items and record parameters.
+- Return.Map: `IReturnConverter<TSource, TDestination>` and `MapperConfiguration.Use` for your own conversion; `Use<User, UserDto>(u => (UserDto)u)` for your `explicit`/`implicit` operator.
+- Return.Map: `WithLogging` writes the start, duration and failure of each conversion to `ILogger`, never the content of the object. This adds a dependency on `Microsoft.Extensions.Logging.Abstractions`.
+- Return.Map: array and list mapping, pairs such as `int` -> `int?`, struct destinations, `Strict()` to report missing members, and `app.Services.UseReturnMapper()`.
 - Symbol packages (`snupkg`).
