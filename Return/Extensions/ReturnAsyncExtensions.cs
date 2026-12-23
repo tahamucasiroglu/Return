@@ -78,8 +78,22 @@ public static class ReturnAsyncExtensions
 	}
 
 	// ============================================================
-	// SYNC CALLBACKS ON TASK (fire-and-forget wrappers)
+	// CALLBACKS ON TASK
+	// Func<..., Task> alan sürümler olmasa async lambda Action'a async void olarak bağlanır:
+	// beklenmez ve istisnası yakalanamaz.
 	// ============================================================
+
+	public static Task<IReturn> OnSuccess(this Task<IReturn> task, Func<IReturn, Task> action)
+		=> task.OnSuccessAsync(action);
+
+	public static Task<IReturn<T>> OnSuccess<T>(this Task<IReturn<T>> task, Func<T?, Task> action)
+		=> task.OnSuccessAsync(action);
+
+	public static Task<IReturn> OnError(this Task<IReturn> task, Func<IReturn, Task> action)
+		=> task.OnErrorAsync(action);
+
+	public static Task<IReturn<T>> OnError<T>(this Task<IReturn<T>> task, Func<IReturn<T>, Task> action)
+		=> task.OnErrorAsync(action);
 
 	public static async Task<IReturn> OnSuccess(this Task<IReturn> task, Action<IReturn> action)
 	{
@@ -130,6 +144,18 @@ public static class ReturnAsyncExtensions
 	}
 
 	public static async Task<bool> IsErrorAsync(this Task<IReturn> task)
+	{
+		var result = await task.ConfigureAwait(false);
+		return !result.Status;
+	}
+
+	public static async Task<bool> IsSuccessAsync<T>(this Task<IReturn<T>> task)
+	{
+		var result = await task.ConfigureAwait(false);
+		return result.Status;
+	}
+
+	public static async Task<bool> IsErrorAsync<T>(this Task<IReturn<T>> task)
 	{
 		var result = await task.ConfigureAwait(false);
 		return !result.Status;
@@ -306,10 +332,16 @@ public static class ReturnAsyncExtensions
 		return Result.Combine(results);
 	}
 
-	public static async Task<IReturn> WhenAllReturn(IEnumerable<Task<IReturn>> tasks)
+	public static async Task<IReturn> WhenAllReturn(this IEnumerable<Task<IReturn>> tasks)
 	{
 		var arr = tasks as Task<IReturn>[] ?? tasks.ToArray();
 		var results = await Task.WhenAll(arr).ConfigureAwait(false);
+		return Result.Combine(results);
+	}
+
+	public static async Task<IReturn> WhenAllReturn<T>(this IEnumerable<Task<IReturn<T>>> tasks)
+	{
+		var results = await Task.WhenAll(tasks).ConfigureAwait(false);
 		return Result.Combine(results);
 	}
 
@@ -318,6 +350,18 @@ public static class ReturnAsyncExtensions
 	// ============================================================
 
 	public static async Task<IReturn> WhenAnyReturn(params Task<IReturn>[] tasks)
+	{
+		var completed = await Task.WhenAny(tasks).ConfigureAwait(false);
+		return await completed.ConfigureAwait(false);
+	}
+
+	public static async Task<IReturn> WhenAnyReturn(this IEnumerable<Task<IReturn>> tasks)
+	{
+		var completed = await Task.WhenAny(tasks).ConfigureAwait(false);
+		return await completed.ConfigureAwait(false);
+	}
+
+	public static async Task<IReturn<T>> WhenAnyReturn<T>(this IEnumerable<Task<IReturn<T>>> tasks)
 	{
 		var completed = await Task.WhenAny(tasks).ConfigureAwait(false);
 		return await completed.ConfigureAwait(false);
@@ -333,10 +377,44 @@ public static class ReturnAsyncExtensions
 		return Result.CombineAll(results);
 	}
 
-	public static async Task<IReturn<List<T>>> CombineAllAsync<T>(IEnumerable<Task<IReturn<T>>> tasks)
+	public static async Task<IReturn<List<T>>> CombineAllAsync<T>(this IEnumerable<Task<IReturn<T>>> tasks)
 	{
 		var arr = tasks as Task<IReturn<T>>[] ?? tasks.ToArray();
 		var results = await Task.WhenAll(arr).ConfigureAwait(false);
 		return Result.CombineAll(results);
 	}
+
+	// ============================================================
+	// IRETURN ALICILI SURUMLER — Eldeki sonuctan async zincir baslatir
+	// ============================================================
+
+	public static Task<IReturn> OnSuccessAsync(this IReturn result, Func<IReturn, Task> action)
+		=> Task.FromResult(result).OnSuccessAsync(action);
+
+	public static Task<IReturn<T>> OnSuccessAsync<T>(this IReturn<T> result, Func<T?, Task> action)
+		=> Task.FromResult(result).OnSuccessAsync(action);
+
+	public static Task<IReturn> OnErrorAsync(this IReturn result, Func<IReturn, Task> action)
+		=> Task.FromResult(result).OnErrorAsync(action);
+
+	public static Task<IReturn<T>> OnErrorAsync<T>(this IReturn<T> result, Func<IReturn<T>, Task> action)
+		=> Task.FromResult(result).OnErrorAsync(action);
+
+	public static Task<IReturn> TapAsync(this IReturn result, Func<IReturn, Task> action)
+		=> Task.FromResult(result).TapAsync(action);
+
+	public static Task<IReturn<T>> TapAsync<T>(this IReturn<T> result, Func<T?, Task> action)
+		=> Task.FromResult(result).TapAsync(action);
+
+	public static Task<IReturn<TResult>> MapAsync<T, TResult>(this IReturn<T> result, Func<T?, Task<TResult?>> mapper)
+		=> Task.FromResult(result).MapAsync(mapper);
+
+	public static Task<IReturn<TResult>> BindAsync<T, TResult>(this IReturn<T> result, Func<T?, Task<IReturn<TResult>>> bind)
+		=> Task.FromResult(result).BindAsync(bind);
+
+	public static Task<IReturn<T>> EnsureAsync<T>(this IReturn<T> result, Func<T?, Task<bool>> predicate, string? errorMessage = null)
+		=> Task.FromResult(result).EnsureAsync(predicate, errorMessage);
+
+	public static Task<IReturn<T>> EnsureAsync<T>(this IReturn<T> result, Func<T?, Task<bool>> predicate, int errorCode, string? errorMessage = null)
+		=> Task.FromResult(result).EnsureAsync(predicate, errorCode, errorMessage);
 }

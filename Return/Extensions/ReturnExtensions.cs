@@ -48,6 +48,8 @@ public static class ReturnExtensions
 
 	// ============================================================
 	// ON SUCCESS / ON ERROR
+	// Async is icin OnSuccessAsync / OnErrorAsync / TapAsync kullanin. Buradaki Action'a verilen
+	// async lambda async void olur: beklenmez, istisnasi yakalanamaz.
 	// ============================================================
 
 	public static IReturn OnSuccess(this IReturn result, Action<IReturn> action)
