@@ -1,0 +1,16 @@
+<Project>
+	<!-- NuGet'e çıkan projelerin ortak ayarları. Sürüm yalnız burada değişir. -->
+	<PropertyGroup>
+		<Version>2.1.0</Version>
+		<IncludeSymbols>true</IncludeSymbols>
+		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+		<PackageReleaseNotes>https://github.com/tahamucasiroglu/Return/blob/main/CHANGELOG.md</PackageReleaseNotes>
+	</PropertyGroup>
+
+	<!-- 2.x içinde herkese açık bir üyenin silinmesini paketlemede CP hatası olarak yakalar.
+	     Yalnız Release'te: 2.0.0 paketini nuget.org'dan indirir. -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<EnablePackageValidation>true</EnablePackageValidation>
+		<PackageValidationBaselineVersion>2.0.0</PackageValidationBaselineVersion>
+	</PropertyGroup>
+</Project>

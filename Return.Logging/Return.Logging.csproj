@@ -1,8 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
+	<Import Project="..\Paket.props" />
 	<PropertyGroup>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<AssemblyName>Return.Logging</AssemblyName>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
 		<!-- Multi-target: .NET 6, 7, 8, 9, 10 -->
 		<TargetFrameworks>net6.0;net7.0;net8.0;net9.0;net10.0</TargetFrameworks>
@@ -13,8 +16,6 @@
 		<!-- NuGet paketi kimliği -->
 		<PackageId>TahaMucasiroglu.Return.Logging</PackageId>
 
-		<!-- Sürüm -->
-		<Version>2.0.0</Version>
 
 		<!-- XML dokümantasyon -->
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -45,6 +46,9 @@ severity-based filtering, and customizable log templates.
 		<RepositoryType>git</RepositoryType>
 
 	</PropertyGroup>
+	<ItemGroup>
+		<None Include="..\README.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
 	<ItemGroup>
 		<InternalsVisibleTo Include="Return.Logging.Tests" />
 	</ItemGroup>
