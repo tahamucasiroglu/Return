@@ -16,7 +16,7 @@ public readonly record struct CriticalReturnStruct(
 	Exception? Exception = null,
 	bool Status = false,
 	int? ErrorCode = null,
-	ReturnContext? Context = null) : IReturn
+	ReturnContext? Context = null) : IReturn, IContextCarrier
 {
 	/// <summary>
 	/// [TR] Sonucun önem seviyesi. Her zaman Critical.
@@ -24,4 +24,6 @@ public readonly record struct CriticalReturnStruct(
 	/// [EN] Severity of the result. Always Critical.
 	/// </summary>
 	public Severity Severity => Severity.Critical;
+
+	IReturn IContextCarrier.WithContextCore(ReturnContext context) => this with { Context = context };
 }

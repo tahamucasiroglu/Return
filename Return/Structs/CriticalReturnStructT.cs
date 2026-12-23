@@ -22,7 +22,7 @@ public readonly record struct CriticalReturnStruct<T>(
 	Exception? Exception = null,
 	bool Status = false,
 	int? ErrorCode = null,
-	ReturnContext? Context = null) : IReturn<T>
+	ReturnContext? Context = null) : IReturn<T>, IContextCarrier
 {
 	/// <summary>
 	/// [TR] Sonucun önem seviyesi. Her zaman Critical.
@@ -51,4 +51,6 @@ public readonly record struct CriticalReturnStruct<T>(
 	/// [EN] Returns true if Status is true and Data is not null.
 	/// </summary>
 	public bool CheckStatusAndData => Status && IsDataNotNull;
+
+	IReturn IContextCarrier.WithContextCore(ReturnContext context) => this with { Context = context };
 }

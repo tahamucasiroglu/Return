@@ -16,7 +16,7 @@ public readonly record struct ErrorReturnStruct(
 	Exception? Exception = null,
 	bool Status = false,
 	int? ErrorCode = null,
-	ReturnContext? Context = null) : IReturn
+	ReturnContext? Context = null) : IReturn, IContextCarrier
 {
 	/// <summary>
 	/// [TR] Sonucun önem seviyesi. Her zaman Error.
@@ -24,4 +24,6 @@ public readonly record struct ErrorReturnStruct(
 	/// [EN] Severity of the result. Always Error.
 	/// </summary>
 	public Severity Severity => Severity.Error;
+
+	IReturn IContextCarrier.WithContextCore(ReturnContext context) => this with { Context = context };
 }

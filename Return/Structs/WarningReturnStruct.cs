@@ -9,14 +9,14 @@ namespace Return.Structs;
 /// <para></para>
 /// [EN] Readonly record struct representing success with warning. Zero heap allocation. Status is always true.
 /// </summary>
-public readonly record struct WarningReturnStruct : IReturn
+public readonly record struct WarningReturnStruct : IReturn, IContextCarrier
 {
 	/// <summary>
-	/// [TR] Sonucun önem seviyesi. Her zaman Warning.
+	/// [TR] Sonucun önem seviyesi. Warning; Status false ise (ör. default değer) Error.
 	/// <para></para>
-	/// [EN] Severity of the result. Always Warning.
+	/// [EN] Severity of the result. Warning, or Error when Status is false (e.g. a default value).
 	/// </summary>
-	public Severity Severity => Severity.Warning;
+	public Severity Severity => Status ? Severity.Warning : Severity.Error;
 
 	/// <summary>
 	/// [TR] İşlemin başarılı olup olmadığını belirtir. Her zaman true.
@@ -80,4 +80,6 @@ public readonly record struct WarningReturnStruct : IReturn
 		ErrorCode = null;
 		Context = null;
 	}
+
+	IReturn IContextCarrier.WithContextCore(ReturnContext context) => this with { Context = context };
 }

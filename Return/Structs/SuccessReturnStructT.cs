@@ -22,14 +22,24 @@ public readonly record struct SuccessReturnStruct<T>(
 	Exception? Exception = null,
 	bool Status = true,
 	int? ErrorCode = null,
-	ReturnContext? Context = null) : IReturn<T>
+	ReturnContext? Context = null) : IReturn<T>, IContextCarrier
 {
 	/// <summary>
-	/// [TR] Sonucun önem seviyesi. Her zaman Success.
+	/// [TR] Varsayılan değerlerle bir SuccessReturnStruct&lt;T&gt; oluşturur. Status true olur.
 	/// <para></para>
-	/// [EN] Severity of the result. Always Success.
+	/// [EN] Creates a SuccessReturnStruct&lt;T&gt; with default values. Status is true.
 	/// </summary>
-	public Severity Severity => Severity.Success;
+	// Bu kurucu olmadan new(), birincil kurucuyu çağırmaz; default değer döner ve Status false kalır.
+	public SuccessReturnStruct() : this(default, null, null, true, null, null)
+	{
+	}
+
+	/// <summary>
+	/// [TR] Sonucun önem seviyesi. Success; Status false ise (ör. default değer) Error.
+	/// <para></para>
+	/// [EN] Severity of the result. Success, or Error when Status is false (e.g. a default value).
+	/// </summary>
+	public Severity Severity => Status ? Severity.Success : Severity.Error;
 
 	/// <summary>
 	/// [TR] Data null ise true döner.
@@ -58,4 +68,6 @@ public readonly record struct SuccessReturnStruct<T>(
 	/// [EN] Provides implicit conversion from T to SuccessReturnStruct&lt;T&gt;.
 	/// </summary>
 	public static implicit operator SuccessReturnStruct<T>(T? data) => new(data);
+
+	IReturn IContextCarrier.WithContextCore(ReturnContext context) => this with { Context = context };
 }

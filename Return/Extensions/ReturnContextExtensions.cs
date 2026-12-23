@@ -138,10 +138,8 @@ public static class ReturnContextExtensions
 		return result switch
 		{
 			Base.Return r => r with { Context = ctx },
-			Structs.ErrorReturnStruct s => s with { Context = ctx },
-			Structs.SuccessReturnStruct s => s with { Context = ctx },
-			Structs.WarningReturnStruct s => s with { Context = ctx },
-			_ => result // fallback: structs with T can't be easily matched generically
+			IContextCarrier c => c.WithContextCore(ctx),
+			_ => result // özel IReturn tipleri: kopyalamanın yolu bilinmediği için değişmeden döner
 		};
 	}
 }

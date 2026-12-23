@@ -22,14 +22,24 @@ public readonly record struct WarningReturnStruct<T>(
 	Exception? Exception = null,
 	bool Status = true,
 	int? ErrorCode = null,
-	ReturnContext? Context = null) : IReturn<T>
+	ReturnContext? Context = null) : IReturn<T>, IContextCarrier
 {
 	/// <summary>
-	/// [TR] Sonucun önem seviyesi. Her zaman Warning.
+	/// [TR] Varsayılan değerlerle bir WarningReturnStruct&lt;T&gt; oluşturur. Status true olur.
 	/// <para></para>
-	/// [EN] Severity of the result. Always Warning.
+	/// [EN] Creates a WarningReturnStruct&lt;T&gt; with default values. Status is true.
 	/// </summary>
-	public Severity Severity => Severity.Warning;
+	// Bu kurucu olmadan new(), birincil kurucuyu çağırmaz; default değer döner ve Status false kalır.
+	public WarningReturnStruct() : this(default, null, null, true, null, null)
+	{
+	}
+
+	/// <summary>
+	/// [TR] Sonucun önem seviyesi. Warning; Status false ise (ör. default değer) Error.
+	/// <para></para>
+	/// [EN] Severity of the result. Warning, or Error when Status is false (e.g. a default value).
+	/// </summary>
+	public Severity Severity => Status ? Severity.Warning : Severity.Error;
 
 	/// <summary>
 	/// [TR] Data null ise true döner.
@@ -51,4 +61,6 @@ public readonly record struct WarningReturnStruct<T>(
 	/// [EN] Returns true if Status is true and Data is not null.
 	/// </summary>
 	public bool CheckStatusAndData => Status && IsDataNotNull;
+
+	IReturn IContextCarrier.WithContextCore(ReturnContext context) => this with { Context = context };
 }

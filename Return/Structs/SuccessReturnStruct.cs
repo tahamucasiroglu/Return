@@ -10,14 +10,14 @@ namespace Return.Structs;
 /// <para></para>
 /// [EN] Readonly record struct representing success states. Zero heap allocation. Status is always true.
 /// </summary>
-public readonly record struct SuccessReturnStruct : IReturn
+public readonly record struct SuccessReturnStruct : IReturn, IContextCarrier
 {
 	/// <summary>
-	/// [TR] Sonucun önem seviyesi. Her zaman Success.
+	/// [TR] Sonucun önem seviyesi. Success; Status false ise (ör. default değer) Error.
 	/// <para></para>
-	/// [EN] Severity of the result. Always Success.
+	/// [EN] Severity of the result. Success, or Error when Status is false (e.g. a default value).
 	/// </summary>
-	public Severity Severity => Severity.Success;
+	public Severity Severity => Status ? Severity.Success : Severity.Error;
 
 	/// <summary>
 	/// [TR] İşlemin başarılı olup olmadığını belirtir. Her zaman true.
@@ -81,4 +81,6 @@ public readonly record struct SuccessReturnStruct : IReturn
 		ErrorCode = null;
 		Context = null;
 	}
+
+	IReturn IContextCarrier.WithContextCore(ReturnContext context) => this with { Context = context };
 }
