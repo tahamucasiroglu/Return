@@ -15,122 +15,179 @@ namespace Return.Map.Mapping;
 public static class ExpressionMapperBuilder
 {
 	/// <summary>
-	/// [TR] TSource - TDestination icin derlenmis mapper delegate olusturur.
+	/// [TR] TSource - TDestination için derlenmiş mapper delegate oluşturur. Üyeler ada göre eşlenir;
+	/// kaynakta karşılığı bulunmayan ya da türü uyuşmayan üyeye dokunulmaz, hedefin kendi başlangıç değeri kalır.
+	/// Dizi ve listelerde öğeler tek tek eşlenir.
 	/// <para></para>
-	/// [EN] Builds compiled mapper delegate for TSource to TDestination.
+	/// [EN] Builds compiled mapper delegate for TSource to TDestination. Members are matched by name;
+	/// a member with no counterpart or an incompatible type is left alone and keeps the destination's own initial value.
+	/// Arrays and lists are mapped item by item.
 	/// </summary>
+	/// <exception cref="InvalidOperationException">
+	/// [TR] Hedef oluşturulamıyor ya da int -> long gibi iki basit tür arasında dönüşüm isteniyor.
+	/// <para></para>
+	/// [EN] The destination cannot be created, or a conversion between two simple types such as int -> long is requested.
+	/// </exception>
+	/// <exception cref="NotSupportedException">
+	/// [TR] Hedef, Dictionary ve HashSet gibi desteklenmeyen bir koleksiyon.
+	/// <para></para>
+	/// [EN] The destination is an unsupported collection such as Dictionary or HashSet.
+	/// </exception>
 	public static Func<TSource, TDestination> Build<TSource, TDestination>(
 		MapperConfiguration? configuration = null)
 	{
 		var sourceType = typeof(TSource);
 		var destType = typeof(TDestination);
 
-		var sourceParam = Expression.Parameter(sourceType, "src");
-
-		var destProps = destType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-			.Where(p => p.CanWrite)
-			.ToList();
-
-		var sourceProps = sourceType.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-			.Where(p => p.CanRead)
-			.ToDictionary(p => p.Name, p => p);
-
 		PropertyMapper<TSource, TDestination>? propertyMapper = null;
 		configuration?.TryGetPropertyMapper(out propertyMapper);
 
-		var bindings = new List<MemberBinding>();
+		var source = Expression.Parameter(sourceType, "src");
 
-		foreach (var destProp in destProps)
-		{
-			var userRule = propertyMapper?.Rules.Find(
-				r => r.DestinationPropertyName == destProp.Name);
+		if (propertyMapper is null && (sourceType.IsValueType || sourceType == typeof(string))
+			&& ConvertTo(source, destType) is { } sameValue)
+			return Expression.Lambda<Func<TSource, TDestination>>(sameValue, source).Compile();
 
-			if (userRule?.IsIgnored == true)
-				continue;
+		if (CollectionMapping.TryBuild(sourceType, destType, (s, d) => Build(s, d, configuration)) is { } collection)
+			return (Func<TSource, TDestination>)collection;
 
-			if (userRule?.CustomExpression is LambdaExpression customLambda)
-			{
-				var body = ParameterReplacer.Replace(
-					customLambda.Body, customLambda.Parameters[0], sourceParam);
-				bindings.Add(Expression.Bind(destProp, body));
-				continue;
-			}
+		if (CollectionMapping.IsUnsupported(destType))
+			throw new NotSupportedException(
+				$"Cannot map {sourceType} to the collection type {destType}. Only arrays, List<T> and its interfaces are supported.");
 
-			if (userRule is { CustomExpression: null, DefaultValue: not null })
-			{
-				bindings.Add(Expression.Bind(destProp,
-					Expression.Constant(userRule.DefaultValue, destProp.PropertyType)));
-				continue;
-			}
-
-			if (sourceProps.TryGetValue(destProp.Name, out var sourceProp))
-			{
-				if (IsAssignable(sourceProp.PropertyType, destProp.PropertyType))
-				{
-					bindings.Add(Expression.Bind(destProp, Expression.Property(sourceParam, sourceProp)));
-				}
-				else
-				{
-					bindings.Add(Expression.Bind(destProp, Expression.Default(destProp.PropertyType)));
-				}
-			}
-			else
-			{
-				bindings.Add(Expression.Bind(destProp, Expression.Default(destProp.PropertyType)));
-			}
-		}
-
-		var parameterlessCtor = destType.GetConstructor(Type.EmptyTypes);
-		Expression newExpr;
-
-		if (parameterlessCtor is not null)
-		{
-			newExpr = Expression.MemberInit(Expression.New(parameterlessCtor), bindings);
-		}
-		else
-		{
-			var ctor = destType.GetConstructors().FirstOrDefault()
-				?? throw new InvalidOperationException(
-					$"Type {destType.Name} has no public constructor.");
-
-			var ctorParams = ctor.GetParameters();
-			var ctorArgs = new Expression[ctorParams.Length];
-
-			for (var i = 0; i < ctorParams.Length; i++)
-			{
-				var param = ctorParams[i];
-				var matchingBinding = bindings.FindIndex(
-					b => b is MemberAssignment ma &&
-					     string.Equals(((PropertyInfo)ma.Member).Name, param.Name,
-						     StringComparison.OrdinalIgnoreCase));
-
-				if (matchingBinding >= 0)
-				{
-					ctorArgs[i] = ((MemberAssignment)bindings[matchingBinding]).Expression;
-					bindings.RemoveAt(matchingBinding);
-				}
-				else
-				{
-					ctorArgs[i] = Expression.Default(param.ParameterType);
-				}
-			}
-
-			newExpr = Expression.MemberInit(Expression.New(ctor, ctorArgs), bindings);
-		}
-
-		var lambda = Expression.Lambda<Func<TSource, TDestination>>(newExpr, sourceParam);
-
-		return lambda.Compile();
+		var body = BuildObject(source, destType, propertyMapper?.Rules ?? new List<PropertyMappingRule>());
+		return Expression.Lambda<Func<TSource, TDestination>>(body, source).Compile();
 	}
 
-	private static bool IsAssignable(Type source, Type dest)
+	private static Delegate Build(Type source, Type destination, MapperConfiguration? configuration) =>
+		(Delegate)typeof(ExpressionMapperBuilder)
+			.GetMethod(nameof(Build), BindingFlags.Public | BindingFlags.Static)!
+			.MakeGenericMethod(source, destination)
+			.Invoke(null, BindingFlags.DoNotWrapExceptions, null, new object?[] { configuration }, null)!;
+
+	private static Expression BuildObject(ParameterExpression source, Type destType, List<PropertyMappingRule> rules)
 	{
-		if (dest.IsAssignableFrom(source))
-			return true;
-		var nullableUnderlying = Nullable.GetUnderlyingType(dest);
-		if (nullableUnderlying is not null && nullableUnderlying == source)
-			return true;
-		return false;
+		var sourceProps = GetProperties(source.Type, p => p.CanRead);
+		var destProps = GetProperties(destType, p => p.CanWrite);
+
+		// Üyeye verilecek değer. null: karşılığı yok ya da Ignore edilmiş, hedefin kendi değeri kalır.
+		Expression? Resolve(string name, Type type, StringComparison comparison)
+		{
+			var rule = rules.Find(r => string.Equals(r.DestinationPropertyName, name, comparison));
+			if (rule is not null)
+				return rule.IsIgnored ? null : GetRuleValue(rule, source, type);
+
+			var sourceProp = sourceProps.Find(p => p.Name == name)
+				?? sourceProps.Find(p => string.Equals(p.Name, name, comparison));
+			return sourceProp is null ? null : ConvertTo(Expression.Property(source, sourceProp), type);
+		}
+
+		var (creation, filledByConstructor) = BuildCreation(source.Type, destType, destProps.Count > 0, Resolve);
+
+		var bindings = new List<MemberBinding>();
+		foreach (var destProp in destProps)
+		{
+			if (!filledByConstructor.Contains(destProp.Name)
+				&& Resolve(destProp.Name, destProp.PropertyType, StringComparison.Ordinal) is { } value)
+				bindings.Add(Expression.Bind(destProp, value));
+		}
+
+		return Expression.MemberInit(creation, bindings);
+	}
+
+	private static (NewExpression Creation, HashSet<string> FilledMembers) BuildCreation(
+		Type sourceType, Type destType, bool hasWritableMember, Func<string, Type, StringComparison, Expression?> resolve)
+	{
+		var filled = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+		if (destType.GetConstructor(Type.EmptyTypes) is { } parameterless)
+			return (Expression.New(parameterless), filled);
+
+		// Kaynağı en çok kullanan kurucu; eşitlikte boşta kalan parametresi az olan, sonra ilk bildirilen.
+		var best = destType.GetConstructors()
+			.Select(ctor => (Ctor: ctor, Arguments: ctor.GetParameters()
+				.Select(p => (Parameter: p, Value: ResolveParameter(p, resolve)))
+				.ToArray()))
+			.OrderByDescending(c => c.Arguments.Count(a => a.Value is not null))
+			.ThenBy(c => c.Arguments.Length)
+			.FirstOrDefault();
+
+		var matches = best.Arguments?.Count(a => a.Value is not null) ?? 0;
+
+		// Yazılabilir üyesi olmayan basit bir hedefe (long, decimal, string) hiçbir şey taşınamıyorsa
+		// sonuç sessizce 0 ya da "" olurdu.
+		if (matches == 0 && !hasWritableMember && (destType.IsValueType || destType == typeof(string)))
+			throw new InvalidOperationException($"Cannot map {sourceType} to {destType}.");
+
+		if (best.Ctor is null)
+		{
+			// Kurucusu yazılmamış struct'ın örtük kurucusu yansımada görünmez.
+			return destType.IsValueType
+				? (Expression.New(destType), filled)
+				: throw new InvalidOperationException($"Type {destType.Name} has no public constructor.");
+		}
+
+		foreach (var argument in best.Arguments!)
+		{
+			if (argument.Value is not null)
+				filled.Add(argument.Parameter.Name!);
+		}
+
+		return (Expression.New(best.Ctor, best.Arguments.Select(a => a.Value ?? GetDefault(a.Parameter))), filled);
+	}
+
+	private static Expression? ResolveParameter(
+		ParameterInfo parameter, Func<string, Type, StringComparison, Expression?> resolve)
+	{
+		if (parameter.Name is null)
+			return null;
+
+		// Kuralın türü özelliğe göredir; aynı adlı parametrenin türü farklıysa kural kurucuda kullanılamaz.
+		var value = resolve(parameter.Name, parameter.ParameterType, StringComparison.OrdinalIgnoreCase);
+		return value?.Type == parameter.ParameterType ? value : null;
+	}
+
+	// Boş geçilebilir enum parametresinde DefaultValue alttaki sayı olarak gelebilir, bu yüzden dönüştürülür.
+	private static Expression GetDefault(ParameterInfo parameter) =>
+		parameter.HasDefaultValue && parameter.DefaultValue is { } value
+			? Expression.Convert(Expression.Constant(value), parameter.ParameterType)
+			: Expression.Default(parameter.ParameterType);
+
+	private static Expression GetRuleValue(PropertyMappingRule rule, ParameterExpression source, Type type)
+	{
+		var value = rule.CustomExpression is LambdaExpression custom
+			? ParameterReplacer.Replace(custom.Body, custom.Parameters[0], source)
+			: Expression.Constant(rule.DefaultValue, rule.PropertyType);
+
+		return ConvertTo(value, type) ?? value;
+	}
+
+	// int -> int? gibi çiftler atanabilir sayılır ama ifade ağacı dönüşümü kendiliğinden eklemez.
+	private static Expression? ConvertTo(Expression value, Type type)
+	{
+		if (value.Type == type)
+			return value;
+
+		return type.IsAssignableFrom(value.Type) ? Expression.Convert(value, type) : null;
+	}
+
+	/// <summary>
+	/// [TR] İndeksleyiciler dışındaki özellikler. Aynı adlılardan en türemiş türdeki alınır;
+	/// arayüzlerde üst arayüzlerin üyeleri de katılır, yansıma onları kendiliğinden vermez.
+	/// <para></para>
+	/// [EN] Properties other than indexers. Of those sharing a name, the most derived one is taken;
+	/// for interfaces the members of base interfaces are included, which reflection does not return by itself.
+	/// </summary>
+	private static List<PropertyInfo> GetProperties(Type type, Func<PropertyInfo, bool> filter)
+	{
+		var declaring = type.IsInterface ? type.GetInterfaces().Prepend(type) : new[] { type };
+
+		return declaring
+			.SelectMany(t => t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+			.Where(p => p.GetIndexParameters().Length == 0 && filter(p))
+			.GroupBy(p => p.Name)
+			.Select(g => g.Aggregate((a, b) => b.DeclaringType!.IsAssignableFrom(a.DeclaringType) ? a : b))
+			.ToList();
 	}
 
 	private sealed class ParameterReplacer : ExpressionVisitor
