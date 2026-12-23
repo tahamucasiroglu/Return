@@ -1,5 +1,6 @@
 #pragma warning disable CS1591
 using System;
+using System.Collections.Generic;
 using Return.Abstract;
 
 namespace Return.Extensions;
@@ -22,7 +23,12 @@ public static class ReturnExtensions
 	public static bool IsError(this IReturn result) => !result.Status;
 
 	public static T? GetDataOrDefault<T>(this IReturn<T> result, T? defaultValue = default) =>
-		result.IsDataNull ? defaultValue : result.Data;
+		HasNoData(result) ? defaultValue : result.Data;
+
+	// Değer tiplerinde Data hiç null olmaz; başarısız sonuçtaki default(T) "veri yok" demektir.
+	// Bilerek veri taşıyan hatalı sonuçlar (ör. kısmi veri) korunur.
+	internal static bool HasNoData<T>(IReturn<T> result) =>
+		result.IsDataNull || (!result.Status && EqualityComparer<T>.Default.Equals(result.Data!, default!));
 
 	// ============================================================
 	// MATCH

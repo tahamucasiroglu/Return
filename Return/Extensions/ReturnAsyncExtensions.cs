@@ -116,7 +116,7 @@ public static class ReturnAsyncExtensions
 	public static async Task<T?> GetDataOrDefaultAsync<T>(this Task<IReturn<T>> task, T? defaultValue = default)
 	{
 		var result = await task.ConfigureAwait(false);
-		return result.IsDataNull ? defaultValue : result.Data;
+		return ReturnExtensions.HasNoData(result) ? defaultValue : result.Data;
 	}
 
 	// ============================================================
