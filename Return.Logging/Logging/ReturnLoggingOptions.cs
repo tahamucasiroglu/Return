@@ -45,29 +45,35 @@ public class ReturnLoggingOptions
 
 	/// <summary>
 	/// [TR] Log format kalıbı. Hazır LogTemplate sabitleri veya özel string.
+	/// Yer tutucular: Timestamp, Level, Severity, Status, Type, Message, Exception, ErrorCode, TraceId, Data.
+	/// Hizalama ({Level,-8}) ve tarih biçimi ({Timestamp:HH:mm}) verilebilir.
 	/// <para></para>
 	/// [EN] Log format template. Use LogTemplate constants or custom string.
+	/// Placeholders: Timestamp, Level, Severity, Status, Type, Message, Exception, ErrorCode, TraceId, Data.
+	/// Alignment ({Level,-8}) and a date format ({Timestamp:HH:mm}) are supported.
 	/// </summary>
 	public string Template { get; set; } = LogTemplate.Default;
 
 	/// <summary>
-	/// [TR] Data'yı log mesajına dahil et. Hassas veri riski olabilir.
+	/// [TR] Data'yı log mesajına dahil et. Yalnız kalıpta {Data} varsa etkilidir; hazır kalıplarda yoktur.
+	/// Data.ToString() olduğu gibi yazılır, kişisel veri loga geçebilir.
 	/// <para></para>
-	/// [EN] Include Data in log message. May expose sensitive data.
+	/// [EN] Include Data in log message. Only has an effect when the template contains {Data}; the built-in ones do not.
+	/// Data.ToString() is written as is, so personal data may end up in the log.
 	/// </summary>
 	public bool IncludeData { get; set; } = false;
 
 	/// <summary>
-	/// [TR] Exception detayını log mesajına dahil et.
+	/// [TR] Exception detayını log mesajına dahil et. Kalıpta {Exception} yoksa türü ve iletisi satır sonuna eklenir.
 	/// <para></para>
-	/// [EN] Include exception details in log message.
+	/// [EN] Include exception details in log message. When the template has no {Exception}, its type and message are appended.
 	/// </summary>
 	public bool IncludeException { get; set; } = true;
 
 	/// <summary>
-	/// [TR] Exception stack trace'i dahil et.
+	/// [TR] Exception stack trace'i dahil et. Kalıpta {Exception} yoksa exception nesnesi ILogger'a verilir.
 	/// <para></para>
-	/// [EN] Include exception stack trace.
+	/// [EN] Include exception stack trace. When the template has no {Exception}, the exception object is passed to ILogger.
 	/// </summary>
 	public bool IncludeStackTrace { get; set; } = false;
 
